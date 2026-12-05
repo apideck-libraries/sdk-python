@@ -4819,6 +4819,7 @@ if TYPE_CHECKING:
         Classification,
         LedgerAccountsFilter,
         LedgerAccountsFilterStatus,
+        LedgerAccountsFilterType,
         LedgerAccountsFilterTypedDict,
     )
     from .ledgeraccountssort import (
@@ -9509,6 +9510,7 @@ __all__ = [
     "LedgerAccountTypedDict",
     "LedgerAccountsFilter",
     "LedgerAccountsFilterStatus",
+    "LedgerAccountsFilterType",
     "LedgerAccountsFilterTypedDict",
     "LedgerAccountsSort",
     "LedgerAccountsSortBy",
@@ -14028,6 +14030,7 @@ _dynamic_imports: dict[str, str] = {
     "Classification": ".ledgeraccountsfilter",
     "LedgerAccountsFilter": ".ledgeraccountsfilter",
     "LedgerAccountsFilterStatus": ".ledgeraccountsfilter",
+    "LedgerAccountsFilterType": ".ledgeraccountsfilter",
     "LedgerAccountsFilterTypedDict": ".ledgeraccountsfilter",
     "LedgerAccountsSort": ".ledgeraccountssort",
     "LedgerAccountsSortBy": ".ledgeraccountssort",

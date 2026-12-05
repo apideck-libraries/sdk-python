@@ -125,6 +125,10 @@ class PurchaseOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "myob",
+                            "description": "`status` is `open` or `billed` (the order has been converted to a bill). `filter[updated_since]` and sorting are not supported: MYOB purchase orders carry no last-modified date.\n",
+                        },
+                        {
                             "connector": "restaurant365",
                             "description": "`line_items` is always empty. R365's own documentation shows the purchase order `details`\nfield as an empty placeholder and never documents its populated shape, so there is currently\nnothing to map — the order total, quantity, vendor and location are populated, but not the\nindividual line items.\n",
                         },
@@ -183,6 +187,14 @@ class PurchaseOrders(BaseSDK):
                         {
                             "connector": "acumatica",
                             "description": "The Apideck service type is used for Acumatica non-stock items, and inventory is used for stock items.\n",
+                        },
+                        {
+                            "connector": "sage-intacct",
+                            "description": 'Only purchase orders are listed: documents whose Sage Intacct transaction definition is of the Order class, such as "Purchase Order", "Purchase Order-Inventory" or "Blanket PO". Purchase requisitions, receivers and vendor invoices are not returned.\nA connection whose Default Entity is the top level lists only the purchase orders created at the top level. To list the purchase orders of an entity, use a connection whose Default Entity is that entity.\nList results do not include `line_items`; get a single purchase order to read its lines.\nA purchase order that Sage Intacct shows as Converted (fully converted into a receipt or a vendor invoice) is returned with `status` `closed`.\nA Declined order (rejected in approval) is returned with `status` `deleted`; it still exists in Sage Intacct and can be resubmitted there.\nGetting, updating or deleting an id that is not a purchase order is answered with `404` and nothing is changed: requisitions, receivers and vendor invoices share the same ids.\n',
+                        },
+                        {
+                            "connector": "sage-intacct-rest",
+                            "description": 'Only purchase orders are listed: documents whose Sage Intacct transaction definition is of the Order class, such as "Purchase Order", "Purchase Order-Inventory" or "Blanket PO". Purchase requisitions, receivers and vendor invoices are not returned.\nA connection whose Default Entity is the top level lists only the purchase orders created at the top level. To list the purchase orders of an entity, use a connection whose Default Entity is that entity, or send the entity id in `x-apideck-company-id`.\nA purchase order that Sage Intacct shows as Converted (fully converted into a receipt or a vendor invoice) is returned with `status` `closed`.\n`line_items[].line_number` starts at 0.\nA Declined order (rejected in approval) is returned with `status` `deleted`; it still exists in Sage Intacct and can be resubmitted there.\nGetting, updating or deleting an id that is not a purchase order is answered with `404` and nothing is changed: requisitions, receivers and vendor invoices share the same ids.\n',
                         },
                     ],
                 },
@@ -389,6 +401,10 @@ class PurchaseOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "myob",
+                            "description": "`status` is `open` or `billed` (the order has been converted to a bill). `filter[updated_since]` and sorting are not supported: MYOB purchase orders carry no last-modified date.\n",
+                        },
+                        {
                             "connector": "restaurant365",
                             "description": "`line_items` is always empty. R365's own documentation shows the purchase order `details`\nfield as an empty placeholder and never documents its populated shape, so there is currently\nnothing to map — the order total, quantity, vendor and location are populated, but not the\nindividual line items.\n",
                         },
@@ -447,6 +463,14 @@ class PurchaseOrders(BaseSDK):
                         {
                             "connector": "acumatica",
                             "description": "The Apideck service type is used for Acumatica non-stock items, and inventory is used for stock items.\n",
+                        },
+                        {
+                            "connector": "sage-intacct",
+                            "description": 'Only purchase orders are listed: documents whose Sage Intacct transaction definition is of the Order class, such as "Purchase Order", "Purchase Order-Inventory" or "Blanket PO". Purchase requisitions, receivers and vendor invoices are not returned.\nA connection whose Default Entity is the top level lists only the purchase orders created at the top level. To list the purchase orders of an entity, use a connection whose Default Entity is that entity.\nList results do not include `line_items`; get a single purchase order to read its lines.\nA purchase order that Sage Intacct shows as Converted (fully converted into a receipt or a vendor invoice) is returned with `status` `closed`.\nA Declined order (rejected in approval) is returned with `status` `deleted`; it still exists in Sage Intacct and can be resubmitted there.\nGetting, updating or deleting an id that is not a purchase order is answered with `404` and nothing is changed: requisitions, receivers and vendor invoices share the same ids.\n',
+                        },
+                        {
+                            "connector": "sage-intacct-rest",
+                            "description": 'Only purchase orders are listed: documents whose Sage Intacct transaction definition is of the Order class, such as "Purchase Order", "Purchase Order-Inventory" or "Blanket PO". Purchase requisitions, receivers and vendor invoices are not returned.\nA connection whose Default Entity is the top level lists only the purchase orders created at the top level. To list the purchase orders of an entity, use a connection whose Default Entity is that entity, or send the entity id in `x-apideck-company-id`.\nA purchase order that Sage Intacct shows as Converted (fully converted into a receipt or a vendor invoice) is returned with `status` `closed`.\n`line_items[].line_number` starts at 0.\nA Declined order (rejected in approval) is returned with `status` `deleted`; it still exists in Sage Intacct and can be resubmitted there.\nGetting, updating or deleting an id that is not a purchase order is answered with `404` and nothing is changed: requisitions, receivers and vendor invoices share the same ids.\n',
                         },
                     ],
                 },
@@ -811,6 +835,14 @@ class PurchaseOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Tripletex's purchase order API needs its Logistics Basic module. This connector does not write\n`line_items`: Tripletex adds purchase order lines with a separate request (`POST /purchaseOrder/orderline`).\nA request with `line_items` is refused with a `422` and nothing is written. Send the purchase order without\n`line_items` and add the lines in Tripletex.\n\n`po_number` is the number Tripletex gives the order and cannot be chosen. `currency` and `status` are not\nwritten. Tripletex requires our contact on the order; it defaults to the employee the API token acts as (the\nemployee who made the token), as the Tripletex UI pre-fills it, and `pass_through` can set another.\n",
+                        },
+                        {
+                            "connector": "myob",
+                            "description": "Creates a Service-layout order, or an Item-layout order when any line has `item.id`; on an Item-layout order every line needs `item.id` (`400` otherwise), and a line's `ledger_account` is ignored. Every line needs `tax_rate.id` (`400` otherwise). Without `issued_date`, MYOB uses today's date. Professional and Miscellaneous orders cannot be created through the API; they can be listed, read, updated and deleted.\n",
+                        },
+                        {
                             "connector": "sap-business-one",
                             "description": "`reference` is stored as the vendor reference number (*Vendor Ref. No.*, `NumAtCard`). `po_number` is the document number SAP Business One assigns, so it cannot be chosen.\n",
                         },
@@ -849,6 +881,18 @@ class PurchaseOrders(BaseSDK):
                         {
                             "connector": "visma-netvisor",
                             "description": "`supplier.id` must be the supplier's numeric `id` from `GET /suppliers`; the supplier code is rejected with no vendor found (bills accept either).\nSend `status` `open`; other values are rejected. Also required: `supplier.address` with `country`, `shipping_address` with `name` and `country`, and `delivery_date`.\n",
+                        },
+                        {
+                            "connector": "sage-intacct",
+                            "description": "Sage Intacct creates a purchase order from a transaction definition. Send its name in `template_id` (for example `Purchase Order` or `Purchase Order-Inventory`), or set it once in the Purchase Order Transaction Definition (`purchase_order_document_type`) connection setting. Without either, the company's only active purchase-order definition is used; when the company has more than one, the request is rejected with `422` listing them.\n`template_id` must name an active purchase order (Order class) definition; another name, such as `Vendor Invoice`, is rejected with `422` listing the valid ones.\nEvery line needs `item.id` (or `item.code`) and `unit_of_measure` (for example `Each`), or the request is rejected with `422`. In a multi-entity company every line also needs `location_id`.\nA line's Sage Intacct class is read and written through `line_items[].tracking_categories`, with the class ID in `code`, when the Class dimension is enabled for Purchasing in Sage Intacct (Purchasing > Setup > Configuration > Dimensions setup).\n`terms` and `due_date` are optional: Sage Intacct applies the supplier's terms. `status` accepts `draft` or `open`; without it, the transaction definition's default applies.\nIf Sage Intacct created the order but its record number could not be read back, the response has no `id` and carries the Sage Intacct document id in `downstream_id` (for example `Purchase Order-PO0140`). The order exists: do not send the create again.\n",
+                        },
+                        {
+                            "connector": "sage-intacct-rest",
+                            "description": "Sage Intacct creates a purchase order from a transaction definition. Send its name in `template_id` (for example `Purchase Order` or `Purchase Order-Inventory`), or set it once in the Purchase Order Transaction Definition (`purchase_order_document_type`) connection setting. Without either, the company's only active purchase-order definition is used; when the company has more than one, the request is rejected with `422` listing them.\n`template_id` must name an active purchase order (Order class) definition; another name, such as `Vendor Invoice`, is rejected with `422` listing the valid ones.\nEvery line needs `item.id` (or `item.code`) and `unit_of_measure` (for example `Each`), or the request is rejected with `422`. In a multi-entity company every line also needs `location_id`.\n`status` `draft` creates a Draft and `open` creates a Pending order; other values are not sent. A Pending order needs `issued_date`: without it Sage Intacct rejects the request with `422` (\"Required field 'Date' is missing\"). A Draft without `issued_date` is dated today. A line without `unit_price` is stored with a price of 0.\nWhen Class is enabled for Purchasing, send a line's class in `tracking_categories`: its key in `id`, or its class ID in `code`.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Sage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:\ntrue` is refused with `400`.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total` and `total` from the line amounts, and `total_tax` is not returned. The `sub_total`,\n`total_tax` and `total` in the request are not stored.\n\nSage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the\naccounts payable account. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1185,6 +1229,14 @@ class PurchaseOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Tripletex's purchase order API needs its Logistics Basic module. This connector does not write\n`line_items`: Tripletex adds purchase order lines with a separate request (`POST /purchaseOrder/orderline`).\nA request with `line_items` is refused with a `422` and nothing is written. Send the purchase order without\n`line_items` and add the lines in Tripletex.\n\n`po_number` is the number Tripletex gives the order and cannot be chosen. `currency` and `status` are not\nwritten. Tripletex requires our contact on the order; it defaults to the employee the API token acts as (the\nemployee who made the token), as the Tripletex UI pre-fills it, and `pass_through` can set another.\n",
+                        },
+                        {
+                            "connector": "myob",
+                            "description": "Creates a Service-layout order, or an Item-layout order when any line has `item.id`; on an Item-layout order every line needs `item.id` (`400` otherwise), and a line's `ledger_account` is ignored. Every line needs `tax_rate.id` (`400` otherwise). Without `issued_date`, MYOB uses today's date. Professional and Miscellaneous orders cannot be created through the API; they can be listed, read, updated and deleted.\n",
+                        },
+                        {
                             "connector": "sap-business-one",
                             "description": "`reference` is stored as the vendor reference number (*Vendor Ref. No.*, `NumAtCard`). `po_number` is the document number SAP Business One assigns, so it cannot be chosen.\n",
                         },
@@ -1223,6 +1275,18 @@ class PurchaseOrders(BaseSDK):
                         {
                             "connector": "visma-netvisor",
                             "description": "`supplier.id` must be the supplier's numeric `id` from `GET /suppliers`; the supplier code is rejected with no vendor found (bills accept either).\nSend `status` `open`; other values are rejected. Also required: `supplier.address` with `country`, `shipping_address` with `name` and `country`, and `delivery_date`.\n",
+                        },
+                        {
+                            "connector": "sage-intacct",
+                            "description": "Sage Intacct creates a purchase order from a transaction definition. Send its name in `template_id` (for example `Purchase Order` or `Purchase Order-Inventory`), or set it once in the Purchase Order Transaction Definition (`purchase_order_document_type`) connection setting. Without either, the company's only active purchase-order definition is used; when the company has more than one, the request is rejected with `422` listing them.\n`template_id` must name an active purchase order (Order class) definition; another name, such as `Vendor Invoice`, is rejected with `422` listing the valid ones.\nEvery line needs `item.id` (or `item.code`) and `unit_of_measure` (for example `Each`), or the request is rejected with `422`. In a multi-entity company every line also needs `location_id`.\nA line's Sage Intacct class is read and written through `line_items[].tracking_categories`, with the class ID in `code`, when the Class dimension is enabled for Purchasing in Sage Intacct (Purchasing > Setup > Configuration > Dimensions setup).\n`terms` and `due_date` are optional: Sage Intacct applies the supplier's terms. `status` accepts `draft` or `open`; without it, the transaction definition's default applies.\nIf Sage Intacct created the order but its record number could not be read back, the response has no `id` and carries the Sage Intacct document id in `downstream_id` (for example `Purchase Order-PO0140`). The order exists: do not send the create again.\n",
+                        },
+                        {
+                            "connector": "sage-intacct-rest",
+                            "description": "Sage Intacct creates a purchase order from a transaction definition. Send its name in `template_id` (for example `Purchase Order` or `Purchase Order-Inventory`), or set it once in the Purchase Order Transaction Definition (`purchase_order_document_type`) connection setting. Without either, the company's only active purchase-order definition is used; when the company has more than one, the request is rejected with `422` listing them.\n`template_id` must name an active purchase order (Order class) definition; another name, such as `Vendor Invoice`, is rejected with `422` listing the valid ones.\nEvery line needs `item.id` (or `item.code`) and `unit_of_measure` (for example `Each`), or the request is rejected with `422`. In a multi-entity company every line also needs `location_id`.\n`status` `draft` creates a Draft and `open` creates a Pending order; other values are not sent. A Pending order needs `issued_date`: without it Sage Intacct rejects the request with `422` (\"Required field 'Date' is missing\"). A Draft without `issued_date` is dated today. A line without `unit_price` is stored with a price of 0.\nWhen Class is enabled for Purchasing, send a line's class in `tracking_categories`: its key in `id`, or its class ID in `code`.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Sage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:\ntrue` is refused with `400`.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total` and `total` from the line amounts, and `total_tax` is not returned. The `sub_total`,\n`total_tax` and `total` in the request are not stored.\n\nSage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the\naccounts payable account. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1379,7 +1443,15 @@ class PurchaseOrders(BaseSDK):
                     self.sdk_configuration.security, models.Security
                 ),
                 tags=["accounting"],
-                extensions={"x-apideck-api": "accounting"},
+                extensions={
+                    "x-apideck-api": "accounting",
+                    "x-apideck-gotchas": [
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
+                        }
+                    ],
+                },
             ),
             request=req,
             is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
@@ -1531,7 +1603,15 @@ class PurchaseOrders(BaseSDK):
                     self.sdk_configuration.security, models.Security
                 ),
                 tags=["accounting"],
-                extensions={"x-apideck-api": "accounting"},
+                extensions={
+                    "x-apideck-api": "accounting",
+                    "x-apideck-gotchas": [
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
+                        }
+                    ],
+                },
             ),
             request=req,
             is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
@@ -1866,6 +1946,14 @@ class PurchaseOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`line_items` cannot be written: a request with `line_items` is refused with a `422` and nothing is\nwritten. Send the purchase order without `line_items` and add the lines in Tripletex.\n",
+                        },
+                        {
+                            "connector": "myob",
+                            "description": "Fields you do not send are kept. Sending `line_items` replaces the order's lines (send a line's `row_id` to keep or edit that line); omitted or empty `line_items` keep the existing lines. A field cannot be cleared by sending `null`.\nFields the order's layout cannot store are ignored: `notes` and `expected_arrival_date` on Miscellaneous orders, `ledger_account` on Item-layout lines, `item` outside Item-layout orders, and `service_date` outside Professional orders. `status` cannot be changed.\nOn an Item-layout line, changing `quantity`, `unit_price` or `discount_percentage` without `total_amount` recalculates the line total; sending `total_amount` without `unit_price` recalculates the unit price.\nA `row_id` that is not a line of the order, or that appears twice, is rejected (`400`), and so is a date that is not valid in a field the order's layout stores (`issued_date`, `expected_arrival_date`, or line `service_date` on Professional orders). Orders with status `billed` cannot be updated (`400`).\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "QuickBooks Desktop cannot modify purchase-order line items: `line_items` sent on update are ignored and the response still returns the purchase order `id`. Only header fields change — `supplier`, `issued_date`, `po_number`, `memo`, `expected_arrival_date`, tracking category. Delete and recreate the purchase order to change its lines.\n\nUpdates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it; read the record back before retrying.\n",
                         },
@@ -1914,6 +2002,18 @@ class PurchaseOrders(BaseSDK):
                         {
                             "connector": "visma-netvisor",
                             "description": "Send the full purchase order header, including `status`, the addresses and `delivery_date`: a body with only the changed fields is rejected with `400` and nothing is changed.\nIn `line_items`, a line with an `id` (as returned by `GET /purchase-orders/{id}`) updates that line, and a line without an `id` is added. Lines you leave out are kept as they are; an update cannot remove a line.\n",
+                        },
+                        {
+                            "connector": "sage-intacct",
+                            "description": "Sage Intacct only updates purchase orders in the Draft, Pending, Closed, Partially Converted By Line or Exception state. In any other state (for example Submitted, Approved, In Progress, Converted or Partially Converted) the request is rejected with `422` and nothing is changed. If the state cannot be read first, the update is sent and Sage Intacct itself decides whether the order can be changed.\nIn `line_items`, a line with a `line_number` (as returned by `GET /purchase-orders/{id}`, starting at 1) updates that line, and a line without one is added; lines you leave out are kept.\nA line sent with an `id` but no `line_number` is rejected with `422`, so it is not added a second time.\n`supplier` and `template_id` cannot be changed. `status` `open` releases a draft order.\nTo update a purchase order that belongs to an entity through a top-level connection, send the entity id in `x-apideck-company-id`.\n",
+                        },
+                        {
+                            "connector": "sage-intacct-rest",
+                            "description": "Sage Intacct only updates purchase orders in the Draft, Pending, Closed or Exception state. In any other state (for example Submitted, Approved, In Progress, Declined, Converted or Partially Converted) the request is rejected with `422` and nothing is changed. This protects orders waiting for approval: Sage Intacct would otherwise accept the update and silently move a Submitted order back to Pending.\nIn `line_items`, a line with an `id` (as returned by `GET /purchase-orders/{id}`) updates that line, and a line without an `id` is added. Lines you leave out are kept as they are; an update cannot remove a line.\n`supplier` and `template_id` cannot be changed.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the purchase order and create\nit again. An empty `line_items: []` is accepted and ignored.\n\nSage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:\ntrue` is refused with `400`.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2253,6 +2353,14 @@ class PurchaseOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`line_items` cannot be written: a request with `line_items` is refused with a `422` and nothing is\nwritten. Send the purchase order without `line_items` and add the lines in Tripletex.\n",
+                        },
+                        {
+                            "connector": "myob",
+                            "description": "Fields you do not send are kept. Sending `line_items` replaces the order's lines (send a line's `row_id` to keep or edit that line); omitted or empty `line_items` keep the existing lines. A field cannot be cleared by sending `null`.\nFields the order's layout cannot store are ignored: `notes` and `expected_arrival_date` on Miscellaneous orders, `ledger_account` on Item-layout lines, `item` outside Item-layout orders, and `service_date` outside Professional orders. `status` cannot be changed.\nOn an Item-layout line, changing `quantity`, `unit_price` or `discount_percentage` without `total_amount` recalculates the line total; sending `total_amount` without `unit_price` recalculates the unit price.\nA `row_id` that is not a line of the order, or that appears twice, is rejected (`400`), and so is a date that is not valid in a field the order's layout stores (`issued_date`, `expected_arrival_date`, or line `service_date` on Professional orders). Orders with status `billed` cannot be updated (`400`).\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "QuickBooks Desktop cannot modify purchase-order line items: `line_items` sent on update are ignored and the response still returns the purchase order `id`. Only header fields change — `supplier`, `issued_date`, `po_number`, `memo`, `expected_arrival_date`, tracking category. Delete and recreate the purchase order to change its lines.\n\nUpdates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it; read the record back before retrying.\n",
                         },
@@ -2301,6 +2409,18 @@ class PurchaseOrders(BaseSDK):
                         {
                             "connector": "visma-netvisor",
                             "description": "Send the full purchase order header, including `status`, the addresses and `delivery_date`: a body with only the changed fields is rejected with `400` and nothing is changed.\nIn `line_items`, a line with an `id` (as returned by `GET /purchase-orders/{id}`) updates that line, and a line without an `id` is added. Lines you leave out are kept as they are; an update cannot remove a line.\n",
+                        },
+                        {
+                            "connector": "sage-intacct",
+                            "description": "Sage Intacct only updates purchase orders in the Draft, Pending, Closed, Partially Converted By Line or Exception state. In any other state (for example Submitted, Approved, In Progress, Converted or Partially Converted) the request is rejected with `422` and nothing is changed. If the state cannot be read first, the update is sent and Sage Intacct itself decides whether the order can be changed.\nIn `line_items`, a line with a `line_number` (as returned by `GET /purchase-orders/{id}`, starting at 1) updates that line, and a line without one is added; lines you leave out are kept.\nA line sent with an `id` but no `line_number` is rejected with `422`, so it is not added a second time.\n`supplier` and `template_id` cannot be changed. `status` `open` releases a draft order.\nTo update a purchase order that belongs to an entity through a top-level connection, send the entity id in `x-apideck-company-id`.\n",
+                        },
+                        {
+                            "connector": "sage-intacct-rest",
+                            "description": "Sage Intacct only updates purchase orders in the Draft, Pending, Closed or Exception state. In any other state (for example Submitted, Approved, In Progress, Declined, Converted or Partially Converted) the request is rejected with `422` and nothing is changed. This protects orders waiting for approval: Sage Intacct would otherwise accept the update and silently move a Submitted order back to Pending.\nIn `line_items`, a line with an `id` (as returned by `GET /purchase-orders/{id}`) updates that line, and a line without an `id` is added. Lines you leave out are kept as they are; an update cannot remove a line.\n`supplier` and `template_id` cannot be changed.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the purchase order and create\nit again. An empty `line_items: []` is accepted and ignored.\n\nSage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:\ntrue` is refused with `400`.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2461,9 +2581,25 @@ class PurchaseOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "myob",
+                            "description": "Orders with status `billed` cannot be deleted (`400`).\n",
+                        },
+                        {
                             "connector": "sap-s4hana-cloud",
                             "description": "Not supported. Deleting a purchase order through SAP's API removes its lines but leaves the empty order listed, and SAP ignores a request to flag it as deleted. Delete or close the order in SAP.\n",
-                        }
+                        },
+                        {
+                            "connector": "sage-intacct",
+                            "description": "Deleting a purchase order removes it and its lines permanently.\n",
+                        },
+                        {
+                            "connector": "sage-intacct-rest",
+                            "description": "Deleting a purchase order removes it and its lines permanently.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
+                        },
                     ],
                 },
             ),
@@ -2623,9 +2759,25 @@ class PurchaseOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "myob",
+                            "description": "Orders with status `billed` cannot be deleted (`400`).\n",
+                        },
+                        {
                             "connector": "sap-s4hana-cloud",
                             "description": "Not supported. Deleting a purchase order through SAP's API removes its lines but leaves the empty order listed, and SAP ignores a request to flag it as deleted. Delete or close the order in SAP.\n",
-                        }
+                        },
+                        {
+                            "connector": "sage-intacct",
+                            "description": "Deleting a purchase order removes it and its lines permanently.\n",
+                        },
+                        {
+                            "connector": "sage-intacct-rest",
+                            "description": "Deleting a purchase order removes it and its lines permanently.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
+                        },
                     ],
                 },
             ),

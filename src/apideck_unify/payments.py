@@ -883,6 +883,18 @@ class Payments(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A payment pays one invoice: send exactly one allocation, of type `invoice`. More allocations return `422`;\nsend one payment for each invoice. An allocation `amount` that is not `total_amount` returns `422`.\n\n`total_amount` is in the invoice currency. A `currency` that is not the invoice currency returns `422`. For an\ninvoice in another currency than NOK, the NOK amount is `total_amount` multiplied by `currency_rate` (NOK for\none unit of the invoice currency). When `currency_rate` is not sent, the exchange rate of the invoice is used.\nA `total_amount` of 0 or less, or more than what is still open on the invoice, returns `422`.\n\n`payment_method_id` is required: the id of a Tripletex payment type (see payment methods). A payment type\nwhose account is not in NOK returns `422`. `customer` is not written: the payment belongs to the customer of\nthe invoice.\n\nThe `id` of a new payment is the id of the journal entry that books it. Tripletex does not return that id\nwith the payment, so it is read after the payment is saved. When that read fails, the response is still a\nsuccess, because the payment is saved, but it has no `id`. Find the payment among the invoice's journal\nentries before you send it again.\n\n`reference` and `note` are not saved. The returned `id` is the id of the journal entry that records the\npayment. Payments cannot be listed or read back; read that journal entry instead.\n",
+                        },
+                        {
+                            "connector": "freshbooks",
+                            "description": "FreshBooks does not accept a payment on a credit note. A payment with an allocation of\ntype `credit_memo` is refused with a 422. Send only the `invoice` allocation.\n",
+                        },
+                        {
+                            "connector": "fortnox",
+                            "description": "Fortnox records payments only against booked invoices. Before the payment is sent, the connector\ntries to book the invoice in `allocations` (for example, an invoice created with `status` `draft`\nis unbooked). Booking is final: only some invoice fields remain editable, and the invoice can no\nlonger be cancelled. When that booking succeeds, the invoice stays booked even if Fortnox then\nrejects the payment.\n",
+                        },
+                        {
                             "connector": "fiken",
                             "description": "Creates the payment on the invoice's sale (Fiken `POST /sales/{saleId}/payments`). Send exactly one\n`allocations[]` entry with `type: invoice` and the invoice id; a Fiken payment settles one invoice,\nso several allocations are refused with 422. `account.id` is the bank account the money was received\nin: either a Fiken account code (`1920:10001`) or the bank account id from `/accounting/bank-accounts`.\n`total_amount` is in `currency` (default NOK); for a foreign-currency payment send `currency_rate`\nto fix the NOK amount, otherwise Fiken converts at the rate of `transaction_date`. The response id is\ncomposite, `<invoice_id>:<payment_id>`. A payment cannot be updated; delete and recreate it.\n",
                         },
@@ -948,7 +960,7 @@ class Payments(BaseSDK):
                         },
                         {
                             "connector": "access-financials",
-                            "description": "Access Financials creates payments as live/posted transactions immediately. Live transactions cannot be updated, so to correct a payment you must delete it and create a new one.\n",
+                            "description": "Access Financials creates payments as live/posted transactions immediately. Live transactions cannot be updated, so to correct a payment you must delete it and create a new one.\nA company can require a project and a cost centre on every transaction line (compulsory costing). Then send one `tracking_categories` entry: `id` is the cost centre code and `parent_id` is the project code, as the Tracking Categories list returns them. Without them, Access Financials refuses the payment with a `400`. Payment reads do not return `tracking_categories`, so a read of the payment does not show the costing.\n",
                         },
                         {
                             "connector": "wafeq",
@@ -965,6 +977,10 @@ class Payments(BaseSDK):
                         {
                             "connector": "visma-netvisor",
                             "description": "Always send `payment_method`, spelled exactly like a payment method set up in the company's Netvisor. Any other value is rejected as an unknown payment method, and so is a payment sent without one.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`reference` (or `number`) is required, because Sage needs a reference number.\n\nAn allocation that is larger than the balance of its invoice is refused with `400`: overpayment and unapplied\ncash are not supported.\n\nThe balance comes from the synced copy of the company, which is refreshed every few minutes. A payment does\nnot change the stored balance before the next refresh. Until then, a second payment on the same invoice is\nchecked against the balance before the first payment. After a payment on the invoice is deleted or reduced, a\npayment up to the new balance can be refused with `400`. Send it again after the next refresh.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash\naccount. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1251,6 +1267,18 @@ class Payments(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A payment pays one invoice: send exactly one allocation, of type `invoice`. More allocations return `422`;\nsend one payment for each invoice. An allocation `amount` that is not `total_amount` returns `422`.\n\n`total_amount` is in the invoice currency. A `currency` that is not the invoice currency returns `422`. For an\ninvoice in another currency than NOK, the NOK amount is `total_amount` multiplied by `currency_rate` (NOK for\none unit of the invoice currency). When `currency_rate` is not sent, the exchange rate of the invoice is used.\nA `total_amount` of 0 or less, or more than what is still open on the invoice, returns `422`.\n\n`payment_method_id` is required: the id of a Tripletex payment type (see payment methods). A payment type\nwhose account is not in NOK returns `422`. `customer` is not written: the payment belongs to the customer of\nthe invoice.\n\nThe `id` of a new payment is the id of the journal entry that books it. Tripletex does not return that id\nwith the payment, so it is read after the payment is saved. When that read fails, the response is still a\nsuccess, because the payment is saved, but it has no `id`. Find the payment among the invoice's journal\nentries before you send it again.\n\n`reference` and `note` are not saved. The returned `id` is the id of the journal entry that records the\npayment. Payments cannot be listed or read back; read that journal entry instead.\n",
+                        },
+                        {
+                            "connector": "freshbooks",
+                            "description": "FreshBooks does not accept a payment on a credit note. A payment with an allocation of\ntype `credit_memo` is refused with a 422. Send only the `invoice` allocation.\n",
+                        },
+                        {
+                            "connector": "fortnox",
+                            "description": "Fortnox records payments only against booked invoices. Before the payment is sent, the connector\ntries to book the invoice in `allocations` (for example, an invoice created with `status` `draft`\nis unbooked). Booking is final: only some invoice fields remain editable, and the invoice can no\nlonger be cancelled. When that booking succeeds, the invoice stays booked even if Fortnox then\nrejects the payment.\n",
+                        },
+                        {
                             "connector": "fiken",
                             "description": "Creates the payment on the invoice's sale (Fiken `POST /sales/{saleId}/payments`). Send exactly one\n`allocations[]` entry with `type: invoice` and the invoice id; a Fiken payment settles one invoice,\nso several allocations are refused with 422. `account.id` is the bank account the money was received\nin: either a Fiken account code (`1920:10001`) or the bank account id from `/accounting/bank-accounts`.\n`total_amount` is in `currency` (default NOK); for a foreign-currency payment send `currency_rate`\nto fix the NOK amount, otherwise Fiken converts at the rate of `transaction_date`. The response id is\ncomposite, `<invoice_id>:<payment_id>`. A payment cannot be updated; delete and recreate it.\n",
                         },
@@ -1316,7 +1344,7 @@ class Payments(BaseSDK):
                         },
                         {
                             "connector": "access-financials",
-                            "description": "Access Financials creates payments as live/posted transactions immediately. Live transactions cannot be updated, so to correct a payment you must delete it and create a new one.\n",
+                            "description": "Access Financials creates payments as live/posted transactions immediately. Live transactions cannot be updated, so to correct a payment you must delete it and create a new one.\nA company can require a project and a cost centre on every transaction line (compulsory costing). Then send one `tracking_categories` entry: `id` is the cost centre code and `parent_id` is the project code, as the Tracking Categories list returns them. Without them, Access Financials refuses the payment with a `400`. Payment reads do not return `tracking_categories`, so a read of the payment does not show the costing.\n",
                         },
                         {
                             "connector": "wafeq",
@@ -1333,6 +1361,10 @@ class Payments(BaseSDK):
                         {
                             "connector": "visma-netvisor",
                             "description": "Always send `payment_method`, spelled exactly like a payment method set up in the company's Netvisor. Any other value is rejected as an unknown payment method, and so is a payment sent without one.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`reference` (or `number`) is required, because Sage needs a reference number.\n\nAn allocation that is larger than the balance of its invoice is refused with `400`: overpayment and unapplied\ncash are not supported.\n\nThe balance comes from the synced copy of the company, which is refreshed every few minutes. A payment does\nnot change the stored balance before the next refresh. Until then, a second payment on the same invoice is\nchecked against the balance before the first payment. After a payment on the invoice is deleted or reduced, a\npayment up to the new balance can be refused with `400`. Send it again after the next refresh.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash\naccount. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1965,6 +1997,10 @@ class Payments(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "freshbooks",
+                            "description": "FreshBooks does not accept a payment on a credit note. A payment with an allocation of\ntype `credit_memo` is refused with a 422. Send only the `invoice` allocation.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.\n\nWrites are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it. Read the record back before retrying.\n",
                         },
@@ -1987,6 +2023,10 @@ class Payments(BaseSDK):
                         {
                             "connector": "intuit-enterprise-suite",
                             "description": "To clear the payment method on an existing payment, send `payment_method_id: null` explicitly\nin the PATCH body. Omitting the field preserves the existing payment method (sparse update\nsemantics). Sending `null` triggers `PaymentMethodRef: { value: null }` in the Intuit Enterprise Suite\nsparse POST, which removes the payment method reference from the payment.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `allocations` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the payment and create it\nagain. An empty `allocations: []` is accepted and ignored.\n\nOnly `reference` changes the reference number. `number` is ignored on update.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2277,6 +2317,10 @@ class Payments(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "freshbooks",
+                            "description": "FreshBooks does not accept a payment on a credit note. A payment with an allocation of\ntype `credit_memo` is refused with a 422. Send only the `invoice` allocation.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.\n\nWrites are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it. Read the record back before retrying.\n",
                         },
@@ -2299,6 +2343,10 @@ class Payments(BaseSDK):
                         {
                             "connector": "intuit-enterprise-suite",
                             "description": "To clear the payment method on an existing payment, send `payment_method_id: null` explicitly\nin the PATCH body. Omitting the field preserves the existing payment method (sparse update\nsemantics). Sending `null` triggers `PaymentMethodRef: { value: null }` in the Intuit Enterprise Suite\nsparse POST, which removes the payment method reference from the payment.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `allocations` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the payment and create it\nagain. An empty `allocations: []` is accepted and ignored.\n\nOnly `reference` changes the reference number. `number` is ignored on update.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2468,6 +2516,10 @@ class Payments(BaseSDK):
                             "connector": "freshbooks",
                             "description": "Delete will set the payment to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
+                        },
                     ],
                 },
             ),
@@ -2635,6 +2687,10 @@ class Payments(BaseSDK):
                         {
                             "connector": "freshbooks",
                             "description": "Delete will set the payment to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },

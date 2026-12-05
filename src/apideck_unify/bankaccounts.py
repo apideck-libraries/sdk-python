@@ -127,6 +127,10 @@ class BankAccounts(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "fortnox",
+                            "description": "Fortnox has no separate bank accounts: they are ledger accounts with the cash and bank SRU code.\nThe list returns accounts with SRU code 7281, the code limited companies (aktiebolag) use. A sole\ntrader (enskild firma) codes these accounts 7280 on the NE form, so the list can return no\naccounts for such a company. Get-one accepts both codes and returns a `404` for any other\nledger account.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Bank accounts are the QuickBooks accounts of type Bank and Credit Card. `account_type` is `credit_card` for a credit card account and is not returned for a bank account, because QuickBooks has a single type for checking, savings and cash accounts. `ledger_account` is the account itself, with its chart-of-accounts number in `nominal_code`; the bank's own account number is not returned. Supported filters: `name` and `status` (`active` or `inactive`); `account_type` is not supported.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
                         },
@@ -390,6 +394,10 @@ class BankAccounts(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "fortnox",
+                            "description": "Fortnox has no separate bank accounts: they are ledger accounts with the cash and bank SRU code.\nThe list returns accounts with SRU code 7281, the code limited companies (aktiebolag) use. A sole\ntrader (enskild firma) codes these accounts 7280 on the NE form, so the list can return no\naccounts for such a company. Get-one accepts both codes and returns a `404` for any other\nledger account.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "Bank accounts are the QuickBooks accounts of type Bank and Credit Card. `account_type` is `credit_card` for a credit card account and is not returned for a bank account, because QuickBooks has a single type for checking, savings and cash accounts. `ledger_account` is the account itself, with its chart-of-accounts number in `nominal_code`; the bank's own account number is not returned. Supported filters: `name` and `status` (`active` or `inactive`); `account_type` is not supported.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
@@ -720,6 +728,10 @@ class BankAccounts(BaseSDK):
                             "connector": "zoho-books",
                             "description": "`account_type` is clamped to what Zoho Books stores: `savings`, `money_market` and `other` are\ncreated as `checking`, and `line_of_credit` as `credit_card`, so an account created through one\nof those does not read back as the value sent. `cash` and `credit_card` are stored as sent.\n\n`status` is ignored on create — use the update operation to deactivate an account afterwards.\n`account_number` reads back masked, and is not stored for a `credit_card` account.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`name` is required and is the Sage account description. `bank_name` and `description` are not stored.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
+                        },
                     ],
                 },
             ),
@@ -962,6 +974,10 @@ class BankAccounts(BaseSDK):
                         {
                             "connector": "zoho-books",
                             "description": "`account_type` is clamped to what Zoho Books stores: `savings`, `money_market` and `other` are\ncreated as `checking`, and `line_of_credit` as `credit_card`, so an account created through one\nof those does not read back as the value sent. `cash` and `credit_card` are stored as sent.\n\n`status` is ignored on create — use the update operation to deactivate an account afterwards.\n`account_number` reads back masked, and is not stored for a `credit_card` account.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`name` is required and is the Sage account description. `bank_name` and `description` are not stored.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1565,6 +1581,10 @@ class BankAccounts(BaseSDK):
                             "connector": "zoho-books",
                             "description": "`status` accepts `active` and `inactive` only. `closed` is rejected rather than treated as\n`inactive`.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nA bank account is a Sage account with the classification `Cash`. An update of any other account returns `404`;\nuse Ledger Accounts for it. Only `name` changes the account name.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
+                        },
                     ],
                 },
             ),
@@ -1803,6 +1823,10 @@ class BankAccounts(BaseSDK):
                             "connector": "zoho-books",
                             "description": "`status` accepts `active` and `inactive` only. `closed` is rejected rather than treated as\n`inactive`.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nA bank account is a Sage account with the classification `Cash`. An update of any other account returns `404`;\nuse Ledger Accounts for it. Only `name` changes the account name.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
+                        },
                     ],
                 },
             ),
@@ -1964,6 +1988,10 @@ class BankAccounts(BaseSDK):
                             "connector": "zoho-books",
                             "description": "Deleting an account also deletes any bank feed transactions still awaiting reconciliation on\nit, with no warning. An account holding posted transactions is refused, but staged feed\ntransactions are not posted transactions, so that protection does not cover them. Read\n`bank-feed-statements` for the account first if that matters.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": 'A bank account is a Sage account with the classification `Cash`. A delete of any other account returns `404`;\nuse Ledger Accounts for it.\n\nSage 50 US refuses to delete a bank account that has a non-zero balance in any accounting period. The request\nreturns `400` with the Sage message `Cannot delete the Account  because there is a non-zero balance in some\nperiod(s).` To retire the account, update it with `status: "inactive"`.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
+                        },
                     ],
                 },
             ),
@@ -2124,6 +2152,10 @@ class BankAccounts(BaseSDK):
                         {
                             "connector": "zoho-books",
                             "description": "Deleting an account also deletes any bank feed transactions still awaiting reconciliation on\nit, with no warning. An account holding posted transactions is refused, but staged feed\ntransactions are not posted transactions, so that protection does not cover them. Read\n`bank-feed-statements` for the account first if that matters.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": 'A bank account is a Sage account with the classification `Cash`. A delete of any other account returns `404`;\nuse Ledger Accounts for it.\n\nSage 50 US refuses to delete a bank account that has a non-zero balance in any accounting period. The request\nreturns `400` with the Sage message `Cannot delete the Account  because there is a non-zero balance in some\nperiod(s).` To retire the account, update it with `status: "inactive"`.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },

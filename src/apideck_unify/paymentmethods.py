@@ -123,6 +123,10 @@ class PaymentMethods(BaseSDK):
                             "connector": "twinfield",
                             "description": "The only source for payment types returns just `code` and `name` — there is no field for\nthe payment method's type (cash/check/bank_transfer/etc.) or its active/inactive status.\nBoth are always `null`.\n\n`name` is read from a Dutch-language field key. Verified only against a Dutch-language\noffice; a non-Dutch office may return this field empty.\n",
                         },
+                        {
+                            "connector": "tripletex",
+                            "description": "Only the payment types for customer payments (incoming) are returned. The payment types Tripletex uses\nfor supplier payments (outgoing) are not in the list. A bill payment's `payment_method_id` takes one of\nthe listed types, and the payment is booked from that type's bank account.\n",
+                        },
                     ],
                 },
             ),
@@ -324,6 +328,10 @@ class PaymentMethods(BaseSDK):
                         {
                             "connector": "twinfield",
                             "description": "The only source for payment types returns just `code` and `name` — there is no field for\nthe payment method's type (cash/check/bank_transfer/etc.) or its active/inactive status.\nBoth are always `null`.\n\n`name` is read from a Dutch-language field key. Verified only against a Dutch-language\noffice; a non-Dutch office may return this field empty.\n",
+                        },
+                        {
+                            "connector": "tripletex",
+                            "description": "Only the payment types for customer payments (incoming) are returned. The payment types Tripletex uses\nfor supplier payments (outgoing) are not in the list. A bill payment's `payment_method_id` takes one of\nthe listed types, and the payment is booked from that type's bank account.\n",
                         },
                     ],
                 },

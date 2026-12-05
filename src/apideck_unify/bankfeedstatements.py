@@ -126,6 +126,10 @@ class BankFeedStatements(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Statements are the bank statements imported into Tripletex. Tripletex has no bank feed\naccounts: `bank_feed_account_id` is the id of the ledger bank account (see `bank-accounts`)\nthe statement belongs to, and `filter[bank_feed_account_id]` is the only filter.\n`status` is always `success` (an imported statement). Balances and amounts are positive,\nwith `credit` for money in or a balance in funds and `debit` for money out or an overdrawn\nbalance. `source_transaction_id`, `counterparty` and `reference` are kept by Tripletex but\nnot returned.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "QuickBooks Desktop has no bank-feed review screen: lines are posted to the register as\nnative transactions on the Web Connector's next run. `status` is `pending` until every\nline posted, then `success`, or `rejected` as soon as QuickBooks rejected a line. Use\n`filter[bank_feed_account_id]` to read one account's statements. Per-line QuickBooks\ntransaction ids and rejection reasons are not part of the unified transaction model;\nread the statement with `raw=true` to see them.\n",
                         },
@@ -392,6 +396,10 @@ class BankFeedStatements(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Statements are the bank statements imported into Tripletex. Tripletex has no bank feed\naccounts: `bank_feed_account_id` is the id of the ledger bank account (see `bank-accounts`)\nthe statement belongs to, and `filter[bank_feed_account_id]` is the only filter.\n`status` is always `success` (an imported statement). Balances and amounts are positive,\nwith `credit` for money in or a balance in funds and `debit` for money out or an overdrawn\nbalance. `source_transaction_id`, `counterparty` and `reference` are kept by Tripletex but\nnot returned.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "QuickBooks Desktop has no bank-feed review screen: lines are posted to the register as\nnative transactions on the Web Connector's next run. `status` is `pending` until every\nline posted, then `success`, or `rejected` as soon as QuickBooks rejected a line. Use\n`filter[bank_feed_account_id]` to read one account's statements. Per-line QuickBooks\ntransaction ids and rejection reasons are not part of the unified transaction model;\nread the statement with `raw=true` to see them.\n",
@@ -678,6 +686,10 @@ class BankFeedStatements(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": 'In Tripletex, every statement created through the API shows "Transferwise" as its bank,\nwhatever bank the transactions come from. Tripletex only accepts bank statements as bank\nexport files, and the Wise (TransferWise) format is the one it takes for any bank account.\nTell users who reconcile in Tripletex that these statements come from your application.\n`bank_feed_account_id` must be a ledger account marked as a bank account in Tripletex (a\n`422` otherwise), and `start_balance` and at least one transaction are required.\n`start_date` and `end_date` default to the first and last transaction date, and every\ntransaction must fall between them. `end_balance`, when sent, must be `start_balance` plus\nthe transactions. A positive `amount` with `credit_or_debit` sets the direction; a signed\n`amount` without it is taken as it is, and a negative `amount` marked `credit` is rejected.\n\nTripletex keeps one statement per bank account and period: sending the same statement again\nreturns the statement already imported, and a different statement for an overlapping period\nis rejected with a `422`. `transaction_type` and `merchant_category_code` are not stored.\n',
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Each transaction is written to the register as a native Deposit, Check, Credit Card\nCharge or Credit Card Credit (chosen from the account type and `credit_or_debit`),\ncategorised to the `bank_feed_offset_account` connection setting; leave it blank only if\nthe company file has QuickBooks' Uncategorized Income / Uncategorized Expenses accounts,\notherwise every line is rejected (error 3140). Creating a statement returns its `id` with\nstatus `pending`; poll the statement until `status` is `success` or `rejected`.\n`source_transaction_id` is required and is the dedup key: re-sending a statement never\nposts a line twice. `counterparty`, `currency` and balances are stored but not written.\n",
                         },
@@ -937,6 +949,10 @@ class BankFeedStatements(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": 'In Tripletex, every statement created through the API shows "Transferwise" as its bank,\nwhatever bank the transactions come from. Tripletex only accepts bank statements as bank\nexport files, and the Wise (TransferWise) format is the one it takes for any bank account.\nTell users who reconcile in Tripletex that these statements come from your application.\n`bank_feed_account_id` must be a ledger account marked as a bank account in Tripletex (a\n`422` otherwise), and `start_balance` and at least one transaction are required.\n`start_date` and `end_date` default to the first and last transaction date, and every\ntransaction must fall between them. `end_balance`, when sent, must be `start_balance` plus\nthe transactions. A positive `amount` with `credit_or_debit` sets the direction; a signed\n`amount` without it is taken as it is, and a negative `amount` marked `credit` is rejected.\n\nTripletex keeps one statement per bank account and period: sending the same statement again\nreturns the statement already imported, and a different statement for an overlapping period\nis rejected with a `422`. `transaction_type` and `merchant_category_code` are not stored.\n',
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Each transaction is written to the register as a native Deposit, Check, Credit Card\nCharge or Credit Card Credit (chosen from the account type and `credit_or_debit`),\ncategorised to the `bank_feed_offset_account` connection setting; leave it blank only if\nthe company file has QuickBooks' Uncategorized Income / Uncategorized Expenses accounts,\notherwise every line is rejected (error 3140). Creating a statement returns its `id` with\nstatus `pending`; poll the statement until `status` is `success` or `rejected`.\n`source_transaction_id` is required and is the dedup key: re-sending a statement never\nposts a line twice. `counterparty`, `currency` and balances are stored but not written.\n",
                         },
@@ -1162,6 +1178,10 @@ class BankFeedStatements(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`bank_feed_account_id` is read from the statement's transactions, and `status` is always\n`success`.\n",
+                        },
+                        {
                             "connector": "freeagent",
                             "description": "Returns every transaction FreeAgent imported into the bank account between the two dates in\nthe id (`<bank_feed_account_id>:<first posted date>:<last posted date>`), including lines\nfrom other imports covering the same dates. An id in another format, or a range without\nimported transactions, returns 404.\n",
                         },
@@ -1346,6 +1366,10 @@ class BankFeedStatements(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "`bank_feed_account_id` is read from the statement's transactions, and `status` is always\n`success`.\n",
+                        },
                         {
                             "connector": "freeagent",
                             "description": "Returns every transaction FreeAgent imported into the bank account between the two dates in\nthe id (`<bank_feed_account_id>:<first posted date>:<last posted date>`), including lines\nfrom other imports covering the same dates. An id in another format, or a range without\nimported transactions, returns 404.\n",
@@ -1924,6 +1948,10 @@ class BankFeedStatements(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Deletes the imported statement and its transactions from Tripletex.\n",
+                        },
+                        {
                             "connector": "freeagent",
                             "description": "Deletes every transaction FreeAgent imported into the bank account between the two dates in\nthe id. If any of them has already been explained (matched to an invoice, bill, transfer or\nexpense) the request is refused with 409 and nothing is deleted; remove those explanations\nfirst. Each transaction is deleted with its own FreeAgent request, so a large statement uses\na correspondingly large share of FreeAgent's rate limit; if a delete stops part-way, the\nerror says how many were removed and repeating the request deletes the rest.\n",
                         },
@@ -2090,6 +2118,10 @@ class BankFeedStatements(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Deletes the imported statement and its transactions from Tripletex.\n",
+                        },
                         {
                             "connector": "freeagent",
                             "description": "Deletes every transaction FreeAgent imported into the bank account between the two dates in\nthe id. If any of them has already been explained (matched to an invoice, bill, transfer or\nexpense) the request is refused with 409 and nothing is deleted; remove those explanations\nfirst. Each transaction is deleted with its own FreeAgent request, so a large statement uses\na correspondingly large share of FreeAgent's rate limit; if a delete stops part-way, the\nerror says how many were removed and repeating the request deletes the rest.\n",

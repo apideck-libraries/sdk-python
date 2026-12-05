@@ -118,6 +118,10 @@ class Quotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Quotes are Tripletex offers. `status` is `draft` for an open offer. Tripletex keeps no sent,\naccepted or rejected state, so a closed offer has no `status`. Only `filter[number]` and\n`filter[customer_id]` are supported. Line `unit_price` and `total_amount` exclude VAT.\n\nQuote webhooks are native for created and updated. A change to the quote's line items sends\n`accounting.quote.updated`. No `accounting.quote.deleted` event is sent: Tripletex does not say\nwhether a deleted record was a quote or a project. When an offer becomes a project in Tripletex,\nit keeps its id: it leaves the quotes list without an event, and it sends\n`accounting.project.updated` with no `accounting.project.created` before it.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Quotes are QuickBooks estimates. `status` is not returned: QuickBooks only marks an estimate active or inactive, which does not tell a sent, an accepted and a rejected quote apart. `expiry_date` and `currency` are not returned. Supported filters: `number`, `updated_since` and `created_since`; `customer_id` is not supported.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
                         },
@@ -365,6 +369,10 @@ class Quotes(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Quotes are Tripletex offers. `status` is `draft` for an open offer. Tripletex keeps no sent,\naccepted or rejected state, so a closed offer has no `status`. Only `filter[number]` and\n`filter[customer_id]` are supported. Line `unit_price` and `total_amount` exclude VAT.\n\nQuote webhooks are native for created and updated. A change to the quote's line items sends\n`accounting.quote.updated`. No `accounting.quote.deleted` event is sent: Tripletex does not say\nwhether a deleted record was a quote or a project. When an offer becomes a project in Tripletex,\nit keeps its id: it leaves the quotes list without an event, and it sends\n`accounting.project.updated` with no `accounting.project.created` before it.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "Quotes are QuickBooks estimates. `status` is not returned: QuickBooks only marks an estimate active or inactive, which does not tell a sent, an accepted and a rejected quote apart. `expiry_date` and `currency` are not returned. Supported filters: `number`, `updated_since` and `created_since`; `customer_id` is not supported.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
@@ -742,6 +750,10 @@ class Quotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Line `unit_price` excludes VAT; Tripletex computes the VAT from the line's `tax_rate`. Tripletex stores\nno quote prices including VAT, so `tax_inclusive: true` is refused with a `422`. Tripletex\nrequires a name for an offer, so the quote takes `reference` as its name. If Tripletex refuses a\nline item, the quote is deleted again and the request fails. Updating a quote is not supported. The\nquote's project manager defaults to the employee the API token acts as (the employee who made the\ntoken); `pass_through` can set another.\n\n`currency` sets the quote currency. A currency code that Tripletex does not know returns `422`.\n`discount_percentage` is the quote's discount; `line_items[].discount_percentage` is the line discount.\n\nLine prices: send `line_items[].unit_price`, or `line_items[].total_amount` alone and the unit price is\n`total_amount` divided by `quantity` (after `discount_percentage`). A line that sends both and they\ndisagree by more than rounding is refused with a `422`.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "A `line_items[]` entry sends `unit_price`, or `total_amount` when no unit price is given. `status`, `expiry_date`, `line_items[].tax_rate` and `currency` are not written. `customer_memo` is not written either: QuickBooks holds it as a reference to its Customer Message list and refuses the document for any other text.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the quote. List quotes to find it before retrying: sending the create again adds a second quote.\n",
                         },
@@ -751,7 +763,7 @@ class Quotes(BaseSDK):
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number. Quotes are created as drafts; an update changes only the fields you send, and `line_items`, when sent, replace all lines. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the quote to the new customer.\nA `status` other than `draft` is rejected with a 400, because e-conomic quotes are written as drafts only.\n`expiry_date` is not stored: e-conomic quotes have no expiry date. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original quote instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every quote. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second quote. The first attempt may have created the quote: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n",
+                            "description": 'Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number. Quotes are created as drafts; an update changes only the fields you send, and `line_items`, when sent, replace all lines. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the quote to the new customer.\nA `status` other than `draft` is rejected with a 400, because e-conomic quotes are written as drafts only.\nThe customer\'s default contacts are copied onto a new quote, as the e-conomic web app does: its attention contact to `recipient.attention` (printed as "Att.") and its customer contact to `references.customerContact` ("Deres ref."). Changing `customer.id` takes the new customer\'s defaults instead. To choose other contacts, send their contact numbers through `pass_through`, for example `"pass_through": [{"service_id": "e-conomic", "extend_object": {"recipient": {"attention": {"customerContactNumber": 1}}, "references": {"customerContact": {"customerContactNumber": 2}}}}]`.\n`expiry_date` is not stored: e-conomic quotes have no expiry date. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic\'s own `Idempotency-Key` header, and e-conomic answers a repeat with the original quote instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every quote. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today\'s date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second quote. The first attempt may have created the quote: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n',
                         },
                         {
                             "connector": "freeagent",
@@ -768,6 +780,10 @@ class Quotes(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Fiken creates a quote in two steps, a draft and then the finished quote, and the `id` returned is the finished quote's. Fiken has no quote expiry, so `expiry_date` is only used to set the number of days until the due date (14 days when it is missing or not after `quote_date`). Every line needs a `tax_rate.id` that is a Fiken VAT code such as `HIGH`.\n\n`discount_percentage` is a percentage (`10` is 10%), and `unit_price` is read back as the price before the discount. With `tax_inclusive: true`, each `unit_price` is taken to include VAT and is converted to Fiken's price excluding VAT with the rate of the line's `tax_rate` (its `rate`, or the standard rate of its Fiken VAT code), rounded to øre; a line whose VAT rate cannot be determined that way is rejected. Lines take a Fiken VAT type, so a `tax_rate` with a `rate` but no `id` is rejected. Records are always read back with prices excluding VAT.\n\nA new Fiken company has no quote counter, and creating a quote is rejected until it exists. Create one quote in Fiken, or set the starting number once through the Proxy API (`POST /offers/counter` with an empty body starts at 10001).\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total`, `total_tax` and `total` from the line amounts. The `sub_total`, `total_tax` and\n`total` in the request are not stored.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1065,6 +1081,10 @@ class Quotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Line `unit_price` excludes VAT; Tripletex computes the VAT from the line's `tax_rate`. Tripletex stores\nno quote prices including VAT, so `tax_inclusive: true` is refused with a `422`. Tripletex\nrequires a name for an offer, so the quote takes `reference` as its name. If Tripletex refuses a\nline item, the quote is deleted again and the request fails. Updating a quote is not supported. The\nquote's project manager defaults to the employee the API token acts as (the employee who made the\ntoken); `pass_through` can set another.\n\n`currency` sets the quote currency. A currency code that Tripletex does not know returns `422`.\n`discount_percentage` is the quote's discount; `line_items[].discount_percentage` is the line discount.\n\nLine prices: send `line_items[].unit_price`, or `line_items[].total_amount` alone and the unit price is\n`total_amount` divided by `quantity` (after `discount_percentage`). A line that sends both and they\ndisagree by more than rounding is refused with a `422`.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "A `line_items[]` entry sends `unit_price`, or `total_amount` when no unit price is given. `status`, `expiry_date`, `line_items[].tax_rate` and `currency` are not written. `customer_memo` is not written either: QuickBooks holds it as a reference to its Customer Message list and refuses the document for any other text.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the quote. List quotes to find it before retrying: sending the create again adds a second quote.\n",
                         },
@@ -1074,7 +1094,7 @@ class Quotes(BaseSDK):
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number. Quotes are created as drafts; an update changes only the fields you send, and `line_items`, when sent, replace all lines. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the quote to the new customer.\nA `status` other than `draft` is rejected with a 400, because e-conomic quotes are written as drafts only.\n`expiry_date` is not stored: e-conomic quotes have no expiry date. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original quote instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every quote. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second quote. The first attempt may have created the quote: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n",
+                            "description": 'Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number. Quotes are created as drafts; an update changes only the fields you send, and `line_items`, when sent, replace all lines. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the quote to the new customer.\nA `status` other than `draft` is rejected with a 400, because e-conomic quotes are written as drafts only.\nThe customer\'s default contacts are copied onto a new quote, as the e-conomic web app does: its attention contact to `recipient.attention` (printed as "Att.") and its customer contact to `references.customerContact` ("Deres ref."). Changing `customer.id` takes the new customer\'s defaults instead. To choose other contacts, send their contact numbers through `pass_through`, for example `"pass_through": [{"service_id": "e-conomic", "extend_object": {"recipient": {"attention": {"customerContactNumber": 1}}, "references": {"customerContact": {"customerContactNumber": 2}}}}]`.\n`expiry_date` is not stored: e-conomic quotes have no expiry date. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic\'s own `Idempotency-Key` header, and e-conomic answers a repeat with the original quote instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every quote. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today\'s date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second quote. The first attempt may have created the quote: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n',
                         },
                         {
                             "connector": "freeagent",
@@ -1091,6 +1111,10 @@ class Quotes(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Fiken creates a quote in two steps, a draft and then the finished quote, and the `id` returned is the finished quote's. Fiken has no quote expiry, so `expiry_date` is only used to set the number of days until the due date (14 days when it is missing or not after `quote_date`). Every line needs a `tax_rate.id` that is a Fiken VAT code such as `HIGH`.\n\n`discount_percentage` is a percentage (`10` is 10%), and `unit_price` is read back as the price before the discount. With `tax_inclusive: true`, each `unit_price` is taken to include VAT and is converted to Fiken's price excluding VAT with the rate of the line's `tax_rate` (its `rate`, or the standard rate of its Fiken VAT code), rounded to øre; a line whose VAT rate cannot be determined that way is rejected. Lines take a Fiken VAT type, so a `tax_rate` with a `rate` but no `id` is rejected. Records are always read back with prices excluding VAT.\n\nA new Fiken company has no quote counter, and creating a quote is rejected until it exists. Create one quote in Fiken, or set the starting number once through the Proxy API (`POST /offers/counter` with an empty body starts at 10001).\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total`, `total_tax` and `total` from the line amounts. The `sub_total`, `total_tax` and\n`total` in the request are not stored.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1245,7 +1269,19 @@ class Quotes(BaseSDK):
                     self.sdk_configuration.security, models.Security
                 ),
                 tags=["accounting"],
-                extensions={"x-apideck-api": "accounting"},
+                extensions={
+                    "x-apideck-api": "accounting",
+                    "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "The id must be a Tripletex offer. The id of a project returns a 404.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Sage 50 quotes have no status. `status` is `expired` after `expiry_date` and `null` before it, so the status\nof a quote changes on that date without an update.\n\n`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
+                        },
+                    ],
+                },
             ),
             request=req,
             is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
@@ -1397,7 +1433,19 @@ class Quotes(BaseSDK):
                     self.sdk_configuration.security, models.Security
                 ),
                 tags=["accounting"],
-                extensions={"x-apideck-api": "accounting"},
+                extensions={
+                    "x-apideck-api": "accounting",
+                    "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "The id must be a Tripletex offer. The id of a project returns a 404.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Sage 50 quotes have no status. `status` is `expired` after `expiry_date` and `null` before it, so the status\nof a quote changes on that date without an update.\n\n`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
+                        },
+                    ],
+                },
             ),
             request=req,
             is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
@@ -1714,6 +1762,10 @@ class Quotes(BaseSDK):
                         {
                             "connector": "sage-intacct",
                             "description": "When updating line items, each line item must include its `line_number`. Sage Intacct matches existing lines by `line_number`, not by `id`.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the quote and create it again.\nAn empty `line_items: []` is accepted and ignored.\n\nSage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2034,6 +2086,10 @@ class Quotes(BaseSDK):
                             "connector": "sage-intacct",
                             "description": "When updating line items, each line item must include its `line_number`. Sage Intacct matches existing lines by `line_number`, not by `id`.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the quote and create it again.\nAn empty `line_items: []` is accepted and ignored.\n\nSage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
+                        },
                     ],
                 },
             ),
@@ -2191,6 +2247,10 @@ class Quotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Deleting a quote also deletes its line items. The id of a project returns a 404.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "A delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the quote. Read it back before retrying: a `404` means it is gone.\n",
                         },
@@ -2205,6 +2265,10 @@ class Quotes(BaseSDK):
                         {
                             "connector": "sage-intacct-rest",
                             "description": 'Sage writes order-entry documents only against a named transaction definition\n(`document::{definition}`), and enforces it — addressing a quote through the wrong\ndefinition returns "could not be found" rather than touching another record. The\nconnector reads the definition off the quote being written, so this needs no\nconfiguration and cannot be pointed at the wrong document. A quote id that does not\nresolve fails the request instead of falling back to a default.\n',
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },
@@ -2363,6 +2427,10 @@ class Quotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Deleting a quote also deletes its line items. The id of a project returns a 404.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "A delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the quote. Read it back before retrying: a `404` means it is gone.\n",
                         },
@@ -2377,6 +2445,10 @@ class Quotes(BaseSDK):
                         {
                             "connector": "sage-intacct-rest",
                             "description": 'Sage writes order-entry documents only against a named transaction definition\n(`document::{definition}`), and enforces it — addressing a quote through the wrong\ndefinition returns "could not be found" rather than touching another record. The\nconnector reads the definition off the quote being written, so this needs no\nconfiguration and cannot be pointed at the wrong document. A quote id that does not\nresolve fails the request instead of falling back to a default.\n',
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },

@@ -125,6 +125,10 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\nThe list returns active and inactive suppliers: the active ones first, then the inactive ones. Tripletex lists\nthem separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests.\n\n`accounting.supplier.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time\nafter the change. They are polled because Tripletex sends no update event when only an address changes.\n",
+                        },
+                        {
                             "connector": "sap-s4hana-cloud",
                             "description": "`filter[updated_since]` compares on whole days: SAP keeps only the date of the last change, so the time\npart is ignored and the filter is inclusive of the given day (in UTC). Records changed earlier that day are\nreturned again; dedupe by `id`. A supplier that has never been changed matches on its creation date.\n\n`emails`, `phone_numbers` and `websites` combine the entries SAP keeps on each of the supplier's addresses\nwith the ones kept on the supplier itself: the standard address's entries first, then the other addresses' in\nSAP's order, then the supplier's own. `phone_numbers` lists the landlines first, then the mobile numbers, each in\nthat order. Every entry has an `id` that is unique within its list. At most one entry per list is\n`primary`: the entry SAP marks as default on the standard address or, when that address has none, the\nfirst entry SAP marks as default. Every other entry is `secondary`; mobile numbers are `mobile`, so a list with only mobile numbers has no `primary`.\n`phone_numbers[].extension` is returned when SAP holds one.\n\n`addresses[].type` is `primary` for the supplier's standard address in SAP and `secondary` for every other\naddress. `line1` is the street, `street_number` the house number, and `line2` and `line3` are SAP's\nStreet 4 and Street 5 fields.\n",
                         },
@@ -446,6 +450,10 @@ class Suppliers(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\nThe list returns active and inactive suppliers: the active ones first, then the inactive ones. Tripletex lists\nthem separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests.\n\n`accounting.supplier.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time\nafter the change. They are polled because Tripletex sends no update event when only an address changes.\n",
+                        },
                         {
                             "connector": "sap-s4hana-cloud",
                             "description": "`filter[updated_since]` compares on whole days: SAP keeps only the date of the last change, so the time\npart is ignored and the filter is inclusive of the given day (in UTC). Records changed earlier that day are\nreturned again; dedupe by `id`. A supplier that has never been changed matches on its creation date.\n\n`emails`, `phone_numbers` and `websites` combine the entries SAP keeps on each of the supplier's addresses\nwith the ones kept on the supplier itself: the standard address's entries first, then the other addresses' in\nSAP's order, then the supplier's own. `phone_numbers` lists the landlines first, then the mobile numbers, each in\nthat order. Every entry has an `id` that is unique within its list. At most one entry per list is\n`primary`: the entry SAP marks as default on the standard address or, when that address has none, the\nfirst entry SAP marks as default. Every other entry is `secondary`; mobile numbers are `mobile`, so a list with only mobile numbers has no `primary`.\n`phone_numbers[].extension` is returned when SAP holds one.\n\n`addresses[].type` is `primary` for the supplier's standard address in SAP and `secondary` for every other\naddress. `line1` is the street, `street_number` the house number, and `line2` and `line3` are SAP's\nStreet 4 and Street 5 fields.\n",
@@ -922,8 +930,12 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`emails` are written by type: the `primary` email (or else the first email that is not `billing` or `other`) is\nthe main email, `billing` is the invoice email and `other` is the overdue notice email. Phone numbers work the\nsame way: `mobile` is the mobile number and `primary` (or else the first other number) is the main number.\n\n`bank_accounts` take a Norwegian account number in `account_number`, or an `iban` (with `bic` for an account\noutside Norway). `currency` must be a currency code that Tripletex has; an unknown code is refused with a `422`.\n\nTripletex has three addresses. The first `addresses` entry of type `primary`, `office` or `work` is the main\naddress, the first `billing` entry the postal address and the first `shipping` entry the delivery address;\nother entries are not saved. An address `country` must be an ISO 3166-1 alpha-2 code that Tripletex has; an\nunknown code is refused with a `422`. Only the first entry of `websites` is saved.\n",
+                        },
+                        {
                             "connector": "e-conomic",
-                            "description": "`company_name` (or `display_name`) and `currency` are required. e-conomic also requires a supplier group, a VAT zone and payment terms on every supplier: a create uses supplier group 1 and VAT zone 1, the domestic defaults of a new e-conomic agreement, and payment terms 1 unless you send `terms_id`. To use another group or VAT zone, send `pass_through` with `supplierGroup.supplierGroupNumber` or `vatZone.vatZoneNumber`. An update changes only the fields you send. e-conomic suppliers have no VAT number or website field, so `tax_number` and `websites` are not stored.\ne-conomic has only a barred flag: `status` `inactive` or `archived` bars the supplier and reads back as `inactive`; any other value leaves it active.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original supplier instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every supplier.\n",
+                            "description": "`company_name` (or `display_name`) and `currency` are required. e-conomic also requires a supplier group, a VAT zone and payment terms on every supplier: a create uses supplier group 1 and VAT zone 1, the domestic defaults of a new e-conomic agreement, and payment terms 1 unless you send `terms_id`. To use another group or VAT zone, send `pass_through` with `supplierGroup.supplierGroupNumber` or `vatZone.vatZoneNumber`. An update changes only the fields you send. e-conomic suppliers have no VAT number or website field, so `tax_number` and `websites` are not stored. e-conomic has one bank account field: it stores the first bank account's `account_number`, or its `iban` when no account number is sent, and either reads back as `account_number`. Other bank account fields are not stored.\ne-conomic has only a barred flag: `status` `inactive` or `archived` bars the supplier and reads back as `inactive`; any other value leaves it active.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original supplier instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every supplier.\n",
                         },
                         {
                             "connector": "minox",
@@ -931,7 +943,7 @@ class Suppliers(BaseSDK):
                         },
                         {
                             "connector": "moneybird",
-                            "description": "Moneybird rejects an email address on a domain that cannot receive mail (for example `example.com`)\nwith a `422`.\n",
+                            "description": "Moneybird rejects an email address on a domain that cannot receive mail (for example `example.com`)\nwith a `422`.\n\nOnly the first email address is written. It becomes the address Moneybird sends both invoices\nand quotes to. Moneybird can hold several invoice addresses separated by commas; they are\nreturned as separate `emails`, the first as `primary` and the rest as `secondary`. `notes` is\nreturned but not written.\n",
                         },
                         {
                             "connector": "snelstart",
@@ -996,6 +1008,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "myob",
                             "description": "`tax_rate.id` is required: MYOB needs a purchase tax code on every supplier, and it is also used as the freight tax code. `currency` is not set on create. Only one bank account is stored; its `account_name` is saved in uppercase and may hold up to 32 letters, digits, spaces and `- / * & .`.\n`tax_number` is saved as the Australian ABN when it has 11 digits (spaces allowed), and as MYOB's Tax ID number otherwise. Reads return the ABN when the supplier has one, otherwise the Tax ID number.\nMYOB stores up to five addresses by position and keeps no address type: the `primary` address becomes the first, `secondary` the second, and any other address follows them. Addresses read back by position — the first as `primary`, the second as `secondary` and the rest as `other` — so a `billing` or `shipping` address sent with a `primary` one reads back as `secondary`. Only `line1`, `city`, `state`, `postal_code`, `country`, `phone_number`, `fax`, `email`, `website`, `contact_name` and `salutation` are stored; `line2` to `line4` and other address fields are ignored, and an address with none of the stored fields is rejected with a `400`. Address `id` values are ignored on create.\n`emails` and `websites` accept `primary` and `secondary`; `phone_numbers` also accepts `mobile` and `fax`, which are stored on the primary address. A `secondary` address, email, website or phone number needs something stored on the first address in the same request: a `primary` address, a `primary` email, website or phone number, or a `mobile` or `fax` number. Requests MYOB cannot represent, such as more than five addresses or two `primary` emails, are rejected with a `400`.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`terms` is stored only when Sage 50 US can read it as payment terms: `COD`, `Net 30`, or an early-payment\ndiscount such as `2% 10, Net 30`. Sage stores it in its own wording, so the next read returns, for example,\n`\"Net 15 Days\"` for `Net 15`. Any other text is ignored and the supplier keeps the company's default terms\n(for example `\"2% 10, Net 30 Days\"`).\n\nFields that are not sent on create get the company's defaults in Sage 50 US: the default expense account for\n`account`, `\"Check\"` for `payment_method`, and the company's default terms. `null` has the same effect as a\nfield that is not sent. To clear these fields, edit the supplier in Sage 50.\n\nA Sage 50 supplier contact keeps either `company_name` or a person's name. When a create sends `company_name`\nand `first_name` or `last_name`, Sage keeps the person's name and `company_name` reads back empty.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1326,8 +1342,12 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`emails` are written by type: the `primary` email (or else the first email that is not `billing` or `other`) is\nthe main email, `billing` is the invoice email and `other` is the overdue notice email. Phone numbers work the\nsame way: `mobile` is the mobile number and `primary` (or else the first other number) is the main number.\n\n`bank_accounts` take a Norwegian account number in `account_number`, or an `iban` (with `bic` for an account\noutside Norway). `currency` must be a currency code that Tripletex has; an unknown code is refused with a `422`.\n\nTripletex has three addresses. The first `addresses` entry of type `primary`, `office` or `work` is the main\naddress, the first `billing` entry the postal address and the first `shipping` entry the delivery address;\nother entries are not saved. An address `country` must be an ISO 3166-1 alpha-2 code that Tripletex has; an\nunknown code is refused with a `422`. Only the first entry of `websites` is saved.\n",
+                        },
+                        {
                             "connector": "e-conomic",
-                            "description": "`company_name` (or `display_name`) and `currency` are required. e-conomic also requires a supplier group, a VAT zone and payment terms on every supplier: a create uses supplier group 1 and VAT zone 1, the domestic defaults of a new e-conomic agreement, and payment terms 1 unless you send `terms_id`. To use another group or VAT zone, send `pass_through` with `supplierGroup.supplierGroupNumber` or `vatZone.vatZoneNumber`. An update changes only the fields you send. e-conomic suppliers have no VAT number or website field, so `tax_number` and `websites` are not stored.\ne-conomic has only a barred flag: `status` `inactive` or `archived` bars the supplier and reads back as `inactive`; any other value leaves it active.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original supplier instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every supplier.\n",
+                            "description": "`company_name` (or `display_name`) and `currency` are required. e-conomic also requires a supplier group, a VAT zone and payment terms on every supplier: a create uses supplier group 1 and VAT zone 1, the domestic defaults of a new e-conomic agreement, and payment terms 1 unless you send `terms_id`. To use another group or VAT zone, send `pass_through` with `supplierGroup.supplierGroupNumber` or `vatZone.vatZoneNumber`. An update changes only the fields you send. e-conomic suppliers have no VAT number or website field, so `tax_number` and `websites` are not stored. e-conomic has one bank account field: it stores the first bank account's `account_number`, or its `iban` when no account number is sent, and either reads back as `account_number`. Other bank account fields are not stored.\ne-conomic has only a barred flag: `status` `inactive` or `archived` bars the supplier and reads back as `inactive`; any other value leaves it active.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original supplier instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every supplier.\n",
                         },
                         {
                             "connector": "minox",
@@ -1335,7 +1355,7 @@ class Suppliers(BaseSDK):
                         },
                         {
                             "connector": "moneybird",
-                            "description": "Moneybird rejects an email address on a domain that cannot receive mail (for example `example.com`)\nwith a `422`.\n",
+                            "description": "Moneybird rejects an email address on a domain that cannot receive mail (for example `example.com`)\nwith a `422`.\n\nOnly the first email address is written. It becomes the address Moneybird sends both invoices\nand quotes to. Moneybird can hold several invoice addresses separated by commas; they are\nreturned as separate `emails`, the first as `primary` and the rest as `secondary`. `notes` is\nreturned but not written.\n",
                         },
                         {
                             "connector": "snelstart",
@@ -1400,6 +1420,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "myob",
                             "description": "`tax_rate.id` is required: MYOB needs a purchase tax code on every supplier, and it is also used as the freight tax code. `currency` is not set on create. Only one bank account is stored; its `account_name` is saved in uppercase and may hold up to 32 letters, digits, spaces and `- / * & .`.\n`tax_number` is saved as the Australian ABN when it has 11 digits (spaces allowed), and as MYOB's Tax ID number otherwise. Reads return the ABN when the supplier has one, otherwise the Tax ID number.\nMYOB stores up to five addresses by position and keeps no address type: the `primary` address becomes the first, `secondary` the second, and any other address follows them. Addresses read back by position — the first as `primary`, the second as `secondary` and the rest as `other` — so a `billing` or `shipping` address sent with a `primary` one reads back as `secondary`. Only `line1`, `city`, `state`, `postal_code`, `country`, `phone_number`, `fax`, `email`, `website`, `contact_name` and `salutation` are stored; `line2` to `line4` and other address fields are ignored, and an address with none of the stored fields is rejected with a `400`. Address `id` values are ignored on create.\n`emails` and `websites` accept `primary` and `secondary`; `phone_numbers` also accepts `mobile` and `fax`, which are stored on the primary address. A `secondary` address, email, website or phone number needs something stored on the first address in the same request: a `primary` address, a `primary` email, website or phone number, or a `mobile` or `fax` number. Requests MYOB cannot represent, such as more than five addresses or two `primary` emails, are rejected with a `400`.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`terms` is stored only when Sage 50 US can read it as payment terms: `COD`, `Net 30`, or an early-payment\ndiscount such as `2% 10, Net 30`. Sage stores it in its own wording, so the next read returns, for example,\n`\"Net 15 Days\"` for `Net 15`. Any other text is ignored and the supplier keeps the company's default terms\n(for example `\"2% 10, Net 30 Days\"`).\n\nFields that are not sent on create get the company's defaults in Sage 50 US: the default expense account for\n`account`, `\"Check\"` for `payment_method`, and the company's default terms. `null` has the same effect as a\nfield that is not sent. To clear these fields, edit the supplier in Sage 50.\n\nA Sage 50 supplier contact keeps either `company_name` or a person's name. When a create sends `company_name`\nand `first_name` or `last_name`, Sage keeps the person's name and `company_name` reads back empty.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -2080,8 +2104,16 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "An update changes only the email and phone number types that you send. For example, an update with only a\n`billing` email changes the invoice email and keeps the main email.\n\n`bank_accounts` sent in an update are added to the bank accounts that the record already has. Tripletex does\nnot remove a bank account through the API, so an account that you leave out of the list is kept.\n\nEvery field of an update takes the same values as on create, with the same limits: see the create gotcha for\nemails, phone numbers, bank account numbers, currency codes and addresses.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.\n\nWrites are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it. Read the record back before retrying.\n",
+                        },
+                        {
+                            "connector": "moneybird",
+                            "description": "Only the first email address is written, and only as the address Moneybird sends invoices to.\nThe quotes address is not changed, so a separate quotes address set in Moneybird is kept, and\none that matched the old email keeps the old email. Change it in Moneybird when quotes should\nfollow. `notes` is not written.\n",
                         },
                         {
                             "connector": "minox",
@@ -2124,6 +2156,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "myob",
                             "description": 'Only the fields you send change; everything else on the supplier, including details the unified model does not expose, is kept. To do this, each update first reads the supplier (two MYOB calls), so the application also needs read consent on suppliers; without it the update returns `403`. If the supplier cannot be read, nothing is sent: `404` when it does not exist, the error MYOB returned (for example `401` or `429`), or `503` for a temporary failure that can be retried. `row_version` is optional; a stale one returns `409`. `currency` is not updated, and a field cannot be cleared by sending it empty or `null`. Changing `tax_rate` changes the purchase tax code only; the freight tax code keeps its value. `tax_number` is written as on create: to the ABN when it has 11 digits, otherwise to the Tax ID number. Reads return the ABN first, so writing a Tax ID number removes a stored ABN.\nEach address has an `id` that is its position (`"1"` to `"5"`): send it to change that address. An `id` that does not exist on the supplier, is not written as the read returns it, or whose `type` names another position returns `400`. Without an `id`, a `primary` or `secondary` address changes the first or second address, and any other address is added after the existing ones, so retrying that request adds it again; an update that would leave more than five addresses returns `400`. Addresses cannot be removed. Address fields, contact and bank-account rules are the same as on create.\n',
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`null` or `\"\"` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nContact fields that the update does not send keep their stored values. A Sage 50 supplier contact keeps either\n`company_name` or a person's name: on a supplier with only a company name, an update that sends `first_name`\nor `last_name` keeps the company name and does not store the person's name.\n\nA write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },
@@ -2454,8 +2490,16 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "An update changes only the email and phone number types that you send. For example, an update with only a\n`billing` email changes the invoice email and keeps the main email.\n\n`bank_accounts` sent in an update are added to the bank accounts that the record already has. Tripletex does\nnot remove a bank account through the API, so an account that you leave out of the list is kept.\n\nEvery field of an update takes the same values as on create, with the same limits: see the create gotcha for\nemails, phone numbers, bank account numbers, currency codes and addresses.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.\n\nWrites are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it. Read the record back before retrying.\n",
+                        },
+                        {
+                            "connector": "moneybird",
+                            "description": "Only the first email address is written, and only as the address Moneybird sends invoices to.\nThe quotes address is not changed, so a separate quotes address set in Moneybird is kept, and\none that matched the old email keeps the old email. Change it in Moneybird when quotes should\nfollow. `notes` is not written.\n",
                         },
                         {
                             "connector": "minox",
@@ -2498,6 +2542,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "myob",
                             "description": 'Only the fields you send change; everything else on the supplier, including details the unified model does not expose, is kept. To do this, each update first reads the supplier (two MYOB calls), so the application also needs read consent on suppliers; without it the update returns `403`. If the supplier cannot be read, nothing is sent: `404` when it does not exist, the error MYOB returned (for example `401` or `429`), or `503` for a temporary failure that can be retried. `row_version` is optional; a stale one returns `409`. `currency` is not updated, and a field cannot be cleared by sending it empty or `null`. Changing `tax_rate` changes the purchase tax code only; the freight tax code keeps its value. `tax_number` is written as on create: to the ABN when it has 11 digits, otherwise to the Tax ID number. Reads return the ABN first, so writing a Tax ID number removes a stored ABN.\nEach address has an `id` that is its position (`"1"` to `"5"`): send it to change that address. An `id` that does not exist on the supplier, is not written as the read returns it, or whose `type` names another position returns `400`. Without an `id`, a `primary` or `secondary` address changes the first or second address, and any other address is added after the existing ones, so retrying that request adds it again; an update that would leave more than five addresses returns `400`. Addresses cannot be removed. Address fields, contact and bank-account rules are the same as on create.\n',
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`null` or `\"\"` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nContact fields that the update does not send keep their stored values. A Sage 50 supplier contact keeps either\n`company_name` or a person's name: on a supplier with only a company name, an update that sends `first_name`\nor `last_name` keeps the company name and does not store the person's name.\n\nA write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },
@@ -2656,6 +2704,10 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A supplier that has ledger postings, such as bills or bill payments, cannot be deleted: the\nrequest returns a `422`. Set the supplier to inactive instead.\n",
+                        },
+                        {
                             "connector": "freshbooks",
                             "description": "Delete will set the supplier to inactive and will soft delete it, meaning it will stop appearing in the list API call.\n",
                         },
@@ -2666,6 +2718,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Customers and suppliers are both Fiken contacts. A contact that is a customer but not a supplier returns `404` here.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": 'Sage 50 US refuses to delete a supplier that a transaction uses (bills, bill payments, purchase orders,\nexpenses). The request returns `400` with the Sage message `The Sage.Peachtree.BusinessLogic.Vendor is in use\nby Transaction`. To retire the supplier, update it with `status: "inactive"`. The record stays in Sage and\ncontinues to back its transactions.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2824,6 +2880,10 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A supplier that has ledger postings, such as bills or bill payments, cannot be deleted: the\nrequest returns a `422`. Set the supplier to inactive instead.\n",
+                        },
+                        {
                             "connector": "freshbooks",
                             "description": "Delete will set the supplier to inactive and will soft delete it, meaning it will stop appearing in the list API call.\n",
                         },
@@ -2834,6 +2894,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Customers and suppliers are both Fiken contacts. A contact that is a customer but not a supplier returns `404` here.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": 'Sage 50 US refuses to delete a supplier that a transaction uses (bills, bill payments, purchase orders,\nexpenses). The request returns `400` with the Sage message `The Sage.Peachtree.BusinessLogic.Vendor is in use\nby Transaction`. To retire the supplier, update it with `status: "inactive"`. The record stays in Sage and\ncontinues to back its transactions.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },

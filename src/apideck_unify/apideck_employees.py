@@ -1698,7 +1698,7 @@ class ApideckEmployees(BaseSDK):
                         },
                         {
                             "connector": "liantis",
-                            "description": "Liantis does not provide name fields such as `first_name`, `last_name`, or `display_name` on the Get Employee response.\nAdditionally, the fields returned by the Get Employee endpoint differ from those returned by List Employees, as they use different upstream API endpoints with different data structures.\n",
+                            "description": "The fields returned by the Get Employee endpoint differ from those returned by List Employees, as they use different upstream API endpoints with different data structures.\n\nOn Get Employee, `first_name`, `last_name` and `display_name` come from a separate lookup and are omitted if it fails. Use List Employees to read them in that case.\n",
                         },
                         {
                             "connector": "workday",
@@ -1936,7 +1936,7 @@ class ApideckEmployees(BaseSDK):
                         },
                         {
                             "connector": "liantis",
-                            "description": "Liantis does not provide name fields such as `first_name`, `last_name`, or `display_name` on the Get Employee response.\nAdditionally, the fields returned by the Get Employee endpoint differ from those returned by List Employees, as they use different upstream API endpoints with different data structures.\n",
+                            "description": "The fields returned by the Get Employee endpoint differ from those returned by List Employees, as they use different upstream API endpoints with different data structures.\n\nOn Get Employee, `first_name`, `last_name` and `display_name` come from a separate lookup and are omitted if it fails. Use List Employees to read them in that case.\n",
                         },
                         {
                             "connector": "workday",

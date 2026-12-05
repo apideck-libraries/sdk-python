@@ -125,6 +125,10 @@ class Customers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\nThe list returns active and inactive customers: the active ones first, then the inactive ones. Tripletex lists\nthem separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests. `filter[status]` `active` returns the active ones only, and `inactive` or `archived` the inactive ones only.\n\n`accounting.customer.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time\nafter the change. They are polled because Tripletex sends no update event when only an address changes.\n\n`filter[display_name]` and `filter[company_name]` both search the customer name (a partial, case-insensitive\nmatch). A customer number in parentheses at the end of `display_name`, for example `Acme AS (10001)`, is\nignored. When you send both filters, only `company_name` is used.\n",
+                        },
+                        {
                             "connector": "sap-s4hana-cloud",
                             "description": "`filter[updated_since]` compares on whole days: SAP keeps only the date of the last change, so the time\npart is ignored and the filter is inclusive of the given day (in UTC). Records changed earlier that day are\nreturned again; dedupe by `id`. A customer that has never been changed matches on its creation date.\n\n`emails`, `phone_numbers` and `websites` combine the entries SAP keeps on each of the customer's addresses\nwith the ones kept on the customer itself: the standard address's entries first, then the other addresses' in\nSAP's order, then the customer's own. `phone_numbers` lists the landlines first, then the mobile numbers, each in\nthat order. Every entry has an `id` that is unique within its list. At most one entry per list is\n`primary`: the entry SAP marks as default on the standard address or, when that address has none, the\nfirst entry SAP marks as default. Every other entry is `secondary`; mobile numbers are `mobile`, so a list with only mobile numbers has no `primary`.\n`phone_numbers[].extension` is returned when SAP holds one.\n\n`addresses[].type` is `primary` for the customer's standard address in SAP and `secondary` for every other\naddress. `line1` is the street, `street_number` the house number, and `line2` and `line3` are SAP's\nStreet 4 and Street 5 fields.\n",
                         },
@@ -462,6 +466,10 @@ class Customers(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\nThe list returns active and inactive customers: the active ones first, then the inactive ones. Tripletex lists\nthem separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests. `filter[status]` `active` returns the active ones only, and `inactive` or `archived` the inactive ones only.\n\n`accounting.customer.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time\nafter the change. They are polled because Tripletex sends no update event when only an address changes.\n\n`filter[display_name]` and `filter[company_name]` both search the customer name (a partial, case-insensitive\nmatch). A customer number in parentheses at the end of `display_name`, for example `Acme AS (10001)`, is\nignored. When you send both filters, only `company_name` is used.\n",
+                        },
                         {
                             "connector": "sap-s4hana-cloud",
                             "description": "`filter[updated_since]` compares on whole days: SAP keeps only the date of the last change, so the time\npart is ignored and the filter is inclusive of the given day (in UTC). Records changed earlier that day are\nreturned again; dedupe by `id`. A customer that has never been changed matches on its creation date.\n\n`emails`, `phone_numbers` and `websites` combine the entries SAP keeps on each of the customer's addresses\nwith the ones kept on the customer itself: the standard address's entries first, then the other addresses' in\nSAP's order, then the customer's own. `phone_numbers` lists the landlines first, then the mobile numbers, each in\nthat order. Every entry has an `id` that is unique within its list. At most one entry per list is\n`primary`: the entry SAP marks as default on the standard address or, when that address has none, the\nfirst entry SAP marks as default. Every other entry is `secondary`; mobile numbers are `mobile`, so a list with only mobile numbers has no `primary`.\n`phone_numbers[].extension` is returned when SAP holds one.\n\n`addresses[].type` is `primary` for the customer's standard address in SAP and `secondary` for every other\naddress. `line1` is the street, `street_number` the house number, and `line2` and `line3` are SAP's\nStreet 4 and Street 5 fields.\n",
@@ -931,12 +939,16 @@ class Customers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`emails` are written by type: the `primary` email (or else the first email that is not `billing` or `other`) is\nthe main email, `billing` is the invoice email and `other` is the overdue notice email. Phone numbers work the\nsame way: `mobile` is the mobile number and `primary` (or else the first other number) is the main number.\n\n`bank_accounts` take a Norwegian account number in `account_number`, or an `iban` (with `bic` for an account\noutside Norway). `currency` must be a currency code that Tripletex has; an unknown code is refused with a `422`.\n\nTripletex has three addresses. The first `addresses` entry of type `primary`, `office` or `work` is the main\naddress, the first `billing` entry the postal address and the first `shipping` entry the delivery address;\nother entries are not saved. An address `country` must be an ISO 3166-1 alpha-2 code that Tripletex has; an\nunknown code is refused with a `422`. Only the first entry of `websites` is saved.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": '`currency` is written only when multi-currency is turned on in the company file. On a single-currency file QuickBooks rejects a create that carries `currency` (error 3250, "This feature is not enabled"), so leave `currency` out unless the file uses multi-currency.\n\nWrites are applied on the Web Connector\'s next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the customer. List customers to find it before retrying.\n',
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "`company_name` (or `display_name`) and `currency` are required. e-conomic also requires a customer group, a VAT zone and payment terms on every customer: a create uses customer group 1 and VAT zone 1, the domestic defaults of a new e-conomic agreement, and payment terms 1 unless you send `terms_id`. To use another group or VAT zone, send `pass_through` with `customerGroup.customerGroupNumber` or `vatZone.vatZoneNumber`. An update changes only the fields you send. Only the first email address and the first website are stored. To clear a field, send an empty string; `null` leaves it unchanged.\ne-conomic has only a barred flag: `status` `inactive` or `archived` bars the customer and reads back as `inactive`; any other value leaves it active.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original customer instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every customer.\n",
+                            "description": "`company_name` (or `display_name`) and `currency` are required. e-conomic also requires a customer group, a VAT zone and payment terms on every customer: a create uses customer group 1 and VAT zone 1, the domestic defaults of a new e-conomic agreement, and payment terms 1 unless you send `terms_id`. To use another group or VAT zone, send `pass_through` with `customerGroup.customerGroupNumber` or `vatZone.vatZoneNumber`. An update changes only the fields you send. Only the first email address and the first website are stored. Only the first address is stored, and its `line2` and `state` are not: an e-conomic customer has one address line, a city, a postal code and a country. To clear a field, send an empty string; `null` leaves it unchanged.\ne-conomic has only a barred flag: `status` `inactive` or `archived` bars the customer and reads back as `inactive`; any other value leaves it active.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original customer instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every customer.\n",
                         },
                         {
                             "connector": "minox",
@@ -944,7 +956,7 @@ class Customers(BaseSDK):
                         },
                         {
                             "connector": "moneybird",
-                            "description": "Moneybird rejects an email address on a domain that cannot receive mail (for example `example.com`)\nwith a `422`.\n",
+                            "description": "Moneybird rejects an email address on a domain that cannot receive mail (for example `example.com`)\nwith a `422`.\n\nOnly the first email address is written. It becomes the address Moneybird sends both invoices\nand quotes to. Moneybird can hold several invoice addresses separated by commas; they are\nreturned as separate `emails`, the first as `primary` and the rest as `secondary`. `notes` is\nreturned but not written.\n",
                         },
                         {
                             "connector": "netsuite",
@@ -991,6 +1003,10 @@ class Customers(BaseSDK):
                         {
                             "connector": "visma-netvisor",
                             "description": "`tax_number` is the customer's Finnish Business ID (Y-tunnus, for example `1234567-1`), not the VAT number (`FI12345678`), and reads back the same way. For a private-person customer Netvisor also accepts a Finnish personal identity code in this field. Netvisor stores no separate display name: `display_name` reads back as the company name.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`terms` is stored only when Sage 50 US can read it as payment terms: `COD`, `Net 30`, or an early-payment\ndiscount such as `2% 10, Net 30`. Sage stores it in its own wording, so the next read returns, for example,\n`"Net 15 Days"` for `Net 15`. Any other text is ignored and the customer keeps the company\'s default terms\n(for example `"2% 10, Net 30 Days"`).\n\nFields that are not sent on create get the company\'s defaults in Sage 50 US: the default sales account for\n`account`, `"Check"` for `payment_method`, and the company\'s default terms. `null` has the same effect as a\nfield that is not sent. To clear these fields, edit the customer in Sage 50.\n\nA write runs in Sage 50 on the customer\'s Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n',
                         },
                     ],
                 },
@@ -1298,12 +1314,16 @@ class Customers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`emails` are written by type: the `primary` email (or else the first email that is not `billing` or `other`) is\nthe main email, `billing` is the invoice email and `other` is the overdue notice email. Phone numbers work the\nsame way: `mobile` is the mobile number and `primary` (or else the first other number) is the main number.\n\n`bank_accounts` take a Norwegian account number in `account_number`, or an `iban` (with `bic` for an account\noutside Norway). `currency` must be a currency code that Tripletex has; an unknown code is refused with a `422`.\n\nTripletex has three addresses. The first `addresses` entry of type `primary`, `office` or `work` is the main\naddress, the first `billing` entry the postal address and the first `shipping` entry the delivery address;\nother entries are not saved. An address `country` must be an ISO 3166-1 alpha-2 code that Tripletex has; an\nunknown code is refused with a `422`. Only the first entry of `websites` is saved.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": '`currency` is written only when multi-currency is turned on in the company file. On a single-currency file QuickBooks rejects a create that carries `currency` (error 3250, "This feature is not enabled"), so leave `currency` out unless the file uses multi-currency.\n\nWrites are applied on the Web Connector\'s next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the customer. List customers to find it before retrying.\n',
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "`company_name` (or `display_name`) and `currency` are required. e-conomic also requires a customer group, a VAT zone and payment terms on every customer: a create uses customer group 1 and VAT zone 1, the domestic defaults of a new e-conomic agreement, and payment terms 1 unless you send `terms_id`. To use another group or VAT zone, send `pass_through` with `customerGroup.customerGroupNumber` or `vatZone.vatZoneNumber`. An update changes only the fields you send. Only the first email address and the first website are stored. To clear a field, send an empty string; `null` leaves it unchanged.\ne-conomic has only a barred flag: `status` `inactive` or `archived` bars the customer and reads back as `inactive`; any other value leaves it active.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original customer instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every customer.\n",
+                            "description": "`company_name` (or `display_name`) and `currency` are required. e-conomic also requires a customer group, a VAT zone and payment terms on every customer: a create uses customer group 1 and VAT zone 1, the domestic defaults of a new e-conomic agreement, and payment terms 1 unless you send `terms_id`. To use another group or VAT zone, send `pass_through` with `customerGroup.customerGroupNumber` or `vatZone.vatZoneNumber`. An update changes only the fields you send. Only the first email address and the first website are stored. Only the first address is stored, and its `line2` and `state` are not: an e-conomic customer has one address line, a city, a postal code and a country. To clear a field, send an empty string; `null` leaves it unchanged.\ne-conomic has only a barred flag: `status` `inactive` or `archived` bars the customer and reads back as `inactive`; any other value leaves it active.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original customer instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every customer.\n",
                         },
                         {
                             "connector": "minox",
@@ -1311,7 +1331,7 @@ class Customers(BaseSDK):
                         },
                         {
                             "connector": "moneybird",
-                            "description": "Moneybird rejects an email address on a domain that cannot receive mail (for example `example.com`)\nwith a `422`.\n",
+                            "description": "Moneybird rejects an email address on a domain that cannot receive mail (for example `example.com`)\nwith a `422`.\n\nOnly the first email address is written. It becomes the address Moneybird sends both invoices\nand quotes to. Moneybird can hold several invoice addresses separated by commas; they are\nreturned as separate `emails`, the first as `primary` and the rest as `secondary`. `notes` is\nreturned but not written.\n",
                         },
                         {
                             "connector": "netsuite",
@@ -1358,6 +1378,10 @@ class Customers(BaseSDK):
                         {
                             "connector": "visma-netvisor",
                             "description": "`tax_number` is the customer's Finnish Business ID (Y-tunnus, for example `1234567-1`), not the VAT number (`FI12345678`), and reads back the same way. For a private-person customer Netvisor also accepts a Finnish personal identity code in this field. Netvisor stores no separate display name: `display_name` reads back as the company name.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`terms` is stored only when Sage 50 US can read it as payment terms: `COD`, `Net 30`, or an early-payment\ndiscount such as `2% 10, Net 30`. Sage stores it in its own wording, so the next read returns, for example,\n`"Net 15 Days"` for `Net 15`. Any other text is ignored and the customer keeps the company\'s default terms\n(for example `"2% 10, Net 30 Days"`).\n\nFields that are not sent on create get the company\'s defaults in Sage 50 US: the default sales account for\n`account`, `"Check"` for `payment_method`, and the company\'s default terms. `null` has the same effect as a\nfield that is not sent. To clear these fields, edit the customer in Sage 50.\n\nA write runs in Sage 50 on the customer\'s Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n',
                         },
                     ],
                 },
@@ -2012,8 +2036,16 @@ class Customers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "An update changes only the email and phone number types that you send. For example, an update with only a\n`billing` email changes the invoice email and keeps the main email.\n\n`bank_accounts` sent in an update are added to the bank accounts that the record already has. Tripletex does\nnot remove a bank account through the API, so an account that you leave out of the list is kept.\n\nEvery field of an update takes the same values as on create, with the same limits: see the create gotcha for\nemails, phone numbers, bank account numbers, currency codes and addresses.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.\n\nWrites are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it. Read the record back before retrying.\n",
+                        },
+                        {
+                            "connector": "moneybird",
+                            "description": "Only the first email address is written, and only as the address Moneybird sends invoices to.\nThe quotes address is not changed, so a separate quotes address set in Moneybird is kept, and\none that matched the old email keeps the old email. Change it in Moneybird when quotes should\nfollow. `notes` is not written.\n",
                         },
                         {
                             "connector": "minox",
@@ -2052,6 +2084,10 @@ class Customers(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Fiken replaces the whole contact on every update, so fields you leave out keep their current value, including the contact persons, language, discount, default payment terms and member number that the unified model does not expose. Send a field as `null` to clear it. An address sent with only some fields changes only those fields. The contact name is taken from `company_name`, then `display_name`, then the name parts, so send the one you want to change. Customers and suppliers are both Fiken contacts. A contact that is a supplier but not a customer returns `404` here. A country sent as an ISO 3166-1 alpha-2 code is saved under its Norwegian name, as Fiken's own screens save it. A customer saved without a country is stored with Norway.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\n`payment_method` is not stored on update. Fields that the update does not send keep their stored values.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2356,8 +2392,16 @@ class Customers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "An update changes only the email and phone number types that you send. For example, an update with only a\n`billing` email changes the invoice email and keeps the main email.\n\n`bank_accounts` sent in an update are added to the bank accounts that the record already has. Tripletex does\nnot remove a bank account through the API, so an account that you leave out of the list is kept.\n\nEvery field of an update takes the same values as on create, with the same limits: see the create gotcha for\nemails, phone numbers, bank account numbers, currency codes and addresses.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.\n\nWrites are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it. Read the record back before retrying.\n",
+                        },
+                        {
+                            "connector": "moneybird",
+                            "description": "Only the first email address is written, and only as the address Moneybird sends invoices to.\nThe quotes address is not changed, so a separate quotes address set in Moneybird is kept, and\none that matched the old email keeps the old email. Change it in Moneybird when quotes should\nfollow. `notes` is not written.\n",
                         },
                         {
                             "connector": "minox",
@@ -2396,6 +2440,10 @@ class Customers(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Fiken replaces the whole contact on every update, so fields you leave out keep their current value, including the contact persons, language, discount, default payment terms and member number that the unified model does not expose. Send a field as `null` to clear it. An address sent with only some fields changes only those fields. The contact name is taken from `company_name`, then `display_name`, then the name parts, so send the one you want to change. Customers and suppliers are both Fiken contacts. A contact that is a supplier but not a customer returns `404` here. A country sent as an ISO 3166-1 alpha-2 code is saved under its Norwegian name, as Fiken's own screens save it. A customer saved without a country is stored with Norway.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\n`payment_method` is not stored on update. Fields that the update does not send keep their stored values.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2551,6 +2599,10 @@ class Customers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A customer that has orders, invoices or ledger postings cannot be deleted: the request returns a\n`422`. Set the customer to inactive instead.\n",
+                        },
+                        {
                             "connector": "freshbooks",
                             "description": "Delete will set the customer to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.\n",
                         },
@@ -2561,6 +2613,14 @@ class Customers(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Customers and suppliers are both Fiken contacts. A contact that is a supplier but not a customer returns `404` here.\n",
+                        },
+                        {
+                            "connector": "e-conomic",
+                            "description": "e-conomic deletes a customer's draft invoices, credit notes, quotes and orders together with the customer. To keep them from being lost, a delete is refused with a `400` while the customer has any of these drafts. The error gives the number of draft invoices and credit notes together (e-conomic keeps both as draft invoices), and separate numbers of draft quotes and draft orders. Delete the drafts, or move them to another customer by updating their `customer.id`, then delete the customer again. To keep the customer's history instead, set `status` to `inactive`, which bars the customer in e-conomic.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": 'Sage 50 US refuses to delete a customer that a transaction uses (invoices, receipts, credit notes, payments).\nThe request returns `400` with the Sage message `The Sage.Peachtree.BusinessLogic.Customer is in use by\nTransaction`. To retire the customer, update it with `status: "inactive"`. The record stays in Sage and\ncontinues to back its transactions.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2716,6 +2776,10 @@ class Customers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A customer that has orders, invoices or ledger postings cannot be deleted: the request returns a\n`422`. Set the customer to inactive instead.\n",
+                        },
+                        {
                             "connector": "freshbooks",
                             "description": "Delete will set the customer to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.\n",
                         },
@@ -2726,6 +2790,14 @@ class Customers(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Customers and suppliers are both Fiken contacts. A contact that is a supplier but not a customer returns `404` here.\n",
+                        },
+                        {
+                            "connector": "e-conomic",
+                            "description": "e-conomic deletes a customer's draft invoices, credit notes, quotes and orders together with the customer. To keep them from being lost, a delete is refused with a `400` while the customer has any of these drafts. The error gives the number of draft invoices and credit notes together (e-conomic keeps both as draft invoices), and separate numbers of draft quotes and draft orders. Delete the drafts, or move them to another customer by updating their `customer.id`, then delete the customer again. To keep the customer's history instead, set `status` to `inactive`, which bars the customer in e-conomic.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": 'Sage 50 US refuses to delete a customer that a transaction uses (invoices, receipts, credit notes, payments).\nThe request returns `400` with the Sage message `The Sage.Peachtree.BusinessLogic.Customer is in use by\nTransaction`. To retire the customer, update it with `status: "inactive"`. The record stays in Sage and\ncontinues to back its transactions.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },

@@ -125,8 +125,16 @@ class ExpenseCategories(BaseSDK):
                             "description": "AFAS does not expose a total record count in list responses. `meta.total_count` will not appear.\n",
                         },
                         {
+                            "connector": "freshbooks",
+                            "description": "These are the FreshBooks expense categories, whose names `line_items[].account.name` takes on expenses and `line_items[].ledger_account.name` on bills; their `id` can be sent as that account's `id` instead, and is returned as it when FreshBooks links no ledger account to the category. FreshBooks has no API to create, change or delete them. `account.id` is the ledger account FreshBooks links to the category, returned only on FreshBooks plans with a chart of accounts. Supported filters: `updated_since` and `status`; FreshBooks also counts a category as updated when an expense is first filed under it.\n",
+                        },
+                        {
                             "connector": "netsuite",
                             "description": 'A **Default Subsidiary** on the connection scopes this list, and this list does not follow the same rule transactions do: a record marked "include children" in NetSuite **is** returned for every descendant subsidiary, whereas filtering transactions by a parent subsidiary is **not**.\n',
+                        },
+                        {
+                            "connector": "tripletex",
+                            "description": "Expense categories are Tripletex travel expense cost categories and are read-only. `filter[status]` maps\nto the category's active flag. Some categories are intended for travel reports and others for employee\nexpenses; Tripletex accepts any of them on a created expense report.\n",
                         },
                     ],
                 },
@@ -335,8 +343,16 @@ class ExpenseCategories(BaseSDK):
                             "description": "AFAS does not expose a total record count in list responses. `meta.total_count` will not appear.\n",
                         },
                         {
+                            "connector": "freshbooks",
+                            "description": "These are the FreshBooks expense categories, whose names `line_items[].account.name` takes on expenses and `line_items[].ledger_account.name` on bills; their `id` can be sent as that account's `id` instead, and is returned as it when FreshBooks links no ledger account to the category. FreshBooks has no API to create, change or delete them. `account.id` is the ledger account FreshBooks links to the category, returned only on FreshBooks plans with a chart of accounts. Supported filters: `updated_since` and `status`; FreshBooks also counts a category as updated when an expense is first filed under it.\n",
+                        },
+                        {
                             "connector": "netsuite",
                             "description": 'A **Default Subsidiary** on the connection scopes this list, and this list does not follow the same rule transactions do: a record marked "include children" in NetSuite **is** returned for every descendant subsidiary, whereas filtering transactions by a parent subsidiary is **not**.\n',
+                        },
+                        {
+                            "connector": "tripletex",
+                            "description": "Expense categories are Tripletex travel expense cost categories and are read-only. `filter[status]` maps\nto the category's active flag. Some categories are intended for travel reports and others for employee\nexpenses; Tripletex accepts any of them on a created expense report.\n",
                         },
                     ],
                 },

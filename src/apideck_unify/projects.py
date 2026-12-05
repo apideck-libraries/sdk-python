@@ -124,6 +124,10 @@ class Projects(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Tripletex keeps quotes (offers) as projects, and the list leaves them out. Project webhooks are\nnative for created and updated. No `accounting.project.deleted` event is sent: Tripletex does not\nsay whether a deleted record was a project or a quote. An offer that becomes a project keeps its\nid, so its first project event is `accounting.project.updated`, not `accounting.project.created`.\n\n`status` is `active` or `completed` (a closed project). `filter[status]` takes these two values; any other\nstatus matches no project.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Projects are QuickBooks jobs: the customers that belong to another customer (`Customer:Job`), at any depth. `customer` is the customer the job belongs to, with its `id` when the job sits directly under it; a job under another job has `parent_project` and the customer's name only. `status` follows the QuickBooks job status: `approved` (Awarded), `in_progress` (In progress), `completed` (Closed), `draft` (Pending) and `cancelled` (Not awarded); a job without a job status has none. `start_date`, `end_date` and `completion_date` are the job's start date, projected end date and end date. Budgets, amounts, hours and billing settings are not returned. Supported filters: `name`, `status` and `updated_since`; `customer_id` is not supported. `filter[status]` takes the statuses the list returns; `active` is read as `in_progress`, and `on_hold` and `other`, which QuickBooks does not have, match nothing. Supported sort keys: `name`, `start_date`, `end_date`, `created_at` and `updated_at`; `status` is not, because QuickBooks orders by its own status names.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. `meta.total_count` will not appear.\n",
                         },
@@ -363,6 +367,10 @@ class Projects(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Tripletex keeps quotes (offers) as projects, and the list leaves them out. Project webhooks are\nnative for created and updated. No `accounting.project.deleted` event is sent: Tripletex does not\nsay whether a deleted record was a project or a quote. An offer that becomes a project keeps its\nid, so its first project event is `accounting.project.updated`, not `accounting.project.created`.\n\n`status` is `active` or `completed` (a closed project). `filter[status]` takes these two values; any other\nstatus matches no project.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "Projects are QuickBooks jobs: the customers that belong to another customer (`Customer:Job`), at any depth. `customer` is the customer the job belongs to, with its `id` when the job sits directly under it; a job under another job has `parent_project` and the customer's name only. `status` follows the QuickBooks job status: `approved` (Awarded), `in_progress` (In progress), `completed` (Closed), `draft` (Pending) and `cancelled` (Not awarded); a job without a job status has none. `start_date`, `end_date` and `completion_date` are the job's start date, projected end date and end date. Budgets, amounts, hours and billing settings are not returned. Supported filters: `name`, `status` and `updated_since`; `customer_id` is not supported. `filter[status]` takes the statuses the list returns; `active` is read as `in_progress`, and `on_hold` and `other`, which QuickBooks does not have, match nothing. Supported sort keys: `name`, `start_date`, `end_date`, `created_at` and `updated_at`; `status` is not, because QuickBooks orders by its own status names.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. `meta.total_count` will not appear.\n",
@@ -729,6 +737,10 @@ class Projects(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Tripletex requires a project manager. Without `owner_id`, the project manager is the employee the API\ntoken acts as (the employee who made the token), as the Tripletex UI pre-fills it.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Creates a QuickBooks job under `parent_project` when one is given, otherwise under `customer`. Either is named by its `id`, or by name (`parent_project.name`, the full `Customer:Job` path, or `customer.display_name`) when no id is sent. One of the two is required: without it the create answers `400`. Written: `name`, `description`, `status`, `active`, `start_date`, `end_date` (the projected end date) and `completion_date`. `status` is written as the QuickBooks job status: `approved` as Awarded, `in_progress` and `active` as In progress, `completed` as Closed, `draft` as Pending and `cancelled` as Not awarded; `on_hold` and `other` have no QuickBooks equivalent and are not written. Budgets, amounts, hours and billing settings are not written.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the job. List projects to find it before sending the create again.\n",
                         },
@@ -1050,6 +1062,10 @@ class Projects(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Tripletex requires a project manager. Without `owner_id`, the project manager is the employee the API\ntoken acts as (the employee who made the token), as the Tripletex UI pre-fills it.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "Creates a QuickBooks job under `parent_project` when one is given, otherwise under `customer`. Either is named by its `id`, or by name (`parent_project.name`, the full `Customer:Job` path, or `customer.display_name`) when no id is sent. One of the two is required: without it the create answers `400`. Written: `name`, `description`, `status`, `active`, `start_date`, `end_date` (the projected end date) and `completion_date`. `status` is written as the QuickBooks job status: `approved` as Awarded, `in_progress` and `active` as In progress, `completed` as Closed, `draft` as Pending and `cancelled` as Not awarded; `on_hold` and `other` have no QuickBooks equivalent and are not written. Budgets, amounts, hours and billing settings are not written.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the job. List projects to find it before sending the create again.\n",
@@ -2231,9 +2247,13 @@ class Projects(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A project that has sub-projects, orders or quotes cannot be deleted: the request returns a `422`.\nClose the project instead.\n\nTripletex stores quotes and projects in the same endpoint, but the project list leaves quotes out. The id\nof a quote returns a `404` on project get, update and delete; list quotes to find their ids, and use the\nquote endpoints for them.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Writes are applied on the Web Connector's next run, so a delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the job. Read it back before retrying: a `404` means it is gone.\n",
-                        }
+                        },
                     ],
                 },
             ),
@@ -2391,9 +2411,13 @@ class Projects(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A project that has sub-projects, orders or quotes cannot be deleted: the request returns a `422`.\nClose the project instead.\n\nTripletex stores quotes and projects in the same endpoint, but the project list leaves quotes out. The id\nof a quote returns a `404` on project get, update and delete; list quotes to find their ids, and use the\nquote endpoints for them.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Writes are applied on the Web Connector's next run, so a delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the job. Read it back before retrying: a `404` means it is gone.\n",
-                        }
+                        },
                     ],
                 },
             ),

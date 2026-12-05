@@ -150,6 +150,10 @@ class Journals(BaseSDK):
                             "connector": "afas",
                             "description": "`type` may return `bank` for a journal that is actually a cash account, or vice versa — AFAS does not expose a distinct category for these two types at the API level. `allow_vat` and `currency` are not exposed and are always absent.\n",
                         },
+                        {
+                            "connector": "tripletex",
+                            "description": 'Journals are the company\'s Tripletex voucher types (for example "Utgående faktura", "Leverandørfaktura", "Betaling"). The list is read-only. `code` and `name` are the voucher type name, the same value journal entries return as `journal_symbol`. `type` is derived from the name: sales invoices are `sales`, supplier invoices `purchase`, payment, remittance and bank reconciliation types `bank`, the opening balance `general`, and the others (payroll, VAT returns, travel and employee expenses, reminders) `other`. Tripletex has no description, VAT setting, currency, bank account or blocked flag on a voucher type.\n',
+                        },
                     ],
                 },
             ),
@@ -379,6 +383,10 @@ class Journals(BaseSDK):
                         {
                             "connector": "afas",
                             "description": "`type` may return `bank` for a journal that is actually a cash account, or vice versa — AFAS does not expose a distinct category for these two types at the API level. `allow_vat` and `currency` are not exposed and are always absent.\n",
+                        },
+                        {
+                            "connector": "tripletex",
+                            "description": 'Journals are the company\'s Tripletex voucher types (for example "Utgående faktura", "Leverandørfaktura", "Betaling"). The list is read-only. `code` and `name` are the voucher type name, the same value journal entries return as `journal_symbol`. `type` is derived from the name: sales invoices are `sales`, supplier invoices `purchase`, payment, remittance and bank reconciliation types `bank`, the opening balance `general`, and the others (payroll, VAT returns, travel and employee expenses, reminders) `other`. Tripletex has no description, VAT setting, currency, bank account or blocked flag on a voucher type.\n',
                         },
                     ],
                 },

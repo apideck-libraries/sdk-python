@@ -32,6 +32,31 @@ class Classification(str, Enum, metaclass=utils.OpenEnumMeta):
     OTHER = "other"
 
 
+class LedgerAccountsFilterType(str, Enum, metaclass=utils.OpenEnumMeta):
+    r"""Filter by account type. Supported only on a subset of connectors (e.g. QuickBooks, Intuit Enterprise Suite); connectors that do not support it reject `filter[type]` with a `400 UnsupportedFiltersError`. Returns only accounts whose `type` equals the value, so a type the connector never returns yields an empty list."""
+
+    ACCOUNTS_PAYABLE = "accounts_payable"
+    ACCOUNTS_RECEIVABLE = "accounts_receivable"
+    BALANCESHEET = "balancesheet"
+    BANK = "bank"
+    COSTS_OF_SALES = "costs_of_sales"
+    CREDIT_CARD = "credit_card"
+    CURRENT_ASSET = "current_asset"
+    CURRENT_LIABILITY = "current_liability"
+    EQUITY = "equity"
+    EXPENSE = "expense"
+    FIXED_ASSET = "fixed_asset"
+    NON_CURRENT_ASSET = "non_current_asset"
+    NON_CURRENT_LIABILITY = "non_current_liability"
+    OTHER_ASSET = "other_asset"
+    OTHER_EXPENSE = "other_expense"
+    OTHER_INCOME = "other_income"
+    OTHER_LIABILITY = "other_liability"
+    REVENUE = "revenue"
+    SALES = "sales"
+    OTHER = "other"
+
+
 class LedgerAccountsFilterStatus(str, Enum, metaclass=utils.OpenEnumMeta):
     r"""Filter by account status. Supported only on a subset of connectors (e.g. NetSuite); connectors that do not support it reject `filter[status]` with a `400 UnsupportedFiltersError` — read the account's `status` field in the response and filter client-side instead. See the error's `supported_filters` or the connector's supported filters."""
 
@@ -45,6 +70,8 @@ class LedgerAccountsFilterTypedDict(TypedDict):
     updated_since: NotRequired[datetime]
     classification: NotRequired[Classification]
     r"""Filter by account classification."""
+    type: NotRequired[LedgerAccountsFilterType]
+    r"""Filter by account type. Supported only on a subset of connectors (e.g. QuickBooks, Intuit Enterprise Suite); connectors that do not support it reject `filter[type]` with a `400 UnsupportedFiltersError`. Returns only accounts whose `type` equals the value, so a type the connector never returns yields an empty list."""
     status: NotRequired[LedgerAccountsFilterStatus]
     r"""Filter by account status. Supported only on a subset of connectors (e.g. NetSuite); connectors that do not support it reject `filter[status]` with a `400 UnsupportedFiltersError` — read the account's `status` field in the response and filter client-side instead. See the error's `supported_filters` or the connector's supported filters."""
     subsidiary_id: NotRequired[str]
@@ -62,6 +89,11 @@ class LedgerAccountsFilter(BaseModel):
     )
     r"""Filter by account classification."""
 
+    type: Annotated[Optional[LedgerAccountsFilterType], FieldMetadata(query=True)] = (
+        None
+    )
+    r"""Filter by account type. Supported only on a subset of connectors (e.g. QuickBooks, Intuit Enterprise Suite); connectors that do not support it reject `filter[type]` with a `400 UnsupportedFiltersError`. Returns only accounts whose `type` equals the value, so a type the connector never returns yields an empty list."""
+
     status: Annotated[
         Optional[LedgerAccountsFilterStatus], FieldMetadata(query=True)
     ] = None
@@ -75,6 +107,15 @@ class LedgerAccountsFilter(BaseModel):
         if isinstance(value, str):
             try:
                 return models.Classification(value)
+            except ValueError:
+                return value
+        return value
+
+    @field_serializer("type")
+    def serialize_type(self, value):
+        if isinstance(value, str):
+            try:
+                return models.LedgerAccountsFilterType(value)
             except ValueError:
                 return value
         return value
@@ -94,7 +135,14 @@ class LedgerAccountsFilter(BaseModel):
 
     def serialize_model(self, handler):
         optional_fields = set(
-            ["name", "updated_since", "classification", "status", "subsidiary_id"]
+            [
+                "name",
+                "updated_since",
+                "classification",
+                "type",
+                "status",
+                "subsidiary_id",
+            ]
         )
         exclude_none = current_exclude_none()
         skip_filtered = exclude_none is False or current_filtered_dump()

@@ -1,5 +1,7 @@
 # ConnectorSettingType
 
+The type of the setting. `copy` displays a server-derived value with a copy affordance and `info` displays guidance only. Neither accepts input.
+
 ## Example Usage
 
 ```python
@@ -27,3 +29,5 @@ value = ConnectorSettingType.TEXT
 | `TIME`            | time              |
 | `NUMBER`          | number            |
 | `PASSWORD`        | password          |
+| `COPY`            | copy              |
+| `INFO`            | info              |
