@@ -203,6 +203,10 @@ class Attachments(BaseSDK):
                             "connector": "sap-business-one",
                             "description": "Only `invoice`, `bill`, `credit-note` and `quote` are supported as a `reference_type`; any\nother value returns `400`. A document's files form one SAP Business One attachment entry and\nthe list returns all of them in one page. An attachment `id` is `{entry}-{line}` (for\nexample `4-2`). `size`, `created_by` and `updated_at` are not available, and `created_at`\ncarries the date only.\n",
                         },
+                        {
+                            "connector": "tripletex",
+                            "description": "Only `journal-entry`, `bill`, `bill-credit-note`, `invoice`, `credit-note` and `expense-report` are\nsupported as a `reference_type`; any other value returns `422`.\nA Tripletex record holds at most one attachment, so the list returns zero or one item.\nFiles uploaded to the same record are combined into that one attachment as extra pages.\nFor an expense report, `size` is returned as `0`.\n",
+                        },
                     ],
                 },
             ),
@@ -481,6 +485,10 @@ class Attachments(BaseSDK):
                             "connector": "sap-business-one",
                             "description": "Only `invoice`, `bill`, `credit-note` and `quote` are supported as a `reference_type`; any\nother value returns `400`. A document's files form one SAP Business One attachment entry and\nthe list returns all of them in one page. An attachment `id` is `{entry}-{line}` (for\nexample `4-2`). `size`, `created_by` and `updated_at` are not available, and `created_at`\ncarries the date only.\n",
                         },
+                        {
+                            "connector": "tripletex",
+                            "description": "Only `journal-entry`, `bill`, `bill-credit-note`, `invoice`, `credit-note` and `expense-report` are\nsupported as a `reference_type`; any other value returns `422`.\nA Tripletex record holds at most one attachment, so the list returns zero or one item.\nFiles uploaded to the same record are combined into that one attachment as extra pages.\nFor an expense report, `size` is returned as `0`.\n",
+                        },
                     ],
                 },
             ),
@@ -737,6 +745,10 @@ class Attachments(BaseSDK):
                             "connector": "sap-business-one",
                             "description": 'Only `invoice`, `bill`, `credit-note` and `quote` are supported as a `reference_type`.\nUploads need the company\'s attachments folder (Administration > System Initialization >\nGeneral Settings > Path) to exist and be writable by the Service Layer user; otherwise\nevery upload fails with `Internal error (-43) occurred`. SAP Business One keeps all\nattachments in that one folder, so a file name can be used once per company: a name\nanother document already uses returns `400` ("A file with this name already exists"),\nand a name the same document already uses returns `409`. Rename the file to upload it.\nFiles are limited to 50 MB, and `description` is not stored. When two uploads reach a\ndocument without attachments at the same moment, the second returns `409` naming the\nattachment entry its file was stored in; that entry is not attached to the document.\n',
                         },
+                        {
+                            "connector": "tripletex",
+                            "description": "Only `journal-entry`, `bill`, `bill-credit-note`, `invoice`, `credit-note` and `expense-report` are\nsupported as a `reference_type`; any other value returns `422`. With `bill` or `bill-credit-note`, a\n`reference_id` that is not of that kind (for example a payment) returns `404`; every journal entry\nid is accepted as a `journal-entry`.\nTripletex accepts PDF, PNG, JPEG and TIFF files and stores each upload as a PDF. Other files\nreturn `422`. A record holds at most one attachment: an upload to a record that already\nhas one adds the file to it as new pages. The response then returns the existing attachment\n`id`, and the attachment keeps the name of the first file.\n",
+                        },
                     ],
                     "x-sdk-exclude": True,
                 },
@@ -963,6 +975,10 @@ class Attachments(BaseSDK):
                             "connector": "sap-business-one",
                             "description": 'Only `invoice`, `bill`, `credit-note` and `quote` are supported as a `reference_type`.\nUploads need the company\'s attachments folder (Administration > System Initialization >\nGeneral Settings > Path) to exist and be writable by the Service Layer user; otherwise\nevery upload fails with `Internal error (-43) occurred`. SAP Business One keeps all\nattachments in that one folder, so a file name can be used once per company: a name\nanother document already uses returns `400` ("A file with this name already exists"),\nand a name the same document already uses returns `409`. Rename the file to upload it.\nFiles are limited to 50 MB, and `description` is not stored. When two uploads reach a\ndocument without attachments at the same moment, the second returns `409` naming the\nattachment entry its file was stored in; that entry is not attached to the document.\n',
                         },
+                        {
+                            "connector": "tripletex",
+                            "description": "Only `journal-entry`, `bill`, `bill-credit-note`, `invoice`, `credit-note` and `expense-report` are\nsupported as a `reference_type`; any other value returns `422`. With `bill` or `bill-credit-note`, a\n`reference_id` that is not of that kind (for example a payment) returns `404`; every journal entry\nid is accepted as a `journal-entry`.\nTripletex accepts PDF, PNG, JPEG and TIFF files and stores each upload as a PDF. Other files\nreturn `422`. A record holds at most one attachment: an upload to a record that already\nhas one adds the file to it as new pages. The response then returns the existing attachment\n`id`, and the attachment keeps the name of the first file.\n",
+                        },
                     ],
                     "x-sdk-exclude": True,
                 },
@@ -1145,6 +1161,10 @@ class Attachments(BaseSDK):
                             "connector": "sap-business-one",
                             "description": "The `id` (`{entry}-{line}`) must belong to the document named by\n`reference_type`/`reference_id`. An id from another document's attachments returns `404`.\n",
                         },
+                        {
+                            "connector": "tripletex",
+                            "description": "The `id` must be the attachment of the record named by `reference_type`/`reference_id`. An\nid of another record returns `404`.\n",
+                        },
                     ],
                 },
             ),
@@ -1325,6 +1345,10 @@ class Attachments(BaseSDK):
                         {
                             "connector": "sap-business-one",
                             "description": "The `id` (`{entry}-{line}`) must belong to the document named by\n`reference_type`/`reference_id`. An id from another document's attachments returns `404`.\n",
+                        },
+                        {
+                            "connector": "tripletex",
+                            "description": "The `id` must be the attachment of the record named by `reference_type`/`reference_id`. An\nid of another record returns `404`.\n",
                         },
                     ],
                 },
@@ -1513,6 +1537,10 @@ class Attachments(BaseSDK):
                             "connector": "sap-business-one",
                             "description": "Not supported. SAP Business One does not allow an attachment, or a single file of one, to\nbe removed.\n",
                         },
+                        {
+                            "connector": "tripletex",
+                            "description": "The `id` must be the attachment of the record named by `reference_type`/`reference_id`; an\nid of another record returns `404`. A delete removes the whole attachment, including every\nfile that was added to it as extra pages.\n",
+                        },
                     ],
                 },
             ),
@@ -1700,6 +1728,10 @@ class Attachments(BaseSDK):
                             "connector": "sap-business-one",
                             "description": "Not supported. SAP Business One does not allow an attachment, or a single file of one, to\nbe removed.\n",
                         },
+                        {
+                            "connector": "tripletex",
+                            "description": "The `id` must be the attachment of the record named by `reference_type`/`reference_id`; an\nid of another record returns `404`. A delete removes the whole attachment, including every\nfile that was added to it as extra pages.\n",
+                        },
                     ],
                 },
             ),
@@ -1869,6 +1901,10 @@ class Attachments(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Tripletex stores every uploaded file as a PDF that it writes itself. A download returns that\nstored PDF, so it is not byte-for-byte the file that was uploaded, even when the upload was a PDF.\nWhen several files were uploaded to the same record, the download is one PDF with all of\nthem as pages. The `id` must be the attachment of the record named by\n`reference_type`/`reference_id`; an id of another record returns `404`.\n",
+                        },
                         {
                             "connector": "fiken",
                             "description": "Returns the file itself with Fiken's content type and file name. The `id` must belong to the\nrecord named by `reference_type`/`reference_id`; an id from another record returns `404`.\n",
@@ -2066,6 +2102,10 @@ class Attachments(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Tripletex stores every uploaded file as a PDF that it writes itself. A download returns that\nstored PDF, so it is not byte-for-byte the file that was uploaded, even when the upload was a PDF.\nWhen several files were uploaded to the same record, the download is one PDF with all of\nthem as pages. The `id` must be the attachment of the record named by\n`reference_type`/`reference_id`; an id of another record returns `404`.\n",
+                        },
                         {
                             "connector": "fiken",
                             "description": "Returns the file itself with Fiken's content type and file name. The `id` must belong to the\nrecord named by `reference_type`/`reference_id`; an id from another record returns `404`.\n",

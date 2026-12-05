@@ -118,8 +118,16 @@ class Expenses(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "myob",
+                            "description": "MYOB expenses are Spend Money transactions (Banking > Spend Money). `type` is always `expense` (money received back is a Receive Money transaction in MYOB, which this resource does not return), so `filter[type]=refund` returns an empty list. `status` is not returned: MYOB has no draft or void state for Spend Money. `filter[updated_since]` and `filter[status]` are not supported: MYOB keeps no last-modified date on Spend Money, so a change-based filter cannot be honoured.\n`account` is the pay-from account (`type: bank_account`). For an Electronic Payments transaction it is MYOB's Electronic Clearing Account. `payment_type` is `credit_card` when the expense was paid from a MYOB Credit Card account and null otherwise (a bank account does not say whether money left as cash, cheque or transfer). It is read from the account list, which costs one extra MYOB call per request. If that lookup fails, `payment_type` is null and `meta.warnings` says so.\n`supplier` is the payee and can be any MYOB contact: a supplier, customer, employee or personal contact, so `supplier.id` is not always found by `GET /accounting/suppliers/{id}`. Header `tracking_categories` is the MYOB category and line `tracking_categories` is the MYOB job. `sub_total` is `total_amount - total_tax`; `total_amount` is always tax-inclusive.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Expenses are QuickBooks checks, credit card charges and credit card credits, listed in that order. While a connection is synced for the first time the list can already hold the checks and not yet the credit card records. `payment_type` is `check` for a check and `credit_card` for the other two; `type` is `refund` for a credit card credit and `expense` otherwise. `account` is the bank or credit card account of the record: the one a check or a credit card charge was paid from, and the card a credit card credit was refunded to. QuickBooks does not say whether the payee is a supplier, a customer or an employee, so `supplier` is not returned. `status` is `voided` for a voided check, credit card charge or credit card credit (QuickBooks sets its amount to zero and starts its memo with `VOID:`) and `posted` otherwise. `currency` is not returned. Only `filter[updated_since]` is supported.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
+                        },
+                        {
+                            "connector": "freshbooks",
+                            "description": "A FreshBooks expense has one amount and one expense category, so each expense has exactly one entry in `line_items`. `total_amount` includes tax: `total_tax` is the sum of the expense's tax amounts, `sub_total` is the amount before tax, and `tax_inclusive` is always `true`. An expense with a negative amount has `type: refund` and a positive `total_amount`.\n\n`line_items[0].account.name` is the FreshBooks expense category (see Expense Categories). `line_items[0].account.id` is the ledger account FreshBooks links to that category or, when none is linked (FreshBooks plans without a chart of accounts), the category's id. FreshBooks keeps one note per expense, returned as `memo`; the line has no `description`. An expense with two FreshBooks taxes (GST and PST, for example) has their sum in `total_tax` and no `tax_rate`. `supplier` has only `display_name`: FreshBooks keeps the vendor of an expense as text, not as a supplier record. `account` is returned only for an expense imported from a bank connection.\n\n`status` is `voided` for a deleted expense and `posted` otherwise, archived expenses included. Supported filters: `updated_since`, `status` (`posted`, `voided`; `draft` returns no expenses, FreshBooks has none) and `type`.\n",
                         },
                         {
                             "connector": "freeagent",
@@ -172,6 +180,10 @@ class Expenses(BaseSDK):
                         {
                             "connector": "sage-intacct-rest",
                             "description": "`supplier_id` and `supplier.id` are read from Sage's `payee` field on the underlying\ncredit-card transaction, which has no other vendor reference. This connector writes the\nreal vendor key into `payee` on create/update, so an expense round-tripped through this\nconnector returns a resolvable id — but `payee` is free text, and an expense created\ndirectly in Sage (or by another integration) can have it set to the vendor's display\nname instead. Verify the value against `suppliers.list` before using it as a lookup key.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Expenses are the Sage 50 payments that are not applied to a bill. They include the beginning-balance entries\nof the company setup, which have the number `BegBal` and no supplier.\n",
                         },
                     ],
                 },
@@ -370,8 +382,16 @@ class Expenses(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "myob",
+                            "description": "MYOB expenses are Spend Money transactions (Banking > Spend Money). `type` is always `expense` (money received back is a Receive Money transaction in MYOB, which this resource does not return), so `filter[type]=refund` returns an empty list. `status` is not returned: MYOB has no draft or void state for Spend Money. `filter[updated_since]` and `filter[status]` are not supported: MYOB keeps no last-modified date on Spend Money, so a change-based filter cannot be honoured.\n`account` is the pay-from account (`type: bank_account`). For an Electronic Payments transaction it is MYOB's Electronic Clearing Account. `payment_type` is `credit_card` when the expense was paid from a MYOB Credit Card account and null otherwise (a bank account does not say whether money left as cash, cheque or transfer). It is read from the account list, which costs one extra MYOB call per request. If that lookup fails, `payment_type` is null and `meta.warnings` says so.\n`supplier` is the payee and can be any MYOB contact: a supplier, customer, employee or personal contact, so `supplier.id` is not always found by `GET /accounting/suppliers/{id}`. Header `tracking_categories` is the MYOB category and line `tracking_categories` is the MYOB job. `sub_total` is `total_amount - total_tax`; `total_amount` is always tax-inclusive.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Expenses are QuickBooks checks, credit card charges and credit card credits, listed in that order. While a connection is synced for the first time the list can already hold the checks and not yet the credit card records. `payment_type` is `check` for a check and `credit_card` for the other two; `type` is `refund` for a credit card credit and `expense` otherwise. `account` is the bank or credit card account of the record: the one a check or a credit card charge was paid from, and the card a credit card credit was refunded to. QuickBooks does not say whether the payee is a supplier, a customer or an employee, so `supplier` is not returned. `status` is `voided` for a voided check, credit card charge or credit card credit (QuickBooks sets its amount to zero and starts its memo with `VOID:`) and `posted` otherwise. `currency` is not returned. Only `filter[updated_since]` is supported.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
+                        },
+                        {
+                            "connector": "freshbooks",
+                            "description": "A FreshBooks expense has one amount and one expense category, so each expense has exactly one entry in `line_items`. `total_amount` includes tax: `total_tax` is the sum of the expense's tax amounts, `sub_total` is the amount before tax, and `tax_inclusive` is always `true`. An expense with a negative amount has `type: refund` and a positive `total_amount`.\n\n`line_items[0].account.name` is the FreshBooks expense category (see Expense Categories). `line_items[0].account.id` is the ledger account FreshBooks links to that category or, when none is linked (FreshBooks plans without a chart of accounts), the category's id. FreshBooks keeps one note per expense, returned as `memo`; the line has no `description`. An expense with two FreshBooks taxes (GST and PST, for example) has their sum in `total_tax` and no `tax_rate`. `supplier` has only `display_name`: FreshBooks keeps the vendor of an expense as text, not as a supplier record. `account` is returned only for an expense imported from a bank connection.\n\n`status` is `voided` for a deleted expense and `posted` otherwise, archived expenses included. Supported filters: `updated_since`, `status` (`posted`, `voided`; `draft` returns no expenses, FreshBooks has none) and `type`.\n",
                         },
                         {
                             "connector": "freeagent",
@@ -424,6 +444,10 @@ class Expenses(BaseSDK):
                         {
                             "connector": "sage-intacct-rest",
                             "description": "`supplier_id` and `supplier.id` are read from Sage's `payee` field on the underlying\ncredit-card transaction, which has no other vendor reference. This connector writes the\nreal vendor key into `payee` on create/update, so an expense round-tripped through this\nconnector returns a resolvable id — but `payee` is free text, and an expense created\ndirectly in Sage (or by another integration) can have it set to the vendor's display\nname instead. Verify the value against `suppliers.list` before using it as a lookup key.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Expenses are the Sage 50 payments that are not applied to a bill. They include the beginning-balance entries\nof the company setup, which have the number `BegBal` and no supplier.\n",
                         },
                     ],
                 },
@@ -747,8 +771,16 @@ class Expenses(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "myob",
+                            "description": "MYOB expenses are created as Spend Money transactions. `account.id` (or the deprecated `account_id`) is required and must be a MYOB Bank or Credit Card account (any other account returns `400 AccountIdNotBankType`). Every line needs `line_items[].account.id` (or the deprecated `line_items[].account_id`) and `line_items[].tax_rate.id` (a MYOB tax code); a line amount has at most 2 decimal places and a line `description` at most 1000 characters. `line_items[].total_amount` is gross when `tax_inclusive` is true and net when it is false or left out (MYOB's default). The lines must not add up to a negative total. Each of these is refused with `400` naming the field, as is `type: refund`: Spend Money records money paid out only.\n`supplier` can be any MYOB contact (supplier, customer, employee or personal); MYOB fills the payee address from it. `number` is the payment number (max 13 characters) and is auto-numbered when left out; `memo` is at most 255 characters. Only the calendar date of `transaction_date` is used, as written (`2026-11-29T08:00:00+11:00` is 29 November). `currency` cannot be set (MYOB uses the pay-from account's currency) and reads as `AUD` unless the company file uses multi-currency. Electronic Payments transactions cannot be created. The first header `tracking_categories` id is sent as the MYOB category and needs category tracking switched on in the MYOB company file. These are ignored: the header `total_amount`, `total_tax` and `sub_total` (MYOB calculates them), `payment_type`, `reference`, and line `tax_amount` and `unit_price`.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Creates a check, a credit card charge or a credit card credit. The `account`, sent as an object with `id` or `name` (`account_id` is not read), decides which: a credit card account makes a credit card charge, a bank account a check. An account QuickBooks knows to be of another type answers `400`; one that is not synced yet is left to QuickBooks. `type: refund` makes a credit card credit and needs a credit card account (a refund on any other account answers `400`); `payment_type` is not read for a refund. For an expense, a `payment_type` of `check` or `credit_card` must agree with the account, otherwise the create answers `400`; `cash`, `other` or none leave the choice to the account. `supplier` is sent as the payee. A `line_items[]` entry with an `item` becomes an item line (`quantity` and `unit_price`, or `total_amount` when no unit price is given); an entry without one becomes an expense line (`account`, `total_amount`, `description`, `customer` and the first of its `tracking_categories`). An item line's `description`, `customer` and first `tracking_categories` entry are written too, by qbd-connect builds that include apideck-io/qbd-connect#110; an older build takes the item, quantity and price only and QuickBooks fills the description from the item.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the expense. List expenses to find it before retrying: sending the create again adds a second expense.\n",
+                        },
+                        {
+                            "connector": "freshbooks",
+                            "description": "Send one `line_items` entry: a FreshBooks expense has one amount and one expense category, and more than one line is rejected with `400`. `total_amount` is the amount including tax; when it is left out, the line's `total_amount` is used, and a `total_amount` that differs from the line's is rejected with `400`. `total_tax` (or the line's `tax_amount`, which must agree with it) is recorded as the expense's tax, named and rated by `line_items[0].tax_rate.name` and `rate`; FreshBooks needs the tax name with a tax amount. Set `type: refund`, or send a negative amount, to record the amount and its tax as negative; a negative amount with `type: expense` is rejected with `400`, and the sign of `total_tax` is not read. FreshBooks checks the tax against its rate: an expense's tax may not be above it and a refund's tax may not be below it.\n\nThe expense category comes from the line's account. `line_items[0].account.name` is matched against the names of the FreshBooks expense categories (see Expense Categories), ignoring case; an unknown name is rejected. `line_items[0].account.id` is the id of an expense category, or of a ledger account FreshBooks links to one (on FreshBooks plans with a chart of accounts); any other id is rejected with `400`. Without an account, FreshBooks files the expense under Uncategorized Expenses.\n\n`memo` is written as the expense's note; the line's `description` is used only when `memo` is empty or not sent. `supplier.display_name` (or `company_name`) is written as the vendor name; `supplier.id` is not read. The expense is recorded for the FreshBooks user who authorized the connection. `transaction_date` is written as a date. `account`, `customer`, `tracking_categories` and `number` are not written.\n",
                         },
                         {
                             "connector": "freeagent",
@@ -797,6 +829,10 @@ class Expenses(BaseSDK):
                         {
                             "connector": "wave",
                             "description": "Creates a Wave money transaction through Wave's `moneyTransactionCreate`, which Wave marks as **beta** and only allows on businesses that are not on classic accounting. The connection needs the `transaction:write` scope; connections authorized before it was added must re-authorize. Wave cannot read, update or delete these transactions through its API, so only create is supported and the response carries only the new `id`.\n\n`account` is the bank or credit card account the money leaves (or returns to, for `type: refund`), and each line's `account` is the expense account. Wave requires the payment amount to equal the sum of the lines, so the connector computes it from `line_items` and ignores `total_amount`. A line amount includes its tax: send `tax_rate.id` with `tax_amount`, and the line's `total_amount` tax-inclusive (or set `tax_inclusive: false` to have `tax_amount` added). A line tax without `tax_amount` is not sent. With a non-recoverable sales tax, Wave books the whole line, tax included, to the expense account. Recoverable and non-recoverable sales taxes are both accepted. Wave sets up a new sales tax's account a few seconds after the tax is created; until then a line using that tax is rejected with `Account was not found` (400), and the same request succeeds when retried a few seconds later.\n\n`reference` becomes Wave's `externalId`, which Wave keeps unique: resending the same `reference` is rejected with `400` (`A transaction with the same externalId already exists`) instead of creating a duplicate. Without a `reference`, a random id is used, so a retry creates a second transaction.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`payment_type` accepts `check` and `cash`. `credit_card` and `other` are refused with `400`, because Sage has\nno such vendor payment method.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash\naccount. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1091,8 +1127,16 @@ class Expenses(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "myob",
+                            "description": "MYOB expenses are created as Spend Money transactions. `account.id` (or the deprecated `account_id`) is required and must be a MYOB Bank or Credit Card account (any other account returns `400 AccountIdNotBankType`). Every line needs `line_items[].account.id` (or the deprecated `line_items[].account_id`) and `line_items[].tax_rate.id` (a MYOB tax code); a line amount has at most 2 decimal places and a line `description` at most 1000 characters. `line_items[].total_amount` is gross when `tax_inclusive` is true and net when it is false or left out (MYOB's default). The lines must not add up to a negative total. Each of these is refused with `400` naming the field, as is `type: refund`: Spend Money records money paid out only.\n`supplier` can be any MYOB contact (supplier, customer, employee or personal); MYOB fills the payee address from it. `number` is the payment number (max 13 characters) and is auto-numbered when left out; `memo` is at most 255 characters. Only the calendar date of `transaction_date` is used, as written (`2026-11-29T08:00:00+11:00` is 29 November). `currency` cannot be set (MYOB uses the pay-from account's currency) and reads as `AUD` unless the company file uses multi-currency. Electronic Payments transactions cannot be created. The first header `tracking_categories` id is sent as the MYOB category and needs category tracking switched on in the MYOB company file. These are ignored: the header `total_amount`, `total_tax` and `sub_total` (MYOB calculates them), `payment_type`, `reference`, and line `tax_amount` and `unit_price`.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Creates a check, a credit card charge or a credit card credit. The `account`, sent as an object with `id` or `name` (`account_id` is not read), decides which: a credit card account makes a credit card charge, a bank account a check. An account QuickBooks knows to be of another type answers `400`; one that is not synced yet is left to QuickBooks. `type: refund` makes a credit card credit and needs a credit card account (a refund on any other account answers `400`); `payment_type` is not read for a refund. For an expense, a `payment_type` of `check` or `credit_card` must agree with the account, otherwise the create answers `400`; `cash`, `other` or none leave the choice to the account. `supplier` is sent as the payee. A `line_items[]` entry with an `item` becomes an item line (`quantity` and `unit_price`, or `total_amount` when no unit price is given); an entry without one becomes an expense line (`account`, `total_amount`, `description`, `customer` and the first of its `tracking_categories`). An item line's `description`, `customer` and first `tracking_categories` entry are written too, by qbd-connect builds that include apideck-io/qbd-connect#110; an older build takes the item, quantity and price only and QuickBooks fills the description from the item.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the expense. List expenses to find it before retrying: sending the create again adds a second expense.\n",
+                        },
+                        {
+                            "connector": "freshbooks",
+                            "description": "Send one `line_items` entry: a FreshBooks expense has one amount and one expense category, and more than one line is rejected with `400`. `total_amount` is the amount including tax; when it is left out, the line's `total_amount` is used, and a `total_amount` that differs from the line's is rejected with `400`. `total_tax` (or the line's `tax_amount`, which must agree with it) is recorded as the expense's tax, named and rated by `line_items[0].tax_rate.name` and `rate`; FreshBooks needs the tax name with a tax amount. Set `type: refund`, or send a negative amount, to record the amount and its tax as negative; a negative amount with `type: expense` is rejected with `400`, and the sign of `total_tax` is not read. FreshBooks checks the tax against its rate: an expense's tax may not be above it and a refund's tax may not be below it.\n\nThe expense category comes from the line's account. `line_items[0].account.name` is matched against the names of the FreshBooks expense categories (see Expense Categories), ignoring case; an unknown name is rejected. `line_items[0].account.id` is the id of an expense category, or of a ledger account FreshBooks links to one (on FreshBooks plans with a chart of accounts); any other id is rejected with `400`. Without an account, FreshBooks files the expense under Uncategorized Expenses.\n\n`memo` is written as the expense's note; the line's `description` is used only when `memo` is empty or not sent. `supplier.display_name` (or `company_name`) is written as the vendor name; `supplier.id` is not read. The expense is recorded for the FreshBooks user who authorized the connection. `transaction_date` is written as a date. `account`, `customer`, `tracking_categories` and `number` are not written.\n",
                         },
                         {
                             "connector": "freeagent",
@@ -1141,6 +1185,10 @@ class Expenses(BaseSDK):
                         {
                             "connector": "wave",
                             "description": "Creates a Wave money transaction through Wave's `moneyTransactionCreate`, which Wave marks as **beta** and only allows on businesses that are not on classic accounting. The connection needs the `transaction:write` scope; connections authorized before it was added must re-authorize. Wave cannot read, update or delete these transactions through its API, so only create is supported and the response carries only the new `id`.\n\n`account` is the bank or credit card account the money leaves (or returns to, for `type: refund`), and each line's `account` is the expense account. Wave requires the payment amount to equal the sum of the lines, so the connector computes it from `line_items` and ignores `total_amount`. A line amount includes its tax: send `tax_rate.id` with `tax_amount`, and the line's `total_amount` tax-inclusive (or set `tax_inclusive: false` to have `tax_amount` added). A line tax without `tax_amount` is not sent. With a non-recoverable sales tax, Wave books the whole line, tax included, to the expense account. Recoverable and non-recoverable sales taxes are both accepted. Wave sets up a new sales tax's account a few seconds after the tax is created; until then a line using that tax is rejected with `Account was not found` (400), and the same request succeeds when retried a few seconds later.\n\n`reference` becomes Wave's `externalId`, which Wave keeps unique: resending the same `reference` is rejected with `400` (`A transaction with the same externalId already exists`) instead of creating a duplicate. Without a `reference`, a random id is used, so a retry creates a second transaction.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`payment_type` accepts `check` and `cash`. `credit_card` and `other` are refused with `400`, because Sage has\nno such vendor payment method.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash\naccount. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1298,6 +1346,14 @@ class Expenses(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "freshbooks",
+                            "description": "Read like the list: one line, `total_amount` including tax, the expense category in `line_items[0].account`. A deleted expense is returned with `status: voided`.\n",
+                        },
+                        {
+                            "connector": "myob",
+                            "description": "MYOB expenses are Spend Money transactions (Banking > Spend Money). `type` is always `expense` (money received back is a Receive Money transaction in MYOB, which this resource does not return), so `filter[type]=refund` returns an empty list. `status` is not returned: MYOB has no draft or void state for Spend Money. `filter[updated_since]` and `filter[status]` are not supported: MYOB keeps no last-modified date on Spend Money, so a change-based filter cannot be honoured.\n`account` is the pay-from account (`type: bank_account`). For an Electronic Payments transaction it is MYOB's Electronic Clearing Account. `payment_type` is `credit_card` when the expense was paid from a MYOB Credit Card account and null otherwise (a bank account does not say whether money left as cash, cheque or transfer). It is read from the account list, which costs one extra MYOB call per request. If that lookup fails, `payment_type` is null and `meta.warnings` says so.\n`supplier` is the payee and can be any MYOB contact: a supplier, customer, employee or personal contact, so `supplier.id` is not always found by `GET /accounting/suppliers/{id}`. Header `tracking_categories` is the MYOB category and line `tracking_categories` is the MYOB job. `sub_total` is `total_amount - total_tax`; `total_amount` is always tax-inclusive.\n",
+                        },
                         {
                             "connector": "xero",
                             "description": "In Xero, both suppliers (also used for employees) and customers are identified using the same contact ID, which maps to both `supplier_id` and `customer_id`. To accurately determine the contact type, use the suppliers and customers endpoints.",
@@ -1474,6 +1530,14 @@ class Expenses(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "freshbooks",
+                            "description": "Read like the list: one line, `total_amount` including tax, the expense category in `line_items[0].account`. A deleted expense is returned with `status: voided`.\n",
+                        },
+                        {
+                            "connector": "myob",
+                            "description": "MYOB expenses are Spend Money transactions (Banking > Spend Money). `type` is always `expense` (money received back is a Receive Money transaction in MYOB, which this resource does not return), so `filter[type]=refund` returns an empty list. `status` is not returned: MYOB has no draft or void state for Spend Money. `filter[updated_since]` and `filter[status]` are not supported: MYOB keeps no last-modified date on Spend Money, so a change-based filter cannot be honoured.\n`account` is the pay-from account (`type: bank_account`). For an Electronic Payments transaction it is MYOB's Electronic Clearing Account. `payment_type` is `credit_card` when the expense was paid from a MYOB Credit Card account and null otherwise (a bank account does not say whether money left as cash, cheque or transfer). It is read from the account list, which costs one extra MYOB call per request. If that lookup fails, `payment_type` is null and `meta.warnings` says so.\n`supplier` is the payee and can be any MYOB contact: a supplier, customer, employee or personal contact, so `supplier.id` is not always found by `GET /accounting/suppliers/{id}`. Header `tracking_categories` is the MYOB category and line `tracking_categories` is the MYOB job. `sub_total` is `total_amount - total_tax`; `total_amount` is always tax-inclusive.\n",
+                        },
                         {
                             "connector": "xero",
                             "description": "In Xero, both suppliers (also used for employees) and customers are identified using the same contact ID, which maps to both `supplier_id` and `customer_id`. To accurately determine the contact type, use the suppliers and customers endpoints.",
@@ -1793,8 +1857,20 @@ class Expenses(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "myob",
+                            "description": "MYOB replaces the whole transaction on update, so the connector reads the current expense first and keeps every field you do not send. Sending `null` clears `memo` and `supplier`. Changing `supplier` lets MYOB refill the payee address from the new contact; clearing it keeps the previous payee address, because MYOB does not update the address without a contact. `number` sent as `null` or `\"\"` keeps the current payment number.\nSending `line_items` replaces all lines: include a line's `id` (from a read) to keep and change that line, leave `id` out to add a line, and omit a line to delete it. Fields you leave out of a kept line keep their current values; send a line's `tracking_categories: []` (or `null`) to remove its job (the same on the header removes the category), and `description: null` or `quantity: null` to clear them. Changing only `tax_inclusive` reinterprets the current line amounts as gross or net, so the amount paid changes. `row_version` is optional; a stale one returns MYOB's `409`. A line `id` that is not on the expense, or the same `id` twice, returns `400`, as do an empty `line_items`, `type: refund` and lines adding up to a negative total (summing the merged line amounts).\n",
+                        },
+                        {
+                            "connector": "sage-intacct",
+                            "description": "The credit card (`account`) of an existing transaction cannot change: Sage Intacct's update has no card field, so `account` is only sent on create and is ignored on update.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Only `number`, `transaction_date` and `memo` change. `line_items`, `account` and `supplier` sent on update are ignored; delete and recreate the expense to change them.\n\nUpdates need `row_version` from a prior read of the record. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it, and the change can take a few minutes to show when the record is read back.\n",
+                        },
+                        {
+                            "connector": "freshbooks",
+                            "description": "Only the fields sent change. `line_items` may hold one entry; its `account` changes the expense category, as on create. An expense keeps its direction unless `type` or a negative amount is sent: `type` alone turns an expense into a refund or back, and a negative amount with `type: expense` is rejected with `400`.\n\nA `total_tax` equal to the expense's current tax (to the cent) leaves its FreshBooks taxes as they are; a different one replaces them with the one tax sent. Replacing the two taxes of an expense that has two needs `line_items[0].tax_rate` with a name and a rate. FreshBooks checks each tax against its rate: an expense's tax may not be above its rate, and a refund's tax may not be below it, so the tax of a refund cannot be cleared and a refund with two taxes is refused. Send the new tax with a new amount. A tax cannot be removed from an expense: `total_tax: 0` keeps its name and rate.\n\nSend `memo: null` or `supplier: null` to clear the note or the vendor; a supplier sent by `id` alone leaves the vendor as it is.\n",
                         },
                         {
                             "connector": "freeagent",
@@ -1815,6 +1891,10 @@ class Expenses(BaseSDK):
                         {
                             "connector": "sage-intacct-rest",
                             "description": "`source_document_url` has no destination on Sage's underlying credit-card transaction object and is declared unsupported. `line_items[].tax_rate` is accepted with no validation error but silently discarded on write — verified live, treat as an open gap rather than a working feature. When both `reference` and `number` are supplied, `number` wins.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the expense and create it\nagain. An empty `line_items: []` is accepted and ignored.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2115,8 +2195,20 @@ class Expenses(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "myob",
+                            "description": "MYOB replaces the whole transaction on update, so the connector reads the current expense first and keeps every field you do not send. Sending `null` clears `memo` and `supplier`. Changing `supplier` lets MYOB refill the payee address from the new contact; clearing it keeps the previous payee address, because MYOB does not update the address without a contact. `number` sent as `null` or `\"\"` keeps the current payment number.\nSending `line_items` replaces all lines: include a line's `id` (from a read) to keep and change that line, leave `id` out to add a line, and omit a line to delete it. Fields you leave out of a kept line keep their current values; send a line's `tracking_categories: []` (or `null`) to remove its job (the same on the header removes the category), and `description: null` or `quantity: null` to clear them. Changing only `tax_inclusive` reinterprets the current line amounts as gross or net, so the amount paid changes. `row_version` is optional; a stale one returns MYOB's `409`. A line `id` that is not on the expense, or the same `id` twice, returns `400`, as do an empty `line_items`, `type: refund` and lines adding up to a negative total (summing the merged line amounts).\n",
+                        },
+                        {
+                            "connector": "sage-intacct",
+                            "description": "The credit card (`account`) of an existing transaction cannot change: Sage Intacct's update has no card field, so `account` is only sent on create and is ignored on update.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Only `number`, `transaction_date` and `memo` change. `line_items`, `account` and `supplier` sent on update are ignored; delete and recreate the expense to change them.\n\nUpdates need `row_version` from a prior read of the record. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it, and the change can take a few minutes to show when the record is read back.\n",
+                        },
+                        {
+                            "connector": "freshbooks",
+                            "description": "Only the fields sent change. `line_items` may hold one entry; its `account` changes the expense category, as on create. An expense keeps its direction unless `type` or a negative amount is sent: `type` alone turns an expense into a refund or back, and a negative amount with `type: expense` is rejected with `400`.\n\nA `total_tax` equal to the expense's current tax (to the cent) leaves its FreshBooks taxes as they are; a different one replaces them with the one tax sent. Replacing the two taxes of an expense that has two needs `line_items[0].tax_rate` with a name and a rate. FreshBooks checks each tax against its rate: an expense's tax may not be above its rate, and a refund's tax may not be below it, so the tax of a refund cannot be cleared and a refund with two taxes is refused. Send the new tax with a new amount. A tax cannot be removed from an expense: `total_tax: 0` keeps its name and rate.\n\nSend `memo: null` or `supplier: null` to clear the note or the vendor; a supplier sent by `id` alone leaves the vendor as it is.\n",
                         },
                         {
                             "connector": "freeagent",
@@ -2137,6 +2229,10 @@ class Expenses(BaseSDK):
                         {
                             "connector": "sage-intacct-rest",
                             "description": "`source_document_url` has no destination on Sage's underlying credit-card transaction object and is declared unsupported. `line_items[].tax_rate` is accepted with no validation error but silently discarded on write — verified live, treat as an open gap rather than a working feature. When both `reference` and `number` are supplied, `number` wins.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the expense and create it\nagain. An empty `line_items: []` is accepted and ignored.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2296,8 +2392,16 @@ class Expenses(BaseSDK):
                             "description": "A delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the expense. Read it back before retrying: a `404` means it is gone.\n",
                         },
                         {
+                            "connector": "freshbooks",
+                            "description": "FreshBooks keeps a deleted expense: it stays readable by id with `status: voided` and is listed only with `filter[status]=voided`.\n",
+                        },
+                        {
                             "connector": "sage-intacct",
-                            "description": "The delete operation for credit card transactions in Sage Intacct is not a true deletion. Instead, it performs a reversal using the reverse_cctransaction function.",
+                            "description": "The delete operation for credit card transactions in Sage Intacct is not a true deletion. Instead, it performs a reversal using the reverse_cctransaction function. Sage only reverses a transaction that has charge payoffs; a transaction without them cannot be reversed or deleted through the API, and the delete fails with a `400`.",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },
@@ -2457,8 +2561,16 @@ class Expenses(BaseSDK):
                             "description": "A delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the expense. Read it back before retrying: a `404` means it is gone.\n",
                         },
                         {
+                            "connector": "freshbooks",
+                            "description": "FreshBooks keeps a deleted expense: it stays readable by id with `status: voided` and is listed only with `filter[status]=voided`.\n",
+                        },
+                        {
                             "connector": "sage-intacct",
-                            "description": "The delete operation for credit card transactions in Sage Intacct is not a true deletion. Instead, it performs a reversal using the reverse_cctransaction function.",
+                            "description": "The delete operation for credit card transactions in Sage Intacct is not a true deletion. Instead, it performs a reversal using the reverse_cctransaction function. Sage only reverses a transaction that has charge payoffs; a transaction without them cannot be reversed or deleted through the API, and the delete fails with a `400`.",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },

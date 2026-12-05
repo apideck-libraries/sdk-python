@@ -683,6 +683,10 @@ class SalesReceipts(BaseSDK):
                             "connector": "intuit-enterprise-suite",
                             "description": "tax_inclusive only applies to UK, AU, IN, and CA editions. US companies ignore this field\nsilently.\n\npayment_method_id is required to set the payment method. Provide the ID of a payment\nmethod record configured in Intuit Enterprise Suite.\n\ntotal_amount is required on each line item. If not provided, it is computed from\nquantity * unit_price.\n\ntracking_categories behavior depends on company settings. \"One to entire transaction\"\nuses top-level tracking_categories. \"One to each row\" requires tracking_categories on\neach line item.\n\nThe deposit destination is controlled via account. Omit account to deposit to\nUndeposited Funds (Intuit Enterprise Suite's default).\n\nTax handling depends on the company's country edition. US companies with Automated Sales\nTax calculate tax automatically by location: a submitted tax_code or total_tax overrides\nthe automatic calculation, so omit both to accept it. Line item tax_rate values must be\nthe pseudo-codes TAX or NON for US companies (other values are rejected with a validation\nerror).\n\nNon-US editions require real Intuit Enterprise Suite tax code IDs for tax_rate instead of the US\npseudo-codes, and total_tax is recalculated from the line tax codes and cannot be\noverridden.\n\nWith multicurrency enabled, currency must match the customer's currency, and\ncurrency_rate is required when it differs from the company's home currency.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`reference` (or `number`) is required, because Sage needs a reference number.\n\nSage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total`, `total_tax` and `total_amount` from the line amounts. The `sub_total`, `total_tax`\nand `total_amount` in the request are not stored.\n\nSage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash\naccount. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
+                        },
                     ],
                 },
             ),
@@ -986,6 +990,10 @@ class SalesReceipts(BaseSDK):
                             "connector": "intuit-enterprise-suite",
                             "description": "tax_inclusive only applies to UK, AU, IN, and CA editions. US companies ignore this field\nsilently.\n\npayment_method_id is required to set the payment method. Provide the ID of a payment\nmethod record configured in Intuit Enterprise Suite.\n\ntotal_amount is required on each line item. If not provided, it is computed from\nquantity * unit_price.\n\ntracking_categories behavior depends on company settings. \"One to entire transaction\"\nuses top-level tracking_categories. \"One to each row\" requires tracking_categories on\neach line item.\n\nThe deposit destination is controlled via account. Omit account to deposit to\nUndeposited Funds (Intuit Enterprise Suite's default).\n\nTax handling depends on the company's country edition. US companies with Automated Sales\nTax calculate tax automatically by location: a submitted tax_code or total_tax overrides\nthe automatic calculation, so omit both to accept it. Line item tax_rate values must be\nthe pseudo-codes TAX or NON for US companies (other values are rejected with a validation\nerror).\n\nNon-US editions require real Intuit Enterprise Suite tax code IDs for tax_rate instead of the US\npseudo-codes, and total_tax is recalculated from the line tax codes and cannot be\noverridden.\n\nWith multicurrency enabled, currency must match the customer's currency, and\ncurrency_rate is required when it differs from the company's home currency.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`reference` (or `number`) is required, because Sage needs a reference number.\n\nSage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total`, `total_tax` and `total_amount` from the line amounts. The `sub_total`, `total_tax`\nand `total_amount` in the request are not stored.\n\nSage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash\naccount. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
+                        },
                     ],
                 },
             ),
@@ -1150,7 +1158,11 @@ class SalesReceipts(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Only live cash sales are sales receipts. Fetching the id of an invoice or a deleted sale returns 404. Cash sales never have a customer in Fiken, so `customer` is not returned.\n",
-                        }
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
+                        },
                     ],
                 },
             ),
@@ -1313,7 +1325,11 @@ class SalesReceipts(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Only live cash sales are sales receipts. Fetching the id of an invoice or a deleted sale returns 404. Cash sales never have a customer in Fiken, so `customer` is not returned.\n",
-                        }
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
+                        },
                     ],
                 },
             ),
@@ -1617,6 +1633,10 @@ class SalesReceipts(BaseSDK):
                         {
                             "connector": "intuit-enterprise-suite",
                             "description": "row_version submitted in the request body is ignored. The connector always fetches the\nlatest version immediately before writing, so there is no optimistic-concurrency\nprotection — concurrent updates are last-write-wins.\n\ntax_inclusive only applies to UK, AU, IN, and CA editions. US companies ignore this field\nsilently.\n\npayment_method_id is required to set the payment method. Provide the ID of a payment\nmethod record configured in Intuit Enterprise Suite.\n\ntotal_amount is required on each line item. If not provided, it is computed from\nquantity * unit_price.\n\ntracking_categories behavior depends on company settings. \"One to each row\" requires\ntracking_categories on each line item.\n\nThe deposit destination is controlled via account. Omit account to deposit to\nUndeposited Funds (Intuit Enterprise Suite's default).\n\nTax handling depends on the company's country edition. US companies with Automated Sales\nTax calculate tax automatically by location: a submitted tax_code or total_tax overrides\nthe automatic calculation, so omit both to accept it. Line item tax_rate values must be\nthe pseudo-codes TAX or NON for US companies (other values are rejected with a validation\nerror).\n\nNon-US editions require real Intuit Enterprise Suite tax code IDs for tax_rate instead of the US\npseudo-codes, and total_tax is recalculated from the line tax codes and cannot be\noverridden.\n\nWith multicurrency enabled, currency must match the customer's currency, and\ncurrency_rate is required when it differs from the company's home currency.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the sales receipt and create\nit again. An empty `line_items: []` is accepted and ignored.\n\nSage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nOnly `reference` changes the reference number. `number` is ignored on update.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -1924,6 +1944,10 @@ class SalesReceipts(BaseSDK):
                             "connector": "intuit-enterprise-suite",
                             "description": "row_version submitted in the request body is ignored. The connector always fetches the\nlatest version immediately before writing, so there is no optimistic-concurrency\nprotection — concurrent updates are last-write-wins.\n\ntax_inclusive only applies to UK, AU, IN, and CA editions. US companies ignore this field\nsilently.\n\npayment_method_id is required to set the payment method. Provide the ID of a payment\nmethod record configured in Intuit Enterprise Suite.\n\ntotal_amount is required on each line item. If not provided, it is computed from\nquantity * unit_price.\n\ntracking_categories behavior depends on company settings. \"One to each row\" requires\ntracking_categories on each line item.\n\nThe deposit destination is controlled via account. Omit account to deposit to\nUndeposited Funds (Intuit Enterprise Suite's default).\n\nTax handling depends on the company's country edition. US companies with Automated Sales\nTax calculate tax automatically by location: a submitted tax_code or total_tax overrides\nthe automatic calculation, so omit both to accept it. Line item tax_rate values must be\nthe pseudo-codes TAX or NON for US companies (other values are rejected with a validation\nerror).\n\nNon-US editions require real Intuit Enterprise Suite tax code IDs for tax_rate instead of the US\npseudo-codes, and total_tax is recalculated from the line tax codes and cannot be\noverridden.\n\nWith multicurrency enabled, currency must match the customer's currency, and\ncurrency_rate is required when it differs from the company's home currency.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the sales receipt and create\nit again. An empty `line_items: []` is accepted and ignored.\n\nSage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nOnly `reference` changes the reference number. `number` is ignored on update.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
+                        },
                     ],
                 },
             ),
@@ -2090,6 +2114,10 @@ class SalesReceipts(BaseSDK):
                             "connector": "fiken",
                             "description": "Deleting a sales receipt cancels the cash sale in Fiken: its postings are reversed by a counter-transaction (visible in general ledger transactions) rather than removed, and the receipt no longer appears in the list. Only live cash sales can be deleted: the id of an invoice's sale or of an already deleted sale returns 404.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
+                        },
                     ],
                 },
             ),
@@ -2255,6 +2283,10 @@ class SalesReceipts(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Deleting a sales receipt cancels the cash sale in Fiken: its postings are reversed by a counter-transaction (visible in general ledger transactions) rather than removed, and the receipt no longer appears in the list. Only live cash sales can be deleted: the id of an invoice's sale or of an already deleted sale returns 404.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },

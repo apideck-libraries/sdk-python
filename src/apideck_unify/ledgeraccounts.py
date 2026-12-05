@@ -128,6 +128,10 @@ class LedgerAccounts(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`type` comes from the account's sub-ledger and number: the customer ledger account (1500 by default) is\n`accounts_receivable`, the supplier ledger account (2400 by default) is `accounts_payable`, and a bank\naccount is `bank`. Other accounts follow the Norwegian standard chart of accounts (NS 4102): assets\nnumbered 1000-1399 are `non_current_asset` and 1400-1999 `current_asset`, liabilities numbered\n2100-2299 are `non_current_liability` and 2300-2999 `current_liability`, and expenses numbered\n4000-4999 are `costs_of_sales`. Other accounts take `type` from their `classification`.\n\nTripletex sets an account's `type` and `classification` from its number: both are ignored on create\nand update, except `type` `bank`, which is sent as Tripletex's bank account flag.\n",
+                        },
+                        {
                             "connector": "sap-s4hana-cloud",
                             "description": "`classification` and `type` are derived: SAP has no asset, liability, equity, revenue or expense attribute on a G/L account. Cash accounts return `asset` / `bank` and secondary cost accounts return `expense` on every chart of accounts.\n\nFor all other accounts on SAP's standard chart of accounts (YCOA), the class comes from the first digit of the 8-digit account number: 1 `asset`, 2 `liability` and 3 `equity` for balance sheet accounts, and 4 `revenue`, 5 `costs_of_sales` and 6 `expense` for profit and loss accounts. An account whose SAP account type does not fit its range (for example a balance sheet account numbered in range 4), accounts in range 7 (other income and expenses), accounts with a non-standard number and accounts on any other chart of accounts return `other` (with `type` `balancesheet` for a balance sheet account).\n\n`type` does not separate current, fixed and non-current items: assets return `other_asset` and liabilities `other_liability`.\n",
                         },
@@ -169,11 +173,11 @@ class LedgerAccounts(BaseSDK):
                         },
                         {
                             "connector": "quickbooks",
-                            "description": "QuickBooks Online does not expose a reliable cross-page total record count. The `QueryResponse.totalCount` field in list responses reflects the count for that page only, not the full dataset. `meta.total_count` will not appear in list responses. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.\nFixed assets: `fixed_asset.cost` and `fixed_asset.accumulated_depreciation` are set on top-level accounts of type Fixed Asset. QuickBooks keeps a tracked asset as such an account with sub-accounts for its cost and its accumulated depreciation. `fixed_asset.cost` is the account's own balance plus its sub-accounts other than accumulated depreciation, amortization or depletion. `fixed_asset.accumulated_depreciation` is the total of those contra sub-accounts as a positive amount, or `null` when the account has none. Sub-accounts and other accounts have no `fixed_asset`: their balances roll up into the top-level account, whose own `current_balance` excludes them and is often `0`. The net book value is `fixed_asset.cost` minus `fixed_asset.accumulated_depreciation`. One extra QuickBooks request per page reads the fixed-asset sub-accounts, and only when the page holds a top-level fixed-asset account; with 1,000 or more fixed-asset sub-accounts the figures are not set. QuickBooks has no acquisition date, depreciation method or useful life, so the other `fixed_asset` sub-fields are not returned.\n",
+                            "description": "QuickBooks Online does not expose a reliable cross-page total record count. The `QueryResponse.totalCount` field in list responses reflects the count for that page only, not the full dataset. `meta.total_count` will not appear in list responses. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.\nFixed assets: `fixed_asset.cost` and `fixed_asset.accumulated_depreciation` are set on top-level accounts of type Fixed Asset. QuickBooks keeps a tracked asset as such an account with sub-accounts for its cost and its accumulated depreciation. `fixed_asset.cost` is the account's own balance plus its sub-accounts other than accumulated depreciation, amortization or depletion. `fixed_asset.accumulated_depreciation` is the total of those contra sub-accounts as a positive amount, or `null` when the account has none. Sub-accounts and other accounts have no `fixed_asset`: their balances roll up into the top-level account, whose own `current_balance` excludes them and is often `0`. The net book value is `fixed_asset.cost` minus `fixed_asset.accumulated_depreciation`. One extra QuickBooks request per page reads the fixed-asset sub-accounts, and only when the page holds a top-level fixed-asset account; with 1,000 or more fixed-asset sub-accounts the figures are not set. QuickBooks has no acquisition date, depreciation method or useful life, so the other `fixed_asset` sub-fields are not returned.\nFiltering by type: QuickBooks applies `filter[type]` and returns only accounts whose `type` is the requested value. QuickBooks never reads back an account as `sales`, `non_current_asset`, `current_liability`, `balancesheet` or `other`, so `filter[type]` with any of these five values returns an empty list.\n",
                         },
                         {
                             "connector": "intuit-enterprise-suite",
-                            "description": "Intuit Enterprise Suite uses the same underlying QuickBooks API. The `QueryResponse.totalCount` field in list responses reflects the per-page count only. `meta.total_count` will not appear. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.\n",
+                            "description": "Intuit Enterprise Suite uses the same underlying QuickBooks API. The `QueryResponse.totalCount` field in list responses reflects the per-page count only. `meta.total_count` will not appear. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.\nFiltering by type: Intuit Enterprise Suite applies `filter[type]` and returns only accounts whose `type` is the requested value. Intuit Enterprise Suite never reads back an account as `sales`, `non_current_asset`, `current_liability`, `balancesheet` or `other`, so `filter[type]` with any of these five values returns an empty list.\n",
                         },
                         {
                             "connector": "odoo",
@@ -460,6 +464,10 @@ class LedgerAccounts(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`type` comes from the account's sub-ledger and number: the customer ledger account (1500 by default) is\n`accounts_receivable`, the supplier ledger account (2400 by default) is `accounts_payable`, and a bank\naccount is `bank`. Other accounts follow the Norwegian standard chart of accounts (NS 4102): assets\nnumbered 1000-1399 are `non_current_asset` and 1400-1999 `current_asset`, liabilities numbered\n2100-2299 are `non_current_liability` and 2300-2999 `current_liability`, and expenses numbered\n4000-4999 are `costs_of_sales`. Other accounts take `type` from their `classification`.\n\nTripletex sets an account's `type` and `classification` from its number: both are ignored on create\nand update, except `type` `bank`, which is sent as Tripletex's bank account flag.\n",
+                        },
+                        {
                             "connector": "sap-s4hana-cloud",
                             "description": "`classification` and `type` are derived: SAP has no asset, liability, equity, revenue or expense attribute on a G/L account. Cash accounts return `asset` / `bank` and secondary cost accounts return `expense` on every chart of accounts.\n\nFor all other accounts on SAP's standard chart of accounts (YCOA), the class comes from the first digit of the 8-digit account number: 1 `asset`, 2 `liability` and 3 `equity` for balance sheet accounts, and 4 `revenue`, 5 `costs_of_sales` and 6 `expense` for profit and loss accounts. An account whose SAP account type does not fit its range (for example a balance sheet account numbered in range 4), accounts in range 7 (other income and expenses), accounts with a non-standard number and accounts on any other chart of accounts return `other` (with `type` `balancesheet` for a balance sheet account).\n\n`type` does not separate current, fixed and non-current items: assets return `other_asset` and liabilities `other_liability`.\n",
                         },
@@ -501,11 +509,11 @@ class LedgerAccounts(BaseSDK):
                         },
                         {
                             "connector": "quickbooks",
-                            "description": "QuickBooks Online does not expose a reliable cross-page total record count. The `QueryResponse.totalCount` field in list responses reflects the count for that page only, not the full dataset. `meta.total_count` will not appear in list responses. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.\nFixed assets: `fixed_asset.cost` and `fixed_asset.accumulated_depreciation` are set on top-level accounts of type Fixed Asset. QuickBooks keeps a tracked asset as such an account with sub-accounts for its cost and its accumulated depreciation. `fixed_asset.cost` is the account's own balance plus its sub-accounts other than accumulated depreciation, amortization or depletion. `fixed_asset.accumulated_depreciation` is the total of those contra sub-accounts as a positive amount, or `null` when the account has none. Sub-accounts and other accounts have no `fixed_asset`: their balances roll up into the top-level account, whose own `current_balance` excludes them and is often `0`. The net book value is `fixed_asset.cost` minus `fixed_asset.accumulated_depreciation`. One extra QuickBooks request per page reads the fixed-asset sub-accounts, and only when the page holds a top-level fixed-asset account; with 1,000 or more fixed-asset sub-accounts the figures are not set. QuickBooks has no acquisition date, depreciation method or useful life, so the other `fixed_asset` sub-fields are not returned.\n",
+                            "description": "QuickBooks Online does not expose a reliable cross-page total record count. The `QueryResponse.totalCount` field in list responses reflects the count for that page only, not the full dataset. `meta.total_count` will not appear in list responses. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.\nFixed assets: `fixed_asset.cost` and `fixed_asset.accumulated_depreciation` are set on top-level accounts of type Fixed Asset. QuickBooks keeps a tracked asset as such an account with sub-accounts for its cost and its accumulated depreciation. `fixed_asset.cost` is the account's own balance plus its sub-accounts other than accumulated depreciation, amortization or depletion. `fixed_asset.accumulated_depreciation` is the total of those contra sub-accounts as a positive amount, or `null` when the account has none. Sub-accounts and other accounts have no `fixed_asset`: their balances roll up into the top-level account, whose own `current_balance` excludes them and is often `0`. The net book value is `fixed_asset.cost` minus `fixed_asset.accumulated_depreciation`. One extra QuickBooks request per page reads the fixed-asset sub-accounts, and only when the page holds a top-level fixed-asset account; with 1,000 or more fixed-asset sub-accounts the figures are not set. QuickBooks has no acquisition date, depreciation method or useful life, so the other `fixed_asset` sub-fields are not returned.\nFiltering by type: QuickBooks applies `filter[type]` and returns only accounts whose `type` is the requested value. QuickBooks never reads back an account as `sales`, `non_current_asset`, `current_liability`, `balancesheet` or `other`, so `filter[type]` with any of these five values returns an empty list.\n",
                         },
                         {
                             "connector": "intuit-enterprise-suite",
-                            "description": "Intuit Enterprise Suite uses the same underlying QuickBooks API. The `QueryResponse.totalCount` field in list responses reflects the per-page count only. `meta.total_count` will not appear. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.\n",
+                            "description": "Intuit Enterprise Suite uses the same underlying QuickBooks API. The `QueryResponse.totalCount` field in list responses reflects the per-page count only. `meta.total_count` will not appear. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.\nFiltering by type: Intuit Enterprise Suite applies `filter[type]` and returns only accounts whose `type` is the requested value. Intuit Enterprise Suite never reads back an account as `sales`, `non_current_asset`, `current_liability`, `balancesheet` or `other`, so `filter[type]` with any of these five values returns an empty list.\n",
                         },
                         {
                             "connector": "odoo",
@@ -905,11 +913,15 @@ class LedgerAccounts(BaseSDK):
                         },
                         {
                             "connector": "quickbooks",
-                            "description": "Send an `Idempotency-Key` to make retrying a create safe: it reaches QuickBooks as its `requestid`. QuickBooks keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different ledger account may get the original ledger account back, with the new body ignored. Use a new key for every ledger account. Your key can be 1-255 characters: Unify sends QuickBooks a 32-character `requestid` derived from it, so QuickBooks' 50-character `requestid` limit never applies.\n",
+                            "description": "Send an `Idempotency-Key` to make retrying a create safe: it reaches QuickBooks as its `requestid`. QuickBooks keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different ledger account may get the original ledger account back, with the new body ignored. Use a new key for every ledger account. Your key can be 1-255 characters: Unify sends QuickBooks a 32-character `requestid` derived from it, so QuickBooks' 50-character `requestid` limit never applies.\n\nCreating an account with `type: current_liability` makes a QuickBooks Accounts Payable account, which reads back as `type: accounts_payable`. To create an Other Current Liability account, send `type: other_liability`.\n",
                         },
                         {
                             "connector": "intuit-enterprise-suite",
-                            "description": "Send an `Idempotency-Key` to make retrying a create safe: it reaches Intuit Enterprise Suite as its `requestid`. Intuit Enterprise Suite keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different ledger account may get the original ledger account back, with the new body ignored. Use a new key for every ledger account. Your key can be 1-255 characters: Unify sends Intuit Enterprise Suite a 32-character `requestid` derived from it, so Intuit Enterprise Suite's 50-character `requestid` limit never applies.\n",
+                            "description": "Send an `Idempotency-Key` to make retrying a create safe: it reaches Intuit Enterprise Suite as its `requestid`. Intuit Enterprise Suite keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different ledger account may get the original ledger account back, with the new body ignored. Use a new key for every ledger account. Your key can be 1-255 characters: Unify sends Intuit Enterprise Suite a 32-character `requestid` derived from it, so Intuit Enterprise Suite's 50-character `requestid` limit never applies.\n\nCreating an account with `type: current_liability` makes an Intuit Enterprise Suite Accounts Payable account, which reads back as `type: accounts_payable`. To create an Other Current Liability account, send `type: other_liability`.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A ledger account needs a class: `sub_type` with one of the 18 Sage classifications (for example `Expense`,\n`Income` or `Inventory`), or a `type` or `classification` that maps to one. A ledger account without a class\nis refused with `400`. `name` is required; `description` is not stored.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1204,11 +1216,15 @@ class LedgerAccounts(BaseSDK):
                         },
                         {
                             "connector": "quickbooks",
-                            "description": "Send an `Idempotency-Key` to make retrying a create safe: it reaches QuickBooks as its `requestid`. QuickBooks keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different ledger account may get the original ledger account back, with the new body ignored. Use a new key for every ledger account. Your key can be 1-255 characters: Unify sends QuickBooks a 32-character `requestid` derived from it, so QuickBooks' 50-character `requestid` limit never applies.\n",
+                            "description": "Send an `Idempotency-Key` to make retrying a create safe: it reaches QuickBooks as its `requestid`. QuickBooks keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different ledger account may get the original ledger account back, with the new body ignored. Use a new key for every ledger account. Your key can be 1-255 characters: Unify sends QuickBooks a 32-character `requestid` derived from it, so QuickBooks' 50-character `requestid` limit never applies.\n\nCreating an account with `type: current_liability` makes a QuickBooks Accounts Payable account, which reads back as `type: accounts_payable`. To create an Other Current Liability account, send `type: other_liability`.\n",
                         },
                         {
                             "connector": "intuit-enterprise-suite",
-                            "description": "Send an `Idempotency-Key` to make retrying a create safe: it reaches Intuit Enterprise Suite as its `requestid`. Intuit Enterprise Suite keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different ledger account may get the original ledger account back, with the new body ignored. Use a new key for every ledger account. Your key can be 1-255 characters: Unify sends Intuit Enterprise Suite a 32-character `requestid` derived from it, so Intuit Enterprise Suite's 50-character `requestid` limit never applies.\n",
+                            "description": "Send an `Idempotency-Key` to make retrying a create safe: it reaches Intuit Enterprise Suite as its `requestid`. Intuit Enterprise Suite keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different ledger account may get the original ledger account back, with the new body ignored. Use a new key for every ledger account. Your key can be 1-255 characters: Unify sends Intuit Enterprise Suite a 32-character `requestid` derived from it, so Intuit Enterprise Suite's 50-character `requestid` limit never applies.\n\nCreating an account with `type: current_liability` makes an Intuit Enterprise Suite Accounts Payable account, which reads back as `type: accounts_payable`. To create an Other Current Liability account, send `type: other_liability`.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A ledger account needs a class: `sub_type` with one of the 18 Sage classifications (for example `Expense`,\n`Income` or `Inventory`), or a `type` or `classification` that maps to one. A ledger account without a class\nis refused with `400`. `name` is required; `description` is not stored.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1863,6 +1879,18 @@ class LedgerAccounts(BaseSDK):
                             "connector": "wave",
                             "description": 'Updates need `row_version` from a prior read of the account: Wave requires it (its `sequence`) and rejects an update without it with a `400` (`Field "sequence" of required type "Int!" was not provided`).\n',
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nAn update changes the Sage classification only from `sub_type`. `type` and `classification` are ignored on\nupdate, because they cannot name all 18 Sage classifications. `name` changes the account name; `description`\nis not stored.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
+                        },
+                        {
+                            "connector": "quickbooks",
+                            "description": "To change the `type` of an account, also send `sub_type` with a QuickBooks detail type of the new type (for example `type: non_current_liability` with `sub_type: OtherLongTermLiabilities`). Without it, QuickBooks keeps the old type and the update still returns `200`. QuickBooks does not change the type of an Accounts Payable account: an update that tries this is rejected with a `400` when it sends a `sub_type` of the new type, and leaves the type unchanged when it sends none.\n",
+                        },
+                        {
+                            "connector": "intuit-enterprise-suite",
+                            "description": "To change the `type` of an account, also send `sub_type` with an Intuit Enterprise Suite detail type of the new type (for example `type: non_current_liability` with `sub_type: OtherLongTermLiabilities`). Without it, Intuit Enterprise Suite keeps the old type and the update still returns `200`. Intuit Enterprise Suite does not change the type of an Accounts Payable account: an update that tries this is rejected with a `400` when it sends a `sub_type` of the new type, and leaves the type unchanged when it sends none.\n",
+                        },
                     ],
                 },
             ),
@@ -2150,6 +2178,18 @@ class LedgerAccounts(BaseSDK):
                             "connector": "wave",
                             "description": 'Updates need `row_version` from a prior read of the account: Wave requires it (its `sequence`) and rejects an update without it with a `400` (`Field "sequence" of required type "Int!" was not provided`).\n',
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nAn update changes the Sage classification only from `sub_type`. `type` and `classification` are ignored on\nupdate, because they cannot name all 18 Sage classifications. `name` changes the account name; `description`\nis not stored.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
+                        },
+                        {
+                            "connector": "quickbooks",
+                            "description": "To change the `type` of an account, also send `sub_type` with a QuickBooks detail type of the new type (for example `type: non_current_liability` with `sub_type: OtherLongTermLiabilities`). Without it, QuickBooks keeps the old type and the update still returns `200`. QuickBooks does not change the type of an Accounts Payable account: an update that tries this is rejected with a `400` when it sends a `sub_type` of the new type, and leaves the type unchanged when it sends none.\n",
+                        },
+                        {
+                            "connector": "intuit-enterprise-suite",
+                            "description": "To change the `type` of an account, also send `sub_type` with an Intuit Enterprise Suite detail type of the new type (for example `type: non_current_liability` with `sub_type: OtherLongTermLiabilities`). Without it, Intuit Enterprise Suite keeps the old type and the update still returns `200`. Intuit Enterprise Suite does not change the type of an Accounts Payable account: an update that tries this is rejected with a `400` when it sends a `sub_type` of the new type, and leaves the type unchanged when it sends none.\n",
+                        },
                     ],
                 },
             ),
@@ -2309,12 +2349,20 @@ class LedgerAccounts(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A ledger account that has postings, or that a product uses as its income or cost account, cannot be\ndeleted: the request returns a `422`.\n",
+                        },
+                        {
                             "connector": "quickbooks",
                             "description": "This connector does not support deleting ledger accounts. Instead, it will update the ledger account to inactive.\n",
                         },
                         {
                             "connector": "intuit-enterprise-suite",
                             "description": "This connector does not support deleting ledger accounts. Instead, it will update the ledger account to inactive.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": 'Sage 50 US refuses to delete a ledger account that has a non-zero balance in any accounting period. The\nrequest returns `400` with the Sage message `Cannot delete the Account  because there is a non-zero balance in\nsome period(s).` To retire the account, update it with `status: "inactive"`. The balance history stays and\ncontinues to appear in reports.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2475,12 +2523,20 @@ class LedgerAccounts(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A ledger account that has postings, or that a product uses as its income or cost account, cannot be\ndeleted: the request returns a `422`.\n",
+                        },
+                        {
                             "connector": "quickbooks",
                             "description": "This connector does not support deleting ledger accounts. Instead, it will update the ledger account to inactive.\n",
                         },
                         {
                             "connector": "intuit-enterprise-suite",
                             "description": "This connector does not support deleting ledger accounts. Instead, it will update the ledger account to inactive.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": 'Sage 50 US refuses to delete a ledger account that has a non-zero balance in any accounting period. The\nrequest returns `400` with the Sage message `Cannot delete the Account  because there is a non-zero balance in\nsome period(s).` To retire the account, update it with `status: "inactive"`. The balance history stays and\ncontinues to appear in reports.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
