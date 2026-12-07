@@ -115,6 +115,10 @@ class TrackingCategories(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Tracking categories are the values of Tripletex's three free accounting dimensions. `parent_name` is the\nname of the value's dimension; `parent_id` is not returned, because the dimensions are not tracking\ncategories of their own and cannot be read by id.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Tracking categories are QuickBooks classes. `name` is the class's own name; a sub-class carries its parent in `parent_id` and `parent_name`.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
                         },
@@ -382,6 +386,10 @@ class TrackingCategories(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Tracking categories are the values of Tripletex's three free accounting dimensions. `parent_name` is the\nname of the value's dimension; `parent_id` is not returned, because the dimensions are not tracking\ncategories of their own and cannot be read by id.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "Tracking categories are QuickBooks classes. `name` is the class's own name; a sub-class carries its parent in `parent_id` and `parent_name`.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
@@ -686,6 +694,10 @@ class TrackingCategories(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Send the value's dimension as `parent_name` (the dimension name, matched without regard to case) or as\n`parent_id` `1`, `2` or `3` (the dimension number). Without either, or with a name or number the company\ndoes not have, the request is refused with a `422` and nothing is written. When both are sent, they must\nname the same dimension; otherwise the request is refused with a `422`.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "To create a sub-class send `parent_name` with the parent class's full name (for example `Remodel`, or `Remodel:Kitchen` for a class two levels down). `parent_id` on its own is not used.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the class. List tracking categories to find it before retrying: sending the create again adds a second class.\n",
                         },
@@ -903,6 +915,10 @@ class TrackingCategories(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Send the value's dimension as `parent_name` (the dimension name, matched without regard to case) or as\n`parent_id` `1`, `2` or `3` (the dimension number). Without either, or with a name or number the company\ndoes not have, the request is refused with a `422` and nothing is written. When both are sent, they must\nname the same dimension; otherwise the request is refused with a `422`.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "To create a sub-class send `parent_name` with the parent class's full name (for example `Remodel`, or `Remodel:Kitchen` for a class two levels down). `parent_id` on its own is not used.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the class. List tracking categories to find it before retrying: sending the create again adds a second class.\n",

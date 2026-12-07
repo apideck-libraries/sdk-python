@@ -128,6 +128,10 @@ class CreditNotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "The list holds credit notes only; invoices are not included. The last page of the list can hold fewer\nrecords than `limit`, or none. `allocations` holds the credited invoice and the credited amount.\n\n`reference` is not returned. When the credit note has a KID (the customer payment reference), it is in\n`custom_fields` as the entry with `id` `kid`, as on invoices. Without a KID, `custom_fields` is left out.\n\nAmounts and quantities are returned as positive values, the same as they are sent on create.\n\nTripletex applies a credit note to the invoice it credits, and reports only the open amount of that\ninvoice. When the invoice still has an amount open (or none), the credit was used up: `status` is `paid`,\nand `balance` and `remaining_credit` are `0`. When the invoice is overpaid or credited for more than it\nwas open, Tripletex does not say how much of this credit note is left, so `status`, `balance` and\n`remaining_credit` are not returned.\n\nThe list covers records dated from 1 January 2000 up to 1 January 2100; a record dated outside that range is\nnot returned. No date filter is supported.\n",
+                        },
+                        {
                             "connector": "sap-business-one",
                             "description": "Supported filters: `updated_since`, `created_since`, `number` and `customer_id`. `number` is the SAP Business One document number: a whole number from 0 to 2,147,483,647, and any other value returns a 400.\n",
                         },
@@ -443,6 +447,10 @@ class CreditNotes(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "The list holds credit notes only; invoices are not included. The last page of the list can hold fewer\nrecords than `limit`, or none. `allocations` holds the credited invoice and the credited amount.\n\n`reference` is not returned. When the credit note has a KID (the customer payment reference), it is in\n`custom_fields` as the entry with `id` `kid`, as on invoices. Without a KID, `custom_fields` is left out.\n\nAmounts and quantities are returned as positive values, the same as they are sent on create.\n\nTripletex applies a credit note to the invoice it credits, and reports only the open amount of that\ninvoice. When the invoice still has an amount open (or none), the credit was used up: `status` is `paid`,\nand `balance` and `remaining_credit` are `0`. When the invoice is overpaid or credited for more than it\nwas open, Tripletex does not say how much of this credit note is left, so `status`, `balance` and\n`remaining_credit` are not returned.\n\nThe list covers records dated from 1 January 2000 up to 1 January 2100; a record dated outside that range is\nnot returned. No date filter is supported.\n",
+                        },
                         {
                             "connector": "sap-business-one",
                             "description": "Supported filters: `updated_since`, `created_since`, `number` and `customer_id`. `number` is the SAP Business One document number: a whole number from 0 to 2,147,483,647, and any other value returns a 400.\n",
@@ -893,12 +901,16 @@ class CreditNotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A credit note credits one invoice: send exactly one allocation, of type `invoice`. Other allocations return\n`422`, and so does an allocation `amount` that is not `total_amount`.\n\nWithout `line_items`, the whole invoice is credited. A `total_amount` that is not the invoice total then\nreturns `422`.\n\nWith `line_items`, only those lines are credited. Send each line with a positive `quantity` and `unit_price`\n(or `total_amount`, the line total before tax after `discount_percentage`; a line that sends both and they\ndisagree by more than rounding returns `422`). Tripletex calculates the credit note total from the lines and their tax rates.\n`total_amount` must be that total including tax (a difference of one cent per line is allowed); a\n`total_amount` that is different returns `422`. Lines that credit more than the invoice amount before tax\nreturn `422`. A line without `tax_rate` gets the tax rate of the invoice when all invoice lines have the\nsame one; when they do not, send `tax_rate` (otherwise `422`).\n\nIf Tripletex does not confirm the credit note, the connector checks whether it was created anyway and returns\nit when it was. When that check also fails, the response is a `502` that says the credit note may exist:\nread the credit notes of the invoice before you retry.\n\nThe credit note has the customer and the currency of the invoice. A `customer` or `currency` that is\ndifferent returns `422`.\n",
+                        },
+                        {
                             "connector": "sap-business-one",
                             "description": "`reference` is stored as the customer reference number (*Customer Ref. No.*, `NumAtCard`). `total_amount` is required by the API but SAP Business One computes the document total from the lines, including tax, so the value sent is not stored. Credit notes are posted when created: `status` is not written, because SAP Business One keeps drafts in a separate Drafts object.\nOn a company with sales tax (US localization), a line without `line_items[].tax_rate.id` gets the tax code set on the customer's default ship-to address. When that address has none, the credit note is rejected with a 400 that names the field. Send `tax_rate.id` with the id of a tax rate from `/accounting/tax-rates` to choose the tax code yourself.\n",
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "Credit notes are created as draft invoices with negative line quantities: send the quantities you credit as positive numbers, and a charge on the credit note (such as a fee) as a negative quantity, the same signs a read returns. The id has the form `draft-{number}`; booking is done in e-conomic. Only `customer.id` is needed besides the lines; the recipient, VAT zone, payment terms, layout and currency come from the customer unless you send them. Only draft credit notes can be updated or deleted. Lines must add up to a credit: a credit note whose charges outweigh the credited lines is rejected, because e-conomic would store it as an invoice. `total_amount` is required by the request schema but not used; the total is calculated from the lines.\nA `status` other than `draft` is rejected with a 400, because e-conomic credit notes are written as drafts only.\n`number` is assigned by e-conomic and a sent `number` is ignored. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original credit note instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every credit note. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second credit note. The first attempt may have created the credit note: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n",
+                            "description": 'Credit notes are created as draft invoices with negative line quantities: send the quantities you credit as positive numbers, and a charge on the credit note (such as a fee) as a negative quantity, the same signs a read returns. The id has the form `draft-{number}`; booking is done in e-conomic. Only `customer.id` is needed besides the lines; the recipient, VAT zone, payment terms, layout and currency come from the customer unless you send them. Only draft credit notes can be updated or deleted. Lines must add up to a credit: a credit note whose charges outweigh the credited lines is rejected, because e-conomic would store it as an invoice. `total_amount` is required by the request schema but not used; the total is calculated from the lines.\nA `status` other than `draft` is rejected with a 400, because e-conomic credit notes are written as drafts only.\nThe customer\'s default contacts are copied onto a new credit note, as the e-conomic web app does: its attention contact to `recipient.attention` (printed as "Att.") and its customer contact to `references.customerContact` ("Deres ref."). Changing `customer.id` takes the new customer\'s defaults instead. To choose other contacts, send their contact numbers through `pass_through`, for example `"pass_through": [{"service_id": "e-conomic", "extend_object": {"recipient": {"attention": {"customerContactNumber": 1}}, "references": {"customerContact": {"customerContactNumber": 2}}}}]`.\n`number` is assigned by e-conomic and a sent `number` is ignored. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic\'s own `Idempotency-Key` header, and e-conomic answers a repeat with the original credit note instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every credit note. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today\'s date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second credit note. The first attempt may have created the credit note: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n',
                         },
                         {
                             "connector": "minox",
@@ -967,6 +979,10 @@ class CreditNotes(BaseSDK):
                         {
                             "connector": "intuit-enterprise-suite",
                             "description": "Send an `Idempotency-Key` to make retrying a create safe: it reaches Intuit Enterprise Suite as its `requestid`. Intuit Enterprise Suite keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different credit note may get the original credit note back, with the new body ignored. Use a new key for every credit note. Your key can be 1-255 characters: Unify sends Intuit Enterprise Suite a 32-character `requestid` derived from it, so Intuit Enterprise Suite's 50-character `requestid` limit never applies.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total`, `total_tax` and `total_amount` from the line amounts. The `sub_total`, `total_tax`\nand `total_amount` in the request are not stored.\n\nSage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the\naccounts receivable account. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1279,12 +1295,16 @@ class CreditNotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A credit note credits one invoice: send exactly one allocation, of type `invoice`. Other allocations return\n`422`, and so does an allocation `amount` that is not `total_amount`.\n\nWithout `line_items`, the whole invoice is credited. A `total_amount` that is not the invoice total then\nreturns `422`.\n\nWith `line_items`, only those lines are credited. Send each line with a positive `quantity` and `unit_price`\n(or `total_amount`, the line total before tax after `discount_percentage`; a line that sends both and they\ndisagree by more than rounding returns `422`). Tripletex calculates the credit note total from the lines and their tax rates.\n`total_amount` must be that total including tax (a difference of one cent per line is allowed); a\n`total_amount` that is different returns `422`. Lines that credit more than the invoice amount before tax\nreturn `422`. A line without `tax_rate` gets the tax rate of the invoice when all invoice lines have the\nsame one; when they do not, send `tax_rate` (otherwise `422`).\n\nIf Tripletex does not confirm the credit note, the connector checks whether it was created anyway and returns\nit when it was. When that check also fails, the response is a `502` that says the credit note may exist:\nread the credit notes of the invoice before you retry.\n\nThe credit note has the customer and the currency of the invoice. A `customer` or `currency` that is\ndifferent returns `422`.\n",
+                        },
+                        {
                             "connector": "sap-business-one",
                             "description": "`reference` is stored as the customer reference number (*Customer Ref. No.*, `NumAtCard`). `total_amount` is required by the API but SAP Business One computes the document total from the lines, including tax, so the value sent is not stored. Credit notes are posted when created: `status` is not written, because SAP Business One keeps drafts in a separate Drafts object.\nOn a company with sales tax (US localization), a line without `line_items[].tax_rate.id` gets the tax code set on the customer's default ship-to address. When that address has none, the credit note is rejected with a 400 that names the field. Send `tax_rate.id` with the id of a tax rate from `/accounting/tax-rates` to choose the tax code yourself.\n",
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "Credit notes are created as draft invoices with negative line quantities: send the quantities you credit as positive numbers, and a charge on the credit note (such as a fee) as a negative quantity, the same signs a read returns. The id has the form `draft-{number}`; booking is done in e-conomic. Only `customer.id` is needed besides the lines; the recipient, VAT zone, payment terms, layout and currency come from the customer unless you send them. Only draft credit notes can be updated or deleted. Lines must add up to a credit: a credit note whose charges outweigh the credited lines is rejected, because e-conomic would store it as an invoice. `total_amount` is required by the request schema but not used; the total is calculated from the lines.\nA `status` other than `draft` is rejected with a 400, because e-conomic credit notes are written as drafts only.\n`number` is assigned by e-conomic and a sent `number` is ignored. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original credit note instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every credit note. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second credit note. The first attempt may have created the credit note: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n",
+                            "description": 'Credit notes are created as draft invoices with negative line quantities: send the quantities you credit as positive numbers, and a charge on the credit note (such as a fee) as a negative quantity, the same signs a read returns. The id has the form `draft-{number}`; booking is done in e-conomic. Only `customer.id` is needed besides the lines; the recipient, VAT zone, payment terms, layout and currency come from the customer unless you send them. Only draft credit notes can be updated or deleted. Lines must add up to a credit: a credit note whose charges outweigh the credited lines is rejected, because e-conomic would store it as an invoice. `total_amount` is required by the request schema but not used; the total is calculated from the lines.\nA `status` other than `draft` is rejected with a 400, because e-conomic credit notes are written as drafts only.\nThe customer\'s default contacts are copied onto a new credit note, as the e-conomic web app does: its attention contact to `recipient.attention` (printed as "Att.") and its customer contact to `references.customerContact` ("Deres ref."). Changing `customer.id` takes the new customer\'s defaults instead. To choose other contacts, send their contact numbers through `pass_through`, for example `"pass_through": [{"service_id": "e-conomic", "extend_object": {"recipient": {"attention": {"customerContactNumber": 1}}, "references": {"customerContact": {"customerContactNumber": 2}}}}]`.\n`number` is assigned by e-conomic and a sent `number` is ignored. e-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic\'s own `Idempotency-Key` header, and e-conomic answers a repeat with the original credit note instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every credit note. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today\'s date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second credit note. The first attempt may have created the credit note: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n',
                         },
                         {
                             "connector": "minox",
@@ -1353,6 +1373,10 @@ class CreditNotes(BaseSDK):
                         {
                             "connector": "intuit-enterprise-suite",
                             "description": "Send an `Idempotency-Key` to make retrying a create safe: it reaches Intuit Enterprise Suite as its `requestid`. Intuit Enterprise Suite keeps a `requestid` for at least 24 hours and can keep it longer, so after the 24-hour window a key reused for a different credit note may get the original credit note back, with the new body ignored. Use a new key for every credit note. Your key can be 1-255 characters: Unify sends Intuit Enterprise Suite a 32-character `requestid` derived from it, so Intuit Enterprise Suite's 50-character `requestid` limit never applies.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Sage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total`, `total_tax` and `total_amount` from the line amounts. The `sub_total`, `total_tax`\nand `total_amount` in the request are not stored.\n\nSage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the\naccounts receivable account. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1514,6 +1538,10 @@ class CreditNotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "An invoice requested by id as a credit note returns `404`. `allocations` holds the credited invoice and\nthe credited amount.\n",
+                        },
+                        {
                             "connector": "sage-business-cloud-accounting",
                             "description": "The `allocations` field is not returned in responses. To retrieve allocation details, use the proxy API to call `/contact_allocations?contact_id={customer_id}`.\n",
                         },
@@ -1524,6 +1552,10 @@ class CreditNotes(BaseSDK):
                         {
                             "connector": "lexware-office",
                             "description": "`balance` reports the full gross amount for any credit note that is not yet fully paid,\nincluding one that is partially applied — the vendor's status field only distinguishes\nfinalized from paid/paidoff, with no distinct partially-paid state and no applied/\nremaining amount field. A fully paid credit note correctly reports `balance` as `0`.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
                         },
                     ],
                 },
@@ -1685,6 +1717,10 @@ class CreditNotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "An invoice requested by id as a credit note returns `404`. `allocations` holds the credited invoice and\nthe credited amount.\n",
+                        },
+                        {
                             "connector": "sage-business-cloud-accounting",
                             "description": "The `allocations` field is not returned in responses. To retrieve allocation details, use the proxy API to call `/contact_allocations?contact_id={customer_id}`.\n",
                         },
@@ -1695,6 +1731,10 @@ class CreditNotes(BaseSDK):
                         {
                             "connector": "lexware-office",
                             "description": "`balance` reports the full gross amount for any credit note that is not yet fully paid,\nincluding one that is partially applied — the vendor's status field only distinguishes\nfinalized from paid/paidoff, with no distinct partially-paid state and no applied/\nremaining amount field. A fully paid credit note correctly reports `balance` as `0`.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
                         },
                     ],
                 },
@@ -2059,6 +2099,10 @@ class CreditNotes(BaseSDK):
                             "connector": "sevdesk",
                             "description": "Only `reference` and `currency` can be changed after creation. `note` is accepted by\nthis endpoint but not persisted — sending it has no effect and reading the credit note\nback afterward will not reflect it. `status` cannot be changed through this endpoint at\nall; transition a credit note's status from within sevDesk directly.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the credit note and create it\nagain. An empty `line_items: []` is accepted and ignored.\n\nSage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
+                        },
                     ],
                 },
             ),
@@ -2422,6 +2466,10 @@ class CreditNotes(BaseSDK):
                             "connector": "sevdesk",
                             "description": "Only `reference` and `currency` can be changed after creation. `note` is accepted by\nthis endpoint but not persisted — sending it has no effect and reading the credit note\nback afterward will not reflect it. `status` cannot be changed through this endpoint at\nall; transition a credit note's status from within sevDesk directly.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the credit note and create it\nagain. An empty `line_items: []` is accepted and ignored.\n\nSage 50 US prices are always tax-exclusive: Sage adds the sales tax to the line prices. `tax_inclusive: true`\nis refused with `400`. Send tax-exclusive prices.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
+                        },
                     ],
                 },
             ),
@@ -2587,6 +2635,10 @@ class CreditNotes(BaseSDK):
                             "connector": "freshbooks",
                             "description": "Delete will set the credit note to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.\n",
                         },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
+                        },
                     ],
                 },
             ),
@@ -2751,6 +2803,10 @@ class CreditNotes(BaseSDK):
                         {
                             "connector": "freshbooks",
                             "description": "Delete will set the credit note to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },

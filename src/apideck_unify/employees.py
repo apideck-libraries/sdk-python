@@ -678,6 +678,10 @@ class Employees(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A new employee gets Tripletex user type `NO_ACCESS` by default: the employee is not a Tripletex user and\ncannot log in. Give access in Tripletex, or set another user type with `pass_through`.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "An employee needs `display_name` or `first_name`; `display_name` defaults to the first and last name. One address (`line1`, `line2`, `city`, `state`, `postal_code`, `country`), the `primary` and `mobile` phone numbers and one email are written. `notes`, a fax number and further address lines are not written. Social security numbers are never written.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the employee. List employees to find it before retrying: sending the create again adds a second employee.\n",
                         },
@@ -980,6 +984,10 @@ class Employees(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "A new employee gets Tripletex user type `NO_ACCESS` by default: the employee is not a Tripletex user and\ncannot log in. Give access in Tripletex, or set another user type with `pass_through`.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "An employee needs `display_name` or `first_name`; `display_name` defaults to the first and last name. One address (`line1`, `line2`, `city`, `state`, `postal_code`, `country`), the `primary` and `mobile` phone numbers and one email are written. `notes`, a fax number and further address lines are not written. Social security numbers are never written.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the employee. List employees to find it before retrying: sending the create again adds a second employee.\n",

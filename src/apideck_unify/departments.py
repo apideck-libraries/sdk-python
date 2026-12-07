@@ -608,7 +608,15 @@ class Departments(BaseSDK):
                     self.sdk_configuration.security, models.Security
                 ),
                 tags=["accounting"],
-                extensions={"x-apideck-api": "accounting", "x-apideck-gotchas": None},
+                extensions={
+                    "x-apideck-api": "accounting",
+                    "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Creating and updating departments needs the Department module in the Tripletex company. Without it,\nTripletex refuses the write with a `422` on `name` and `code`.\n",
+                        }
+                    ],
+                },
             ),
             request=req,
             is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
@@ -806,7 +814,15 @@ class Departments(BaseSDK):
                     self.sdk_configuration.security, models.Security
                 ),
                 tags=["accounting"],
-                extensions={"x-apideck-api": "accounting", "x-apideck-gotchas": None},
+                extensions={
+                    "x-apideck-api": "accounting",
+                    "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Creating and updating departments needs the Department module in the Tripletex company. Without it,\nTripletex refuses the write with a `422` on `name` and `code`.\n",
+                        }
+                    ],
+                },
             ),
             request=req,
             is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
