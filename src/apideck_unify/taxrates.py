@@ -194,7 +194,7 @@ class TaxRates(BaseSDK):
                         },
                         {
                             "connector": "access-financials",
-                            "description": "Access Financials does not expose a total record count in list responses. `meta.total_count` will not appear.\n",
+                            "description": "Access Financials does not expose a total record count in list responses. `meta.total_count` will not appear.\nA tax code that has no description in Access Financials gets its code as `name`, because `name` is required.\n",
                         },
                         {
                             "connector": "odoo",
@@ -515,7 +515,7 @@ class TaxRates(BaseSDK):
                         },
                         {
                             "connector": "access-financials",
-                            "description": "Access Financials does not expose a total record count in list responses. `meta.total_count` will not appear.\n",
+                            "description": "Access Financials does not expose a total record count in list responses. `meta.total_count` will not appear.\nA tax code that has no description in Access Financials gets its code as `name`, because `name` is required.\n",
                         },
                         {
                             "connector": "odoo",
@@ -1250,9 +1250,13 @@ class TaxRates(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "access-financials",
+                            "description": "A tax code that has no description in Access Financials gets its code as `name`, because `name` is required.\n",
+                        },
+                        {
                             "connector": "fiken",
                             "description": "Fiken has no VAT-code endpoint, so tax rates are a fixed list that is the same for every company. The `id` is the Fiken VAT type (for example `HIGH`), matched case-insensitively. The numeric Fiken VAT code that general ledger lines report (for example `3` for sales or `1` for purchases at the high rate) is also accepted and returns the same VAT type.\n",
-                        }
+                        },
                     ],
                 },
             ),
@@ -1414,9 +1418,13 @@ class TaxRates(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "access-financials",
+                            "description": "A tax code that has no description in Access Financials gets its code as `name`, because `name` is required.\n",
+                        },
+                        {
                             "connector": "fiken",
                             "description": "Fiken has no VAT-code endpoint, so tax rates are a fixed list that is the same for every company. The `id` is the Fiken VAT type (for example `HIGH`), matched case-insensitively. The numeric Fiken VAT code that general ledger lines report (for example `3` for sales or `1` for purchases at the high rate) is also accepted and returns the same VAT type.\n",
-                        }
+                        },
                     ],
                 },
             ),

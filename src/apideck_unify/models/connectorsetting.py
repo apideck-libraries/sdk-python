@@ -15,6 +15,8 @@ from typing_extensions import NotRequired, TypedDict
 
 
 class ConnectorSettingType(str, Enum):
+    r"""The type of the setting. `copy` displays a server-derived value with a copy affordance and `info` displays guidance only. Neither accepts input."""
+
     TEXT = "text"
     CHECKBOX = "checkbox"
     TEL = "tel"
@@ -29,12 +31,15 @@ class ConnectorSettingType(str, Enum):
     TIME = "time"
     NUMBER = "number"
     PASSWORD = "password"
+    COPY = "copy"
+    INFO = "info"
 
 
 class ConnectorSettingTypedDict(TypedDict):
     id: NotRequired[str]
     label: NotRequired[str]
     type: NotRequired[ConnectorSettingType]
+    r"""The type of the setting. `copy` displays a server-derived value with a copy affordance and `info` displays guidance only. Neither accepts input."""
     required: NotRequired[bool]
     r"""Whether a value is required for the connection to work. Required settings are always shown in Vault and cannot be hidden by an application."""
     required_for_authorization: NotRequired[bool]
@@ -51,6 +56,7 @@ class ConnectorSetting(BaseModel):
     label: Optional[str] = None
 
     type: Optional[ConnectorSettingType] = None
+    r"""The type of the setting. `copy` displays a server-derived value with a copy affordance and `info` displays guidance only. Neither accepts input."""
 
     required: Optional[bool] = None
     r"""Whether a value is required for the connection to work. Required settings are always shown in Vault and cannot be hidden by an application."""

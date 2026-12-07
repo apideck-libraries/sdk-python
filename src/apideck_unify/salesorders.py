@@ -120,6 +120,10 @@ class SalesOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`status` is `closed` for a closed order and `open` for any other order. `cancelled` and `invoiced` are\nreturned only when the company uses the logistics module of Tripletex.\n\n`tax_inclusive` is `true` for an order priced including VAT. Its `line_items[].unit_price` and\n`line_items[].total_amount` then include VAT; otherwise they exclude it.\n\nThe list covers records dated from 1 January 2000 up to 1 January 2100; a record dated outside that range is\nnot returned. No date filter is supported.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "`status` is `closed` when the order was closed by hand in QuickBooks, `invoiced` when it is fully invoiced, otherwise `open`. `delivery_date` and `currency` are not returned. Supported filters: `number`, `updated_since` and `created_since`; `customer_id` is not supported.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
                         },
@@ -349,6 +353,10 @@ class SalesOrders(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "`status` is `closed` for a closed order and `open` for any other order. `cancelled` and `invoiced` are\nreturned only when the company uses the logistics module of Tripletex.\n\n`tax_inclusive` is `true` for an order priced including VAT. Its `line_items[].unit_price` and\n`line_items[].total_amount` then include VAT; otherwise they exclude it.\n\nThe list covers records dated from 1 January 2000 up to 1 January 2100; a record dated outside that range is\nnot returned. No date filter is supported.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "`status` is `closed` when the order was closed by hand in QuickBooks, `invoiced` when it is fully invoiced, otherwise `open`. `delivery_date` and `currency` are not returned. Supported filters: `number`, `updated_since` and `created_since`; `customer_id` is not supported.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
@@ -724,6 +732,10 @@ class SalesOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`currency` sets the order currency. A currency code that Tripletex does not know returns `422`.\n\nLine prices: send `line_items[].unit_price`, or `line_items[].total_amount` alone and the unit price is\n`total_amount` divided by `quantity` (after `discount_percentage`). Prices follow `tax_inclusive`: with\n`tax_inclusive: true` they include VAT, otherwise they exclude it. A line that sends both and they disagree\nby more than rounding is refused with a `422`. A new line with neither a price, a total nor `item.id` is\nrefused with a `422`; a line with only `item.id` takes the product's price. A new line without `quantity`\ngets the quantity 1.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "A `line_items[]` entry sends `unit_price`, or `total_amount` when no unit price is given. `status`, `line_items[].tax_rate` and `currency` are not written. `customer_memo` is not written either: QuickBooks holds it as a reference to its Customer Message list and refuses the document for any other text.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the sales order. List sales orders to find it before retrying: sending the create again adds a second sales order.\n",
                         },
@@ -733,7 +745,7 @@ class SalesOrders(BaseSDK):
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number. Orders are created as drafts; an update changes only the fields you send, and `line_items`, when sent, replace all lines. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the order to the new customer.\nA `status` other than `draft` is rejected with a 400, because e-conomic sales orders are written as drafts only.\ne-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original sales order instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every sales order. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second sales order. The first attempt may have created the sales order: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n",
+                            "description": 'Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number. Orders are created as drafts; an update changes only the fields you send, and `line_items`, when sent, replace all lines. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the order to the new customer.\nA `status` other than `draft` is rejected with a 400, because e-conomic sales orders are written as drafts only.\nThe customer\'s default contacts are copied onto a new sales order, as the e-conomic web app does: its attention contact to `recipient.attention` (printed as "Att.") and its customer contact to `references.customerContact` ("Deres ref."). Changing `customer.id` takes the new customer\'s defaults instead. To choose other contacts, send their contact numbers through `pass_through`, for example `"pass_through": [{"service_id": "e-conomic", "extend_object": {"recipient": {"attention": {"customerContactNumber": 1}}, "references": {"customerContact": {"customerContactNumber": 2}}}}]`.\ne-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic\'s own `Idempotency-Key` header, and e-conomic answers a repeat with the original sales order instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every sales order. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today\'s date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second sales order. The first attempt may have created the sales order: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n',
                         },
                         {
                             "connector": "acumatica",
@@ -1073,6 +1085,10 @@ class SalesOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`currency` sets the order currency. A currency code that Tripletex does not know returns `422`.\n\nLine prices: send `line_items[].unit_price`, or `line_items[].total_amount` alone and the unit price is\n`total_amount` divided by `quantity` (after `discount_percentage`). Prices follow `tax_inclusive`: with\n`tax_inclusive: true` they include VAT, otherwise they exclude it. A line that sends both and they disagree\nby more than rounding is refused with a `422`. A new line with neither a price, a total nor `item.id` is\nrefused with a `422`; a line with only `item.id` takes the product's price. A new line without `quantity`\ngets the quantity 1.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "A `line_items[]` entry sends `unit_price`, or `total_amount` when no unit price is given. `status`, `line_items[].tax_rate` and `currency` are not written. `customer_memo` is not written either: QuickBooks holds it as a reference to its Customer Message list and refuses the document for any other text.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the sales order. List sales orders to find it before retrying: sending the create again adds a second sales order.\n",
                         },
@@ -1082,7 +1098,7 @@ class SalesOrders(BaseSDK):
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number. Orders are created as drafts; an update changes only the fields you send, and `line_items`, when sent, replace all lines. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the order to the new customer.\nA `status` other than `draft` is rejected with a 400, because e-conomic sales orders are written as drafts only.\ne-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original sales order instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every sales order. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today's date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second sales order. The first attempt may have created the sales order: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n",
+                            "description": 'Only `customer.id` is required: the recipient (name, address and VAT zone), payment terms, layout and currency are taken from the customer unless you send them. `line_items[].item.id` is the product number. Orders are created as drafts; an update changes only the fields you send, and `line_items`, when sent, replace all lines. An update cannot clear a field: empty values are ignored. Changing `customer.id` readdresses the order to the new customer.\nA `status` other than `draft` is rejected with a 400, because e-conomic sales orders are written as drafts only.\nThe customer\'s default contacts are copied onto a new sales order, as the e-conomic web app does: its attention contact to `recipient.attention` (printed as "Att.") and its customer contact to `references.customerContact` ("Deres ref."). Changing `customer.id` takes the new customer\'s defaults instead. To choose other contacts, send their contact numbers through `pass_through`, for example `"pass_through": [{"service_id": "e-conomic", "extend_object": {"recipient": {"attention": {"customerContactNumber": 1}}, "references": {"customerContact": {"customerContactNumber": 2}}}}]`.\ne-conomic numbers a new draft one above the highest number in use by draft invoices, credit notes, quotes and orders, so deleting the most recent draft frees its number for the next draft of any of these types: a stored id can later point at a different document. Keep your own reference (for example in `reference`) rather than relying on the id alone.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic\'s own `Idempotency-Key` header, and e-conomic answers a repeat with the original sales order instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every sales order. Unify builds the e-conomic request again on a retry, from what it reads from e-conomic and from today\'s date in Copenhagen when you leave the date out. If either changed between the attempts, e-conomic refuses the retry as a reused key and Unify returns 422 instead of creating a second sales order. The first attempt may have created the sales order: look it up before resending with a new key. Send the date to keep a retry identical across midnight.\n',
                         },
                         {
                             "connector": "acumatica",
@@ -1265,6 +1281,10 @@ class SalesOrders(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`status` is `closed` for a closed order and `open` for any other order. `cancelled` and `invoiced` are\nreturned only when the company uses the logistics module of Tripletex.\n",
+                        },
+                        {
                             "connector": "sage-intacct-rest",
                             "description": "Sage keeps sales orders, quotes, shippers, invoices and credit memos in one order-entry object. An id that is not an order-class document (or is a system `SYS-` fulfilment order) returns 404 rather than being rendered as a sales order.\n",
                         },
@@ -1428,6 +1448,10 @@ class SalesOrders(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "`status` is `closed` for a closed order and `open` for any other order. `cancelled` and `invoiced` are\nreturned only when the company uses the logistics module of Tripletex.\n",
+                        },
                         {
                             "connector": "sage-intacct-rest",
                             "description": "Sage keeps sales orders, quotes, shippers, invoices and credit memos in one order-entry object. An id that is not an order-class document (or is a system `SYS-` fulfilment order) returns 404 rather than being rendered as a sales order.\n",
@@ -1749,6 +1773,10 @@ class SalesOrders(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "`line_items` replaces the lines of the order: a line with the `id` of an existing line updates it, a line\nwithout `id` is added, and every existing line that is left out is deleted. Leave out `line_items` to keep\nthe lines as they are. A line `id` that is not a line of the order returns `422`, and nothing is changed.\n\nA currency code that Tripletex does not know returns `422`.\n\nLine prices follow the create rules (see the create notes). A changed line without a price keeps its price,\nand without `quantity` keeps its quantity.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "Only `customer`, `number`, `order_date` and `notes` change. `line_items` sent on update are ignored; delete and recreate the sales order to change its lines.\n\nUpdates need `row_version` from a prior read of the record. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it, and the change can take a few minutes to show when the record is read back.\n",
@@ -2094,6 +2122,10 @@ class SalesOrders(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "`line_items` replaces the lines of the order: a line with the `id` of an existing line updates it, a line\nwithout `id` is added, and every existing line that is left out is deleted. Leave out `line_items` to keep\nthe lines as they are. A line `id` that is not a line of the order returns `422`, and nothing is changed.\n\nA currency code that Tripletex does not know returns `422`.\n\nLine prices follow the create rules (see the create notes). A changed line without a price keeps its price,\nand without `quantity` keeps its quantity.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "Only `customer`, `number`, `order_date` and `notes` change. `line_items` sent on update are ignored; delete and recreate the sales order to change its lines.\n\nUpdates need `row_version` from a prior read of the record. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it, and the change can take a few minutes to show when the record is read back.\n",

@@ -128,6 +128,10 @@ class InvoiceItems(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\n`type` is `inventory` for a stock item and `other` for every other product: Tripletex does not store\n`service` or `non_inventory`.\n",
+                        },
+                        {
                             "connector": "sap-s4hana-cloud",
                             "description": "`unit_price` and `purchase_details.unit_price` are the product's valuation price in SAP (the standard or moving average price per base unit): a cost price, not a sales price. When a product is valued per plant, the first non-zero valuation found is used. `currency` is the currency of that valuation. `sales_details.unit_price` is not returned.\n\n`quantity` is the unrestricted-use stock summed across all plants and storage locations, in the product's base unit. It needs the **SAP_COM_0164** (Material Stock Integration) communication scenario: without it, or when the stock lookup fails, `quantity` is `null` and the response carries a warning in `meta.warnings`. Service products always return `quantity: null`.\n",
                         },
@@ -439,6 +443,10 @@ class InvoiceItems(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\n`type` is `inventory` for a stock item and `other` for every other product: Tripletex does not store\n`service` or `non_inventory`.\n",
+                        },
                         {
                             "connector": "sap-s4hana-cloud",
                             "description": "`unit_price` and `purchase_details.unit_price` are the product's valuation price in SAP (the standard or moving average price per base unit): a cost price, not a sales price. When a product is valued per plant, the first non-zero valuation found is used. `currency` is the currency of that valuation. `sales_details.unit_price` is not returned.\n\n`quantity` is the unrestricted-use stock summed across all plants and storage locations, in the product's base unit. It needs the **SAP_COM_0164** (Material Stock Integration) communication scenario: without it, or when the stock lookup fails, `quantity` is `null` and the response carries a warning in `meta.warnings`. Service products always return `quantity: null`.\n",
@@ -868,12 +876,16 @@ class InvoiceItems(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`sales_details.unit_price` sent with `sales_details.tax_inclusive: true` is stored as the price including VAT,\nand Tripletex calculates the price excluding VAT from the tax rate. A read always returns the price excluding\nVAT, with `tax_inclusive: false`.\n\nTripletex stores the purchase price only excluding VAT. A `purchase_details.unit_price` sent with\n`purchase_details.tax_inclusive: true` is refused with a `422`. `currency` must be a currency code that\nTripletex has; an unknown code is refused with a `422`.\n\nTripletex only knows whether a product is a stock item. `type: inventory` makes a stock item; any other\n`type` makes a product that is not, and it reads back as `type: other`.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": 'A service item needs its posting account by name: send `income_account.name` (the QuickBooks account name). An account `id` alone is not resolved, and QuickBooks rejects the item without a posting account ("A posting account must be specified", error 3180).\n\nWrites are applied on the Web Connector\'s next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the item. List items to find it before retrying.\n',
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "`code` is required: e-conomic products are identified by a product number that you choose, and `code` becomes both the product number and the `id`. A create puts the product in product group 1, which determines its sales accounts and VAT; to use another group, send `pass_through` with `productGroup.productGroupNumber`. An update changes only the fields you send.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original item instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every item.\n",
+                            "description": "`code` is required: e-conomic products are identified by a product number that you choose, and `code` becomes both the product number and the `id`. A create puts the product in product group 1, which determines its sales accounts and VAT; to use another group, send `pass_through` with `productGroup.productGroupNumber`. An update changes only the fields you send. `sales_details.unit_of_measure` must be the name of a unit that exists in e-conomic (case is ignored); an unknown name is refused with a `400` that lists the available units. e-conomic keeps one unit per product, so `sales_details` and `purchase_details` return the same unit, and the sales unit wins when both are sent. Without a unit (or with an empty one), a create makes a product with no unit, and an update leaves the unit unchanged.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original item instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every item.\n",
                         },
                         {
                             "connector": "minox",
@@ -1209,12 +1221,16 @@ class InvoiceItems(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`sales_details.unit_price` sent with `sales_details.tax_inclusive: true` is stored as the price including VAT,\nand Tripletex calculates the price excluding VAT from the tax rate. A read always returns the price excluding\nVAT, with `tax_inclusive: false`.\n\nTripletex stores the purchase price only excluding VAT. A `purchase_details.unit_price` sent with\n`purchase_details.tax_inclusive: true` is refused with a `422`. `currency` must be a currency code that\nTripletex has; an unknown code is refused with a `422`.\n\nTripletex only knows whether a product is a stock item. `type: inventory` makes a stock item; any other\n`type` makes a product that is not, and it reads back as `type: other`.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": 'A service item needs its posting account by name: send `income_account.name` (the QuickBooks account name). An account `id` alone is not resolved, and QuickBooks rejects the item without a posting account ("A posting account must be specified", error 3180).\n\nWrites are applied on the Web Connector\'s next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the item. List items to find it before retrying.\n',
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "`code` is required: e-conomic products are identified by a product number that you choose, and `code` becomes both the product number and the `id`. A create puts the product in product group 1, which determines its sales accounts and VAT; to use another group, send `pass_through` with `productGroup.productGroupNumber`. An update changes only the fields you send.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original item instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every item.\n",
+                            "description": "`code` is required: e-conomic products are identified by a product number that you choose, and `code` becomes both the product number and the `id`. A create puts the product in product group 1, which determines its sales accounts and VAT; to use another group, send `pass_through` with `productGroup.productGroupNumber`. An update changes only the fields you send. `sales_details.unit_of_measure` must be the name of a unit that exists in e-conomic (case is ignored); an unknown name is refused with a `400` that lists the available units. e-conomic keeps one unit per product, so `sales_details` and `purchase_details` return the same unit, and the sales unit wins when both are sent. Without a unit (or with an empty one), a create makes a product with no unit, and an update leaves the unit unchanged.\nSend an `Idempotency-Key` to make retrying a create safe: Unify sends e-conomic a 32-character key derived from it as e-conomic's own `Idempotency-Key` header, and e-conomic answers a repeat with the original item instead of creating a second one. e-conomic keeps a key for one hour, and Unify remembers it for the same hour. Reusing a key with a different body returns 422, from Unify within its hour and from e-conomic while e-conomic still remembers the key; after both have forgotten it, the same key is treated as a new request. Use a new key for every item.\n",
                         },
                         {
                             "connector": "minox",
@@ -1911,6 +1927,10 @@ class InvoiceItems(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`sales_details.unit_price` sent with `sales_details.tax_inclusive: true` is stored as the price including VAT,\nand Tripletex calculates the price excluding VAT from the tax rate. A read always returns the price excluding\nVAT, with `tax_inclusive: false`.\n\nTripletex stores the purchase price only excluding VAT. A `purchase_details.unit_price` sent with\n`purchase_details.tax_inclusive: true` is refused with a `422`. `currency` must be a currency code that\nTripletex has; an unknown code is refused with a `422`.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.\n\nWrites are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it. Read the record back before retrying.\n",
                         },
@@ -2239,6 +2259,10 @@ class InvoiceItems(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`sales_details.unit_price` sent with `sales_details.tax_inclusive: true` is stored as the price including VAT,\nand Tripletex calculates the price excluding VAT from the tax rate. A read always returns the price excluding\nVAT, with `tax_inclusive: false`.\n\nTripletex stores the purchase price only excluding VAT. A `purchase_details.unit_price` sent with\n`purchase_details.tax_inclusive: true` is refused with a `422`. `currency` must be a currency code that\nTripletex has; an unknown code is refused with a `422`.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Updates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`.\n\nWrites are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it. Read the record back before retrying.\n",
                         },
@@ -2430,9 +2454,13 @@ class InvoiceItems(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A product that is used on an order or invoice cannot be deleted: the request returns a `422`.\n",
+                        },
+                        {
                             "connector": "freshbooks",
                             "description": "Delete will set the invoice item to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.\n",
-                        }
+                        },
                     ],
                 },
             ),
@@ -2587,9 +2615,13 @@ class InvoiceItems(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "A product that is used on an order or invoice cannot be deleted: the request returns a `422`.\n",
+                        },
+                        {
                             "connector": "freshbooks",
                             "description": "Delete will set the invoice item to inactive and will soft delete it, meaning it will stop appearing in the list API call. However, it can still be found via the get by id call.\n",
-                        }
+                        },
                     ],
                 },
             ),

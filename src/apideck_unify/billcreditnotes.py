@@ -128,8 +128,12 @@ class BillCreditNotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Bill credit notes are Tripletex supplier credit notes as booked in the ledger. An `id` is the id\nof its Tripletex voucher. Credit notes are not listed among journal entries; general ledger\ntransactions include them. Bills and credit\nnotes are separate lists: a credit note never appears among the bills. Filters and sorting are\nnot supported. Bill credit notes are journal entries of the Tripletex journal type named\n`Leverandørfaktura`, the same as bills; a supplier credit note booked under another journal type is\nnot returned.\n\nPage through the list with the `next` cursor. `previous` is not returned: the cursor holds a position in\nTripletex's journal, not a count of records. The list covers records dated from 1 January 2000 up to 1 January\n2100; a record dated outside that range is not returned.\n\n`status`, `balance` and `remaining_credit` follow the supplier's open items: `paid` (balance\n0) once Tripletex has settled the credit note against bills or a refund, `posted` while it\nis an open credit, and `voided` when it is reversed. `allocations` are the bills it settled,\nwith the amount it covered of each. Amounts are positive. A line is one posting with an amount\nand no quantity, so each line reads back with `quantity` 1 and `unit_price` equal to `total_amount`, the\nline amount including VAT (`tax_inclusive` is always `true`).\n\nThere are no bill credit note webhook events, and a credit note sends no journal entry events.\nWhen Tripletex settles a bill with the credit note, the bill sends `accounting.bill.updated`.\n\nWhen two open bills or bill credit notes have the same supplier, invoice number and currency, Tripletex\ncannot tell which of them a payment settles. Such a bill credit note is returned without `balance`, `status` and\n`payment_allocations`, with a warning, rather than with the other's payments.\n\nTripletex lists bill credit notes among its other vouchers, so a page can hold fewer than `limit` records, or none,\nwhile `meta.cursors.next` is set: one page reads a bounded number of vouchers, and when the bill credit notes are few\namong them, the page returns what it found and the next page goes on from there. Keep paging until\n`next` is null.\n",
+                        },
+                        {
                             "connector": "sap-s4hana-cloud",
-                            "description": "`status` follows the credit note's accounting document. A posted credit note reads `paid` once\nSAP has cleared it, for example when a bill payment allocates it, and `partially_paid` while part\nof it is still open. A cancelled credit note reads `voided`. Reading the status needs\nCommunication Scenario `SAP_COM_0303`: without it a posted credit note reads `authorised` and the\nresponse carries a warning. If SAP cannot be reached while the status is read, the request\nreturns a retryable error. Reading the status adds calls to SAP for each page: if a page cannot be\nread in time, or has too many supplier lines, the error asks for a smaller `limit`. Clearing a\ncredit note does not change `updated_at`, so `filter[updated_since]` does not return a credit\nnote whose only change is that it was cleared: to follow that, read posted credit notes again.\n",
+                            "description": "`status` follows the credit note's accounting document. A posted credit note reads `paid` once\nSAP has cleared it, for example when a bill payment allocates it, and `partially_paid` while part\nof it is still open. A cancelled credit note reads `voided`. Reading the status needs\nCommunication Scenario `SAP_COM_0303`: without it a posted credit note reads `authorised` and the\nresponse carries a warning. If SAP cannot be reached while the status is read, the request\nreturns a retryable error. Reading the status adds calls to SAP for each page: if a page cannot be\nread in time, or has too many supplier lines, the error asks for a smaller `limit`. Clearing a\ncredit note does not change `updated_at`, so `filter[updated_since]` does not return a credit\nnote whose only change is that it was cleared: to follow that, read posted credit notes again.\nBill credit notes have no `payment_hold`, and unlike bills their `updated_at` and\n`filter[updated_since]` count only changes to the supplier invoice, not to its accounting\ndocument.\n",
                         },
                         {
                             "connector": "quickbooks-desktop",
@@ -398,8 +402,12 @@ class BillCreditNotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Bill credit notes are Tripletex supplier credit notes as booked in the ledger. An `id` is the id\nof its Tripletex voucher. Credit notes are not listed among journal entries; general ledger\ntransactions include them. Bills and credit\nnotes are separate lists: a credit note never appears among the bills. Filters and sorting are\nnot supported. Bill credit notes are journal entries of the Tripletex journal type named\n`Leverandørfaktura`, the same as bills; a supplier credit note booked under another journal type is\nnot returned.\n\nPage through the list with the `next` cursor. `previous` is not returned: the cursor holds a position in\nTripletex's journal, not a count of records. The list covers records dated from 1 January 2000 up to 1 January\n2100; a record dated outside that range is not returned.\n\n`status`, `balance` and `remaining_credit` follow the supplier's open items: `paid` (balance\n0) once Tripletex has settled the credit note against bills or a refund, `posted` while it\nis an open credit, and `voided` when it is reversed. `allocations` are the bills it settled,\nwith the amount it covered of each. Amounts are positive. A line is one posting with an amount\nand no quantity, so each line reads back with `quantity` 1 and `unit_price` equal to `total_amount`, the\nline amount including VAT (`tax_inclusive` is always `true`).\n\nThere are no bill credit note webhook events, and a credit note sends no journal entry events.\nWhen Tripletex settles a bill with the credit note, the bill sends `accounting.bill.updated`.\n\nWhen two open bills or bill credit notes have the same supplier, invoice number and currency, Tripletex\ncannot tell which of them a payment settles. Such a bill credit note is returned without `balance`, `status` and\n`payment_allocations`, with a warning, rather than with the other's payments.\n\nTripletex lists bill credit notes among its other vouchers, so a page can hold fewer than `limit` records, or none,\nwhile `meta.cursors.next` is set: one page reads a bounded number of vouchers, and when the bill credit notes are few\namong them, the page returns what it found and the next page goes on from there. Keep paging until\n`next` is null.\n",
+                        },
+                        {
                             "connector": "sap-s4hana-cloud",
-                            "description": "`status` follows the credit note's accounting document. A posted credit note reads `paid` once\nSAP has cleared it, for example when a bill payment allocates it, and `partially_paid` while part\nof it is still open. A cancelled credit note reads `voided`. Reading the status needs\nCommunication Scenario `SAP_COM_0303`: without it a posted credit note reads `authorised` and the\nresponse carries a warning. If SAP cannot be reached while the status is read, the request\nreturns a retryable error. Reading the status adds calls to SAP for each page: if a page cannot be\nread in time, or has too many supplier lines, the error asks for a smaller `limit`. Clearing a\ncredit note does not change `updated_at`, so `filter[updated_since]` does not return a credit\nnote whose only change is that it was cleared: to follow that, read posted credit notes again.\n",
+                            "description": "`status` follows the credit note's accounting document. A posted credit note reads `paid` once\nSAP has cleared it, for example when a bill payment allocates it, and `partially_paid` while part\nof it is still open. A cancelled credit note reads `voided`. Reading the status needs\nCommunication Scenario `SAP_COM_0303`: without it a posted credit note reads `authorised` and the\nresponse carries a warning. If SAP cannot be reached while the status is read, the request\nreturns a retryable error. Reading the status adds calls to SAP for each page: if a page cannot be\nread in time, or has too many supplier lines, the error asks for a smaller `limit`. Clearing a\ncredit note does not change `updated_at`, so `filter[updated_since]` does not return a credit\nnote whose only change is that it was cleared: to follow that, read posted credit notes again.\nBill credit notes have no `payment_hold`, and unlike bills their `updated_at` and\n`filter[updated_since]` count only changes to the supplier invoice, not to its accounting\ndocument.\n",
                         },
                         {
                             "connector": "quickbooks-desktop",
@@ -789,6 +797,10 @@ class BillCreditNotes(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "`supplier.id`, `number` and at least one line item with `ledger_account.id` and an amount are\nrequired. Bills and bill credit notes share one number series per supplier: a `number` the\nsupplier already has on a bill or credit note that is not reversed is rejected with a 422.\nLine amounts are positive, include VAT unless `tax_inclusive` is `false`, and Tripletex books\nthe VAT from the line's `tax_rate`, as for bills. The total must be positive.\n\n`allocations` settle bills of the same supplier in full: Tripletex settles a credit note\nagainst a bill only when they cancel each other out. Each allocation (`type: bill`) must be\nwhat is still open on that bill, and the allocations must add up to the credit note total;\na part allocation, a bill of another supplier, a settled or reversed bill, or an amount in\nanother currency than NOK is rejected with a 422 before anything is booked. Without\nallocations the credit note stays an open credit on the supplier. When Tripletex refuses to\nsettle, the credit note is deleted again and the request fails.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "Creates a vendor credit; `supplier` is required. A `line_items[]` entry with an `item` becomes an item line (`quantity` and `unit_price`, or `total_amount` when no unit price is given); an entry without one becomes an expense line (`ledger_account`, `total_amount`, `description` and the first of its `tracking_categories`). An item line's `description`, `customer` and first `tracking_categories` entry are written too, by qbd-connect builds that include apideck-io/qbd-connect#110; an older build takes the item, quantity and price only and QuickBooks fills the description from the item. `currency`, `line_items[].tax_rate` and the credit note's own `tracking_categories` are not written either.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the credit note. List bill credit notes to find it before retrying: sending the create again adds a second credit note.\n",
@@ -1183,6 +1195,10 @@ class BillCreditNotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`supplier.id`, `number` and at least one line item with `ledger_account.id` and an amount are\nrequired. Bills and bill credit notes share one number series per supplier: a `number` the\nsupplier already has on a bill or credit note that is not reversed is rejected with a 422.\nLine amounts are positive, include VAT unless `tax_inclusive` is `false`, and Tripletex books\nthe VAT from the line's `tax_rate`, as for bills. The total must be positive.\n\n`allocations` settle bills of the same supplier in full: Tripletex settles a credit note\nagainst a bill only when they cancel each other out. Each allocation (`type: bill`) must be\nwhat is still open on that bill, and the allocations must add up to the credit note total;\na part allocation, a bill of another supplier, a settled or reversed bill, or an amount in\nanother currency than NOK is rejected with a 422 before anything is booked. Without\nallocations the credit note stays an open credit on the supplier. When Tripletex refuses to\nsettle, the credit note is deleted again and the request fails.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "Creates a vendor credit; `supplier` is required. A `line_items[]` entry with an `item` becomes an item line (`quantity` and `unit_price`, or `total_amount` when no unit price is given); an entry without one becomes an expense line (`ledger_account`, `total_amount`, `description` and the first of its `tracking_categories`). An item line's `description`, `customer` and first `tracking_categories` entry are written too, by qbd-connect builds that include apideck-io/qbd-connect#110; an older build takes the item, quantity and price only and QuickBooks fills the description from the item. `currency`, `line_items[].tax_rate` and the credit note's own `tracking_categories` are not written either.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the credit note. List bill credit notes to find it before retrying: sending the create again adds a second credit note.\n",
                         },
@@ -1436,6 +1452,10 @@ class BillCreditNotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "An id that is a bill, bill payment or other journal entry returns a `404`.\n",
+                        },
+                        {
                             "connector": "sap-s4hana-cloud",
                             "description": "`status` follows the credit note's accounting document. A posted credit note reads `paid` once\nSAP has cleared it, for example when a bill payment allocates it, and `partially_paid` while part\nof it is still open. A cancelled credit note reads `voided`. Reading the status needs\nCommunication Scenario `SAP_COM_0303`: without it a posted credit note reads `authorised` and the\nresponse carries a warning. If SAP cannot be reached while the status is read, the request\nreturns a retryable error. Clearing a credit note does not change `updated_at`.\n",
                         },
@@ -1602,6 +1622,10 @@ class BillCreditNotes(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "An id that is a bill, bill payment or other journal entry returns a `404`.\n",
+                        },
                         {
                             "connector": "sap-s4hana-cloud",
                             "description": "`status` follows the credit note's accounting document. A posted credit note reads `paid` once\nSAP has cleared it, for example when a bill payment allocates it, and `partially_paid` while part\nof it is still open. A cancelled credit note reads `voided`. Reading the status needs\nCommunication Scenario `SAP_COM_0303`: without it a posted credit note reads `authorised` and the\nresponse carries a warning. If SAP cannot be reached while the status is read, the request\nreturns a retryable error. Clearing a credit note does not change `updated_at`.\n",
@@ -2430,6 +2454,10 @@ class BillCreditNotes(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "An id that is not a bill credit note returns a `404`. Tripletex deletes only the newest\nvoucher of its number series and refuses any other. Deleting a credit note that settled a\nbill opens that bill again.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "A delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the credit note. Read it back before retrying: a `404` means it is gone.\n",
                         },
@@ -2596,6 +2624,10 @@ class BillCreditNotes(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "tripletex",
+                            "description": "An id that is not a bill credit note returns a `404`. Tripletex deletes only the newest\nvoucher of its number series and refuses any other. Deleting a credit note that settled a\nbill opens that bill again.\n",
+                        },
                         {
                             "connector": "quickbooks-desktop",
                             "description": "A delete can return a `504` timeout after 28 seconds while QuickBooks still deletes the credit note. Read it back before retrying: a `404` means it is gone.\n",

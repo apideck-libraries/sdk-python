@@ -158,7 +158,7 @@ class Products(BaseSDK):
                         },
                         {
                             "connector": "picqer",
-                            "description": "Picqer does not expose a total record count in list responses. `meta.total_count` will not appear.\n",
+                            "description": "Picqer does not expose a total record count in list responses. `meta.total_count` will not appear.\n\nSend the same `limit` on every request while following a `cursor`. A different `limit`, or none when the first page used a value other than the default of 20, returns a 400 `PaginationLimitChangeError`; to change the page size, start again from the first page. A cursor issued before this paging change is rejected with `InvalidCursorError`; start again from the first page.\n",
                         },
                         {
                             "connector": "lightspeed-ecommerce",
@@ -414,7 +414,7 @@ class Products(BaseSDK):
                         },
                         {
                             "connector": "picqer",
-                            "description": "Picqer does not expose a total record count in list responses. `meta.total_count` will not appear.\n",
+                            "description": "Picqer does not expose a total record count in list responses. `meta.total_count` will not appear.\n\nSend the same `limit` on every request while following a `cursor`. A different `limit`, or none when the first page used a value other than the default of 20, returns a 400 `PaginationLimitChangeError`; to change the page size, start again from the first page. A cursor issued before this paging change is rejected with `InvalidCursorError`; start again from the first page.\n",
                         },
                         {
                             "connector": "lightspeed-ecommerce",

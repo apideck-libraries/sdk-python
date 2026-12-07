@@ -124,6 +124,10 @@ class Bills(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Bills are Tripletex supplier invoices as booked in the ledger. A bill's `id` is the id of its\nTripletex voucher. Bills are not listed among journal entries; general ledger transactions include\nthem. Supplier credit notes are not bills: they are listed as bill credit notes. Only\n`filter[billed_since]` is supported. Bills are journal entries of the Tripletex journal type named\n`Leverandørfaktura`; a supplier invoice booked under another journal type is a journal entry, not a\nbill.\n\nPage through the list with the `next` cursor. `previous` is not returned: the cursor holds a position in\nTripletex's journal, not a count of records.\n\n`status` and `balance` follow the supplier's open items: `paid` when Tripletex has matched the\nbill to payments that settle it, `partially_paid` when payments with the same supplier and bill\nnumber cover part of it, and `posted` otherwise. A reversed bill and its reversal are both `void`;\nthe reversal has a negative `total`. When the open items cannot be read, open bills come back\nwithout `status` and `balance`, with a warning.\n\nA bill line is one posting with an amount and no quantity, so each line reads back with `quantity` 1 and\n`unit_price` equal to `total_amount`, the line amount including VAT (`tax_inclusive` is always\n`true`). A line written as 3 at 10 reads back as 1 at 30.\n\n`payment_allocations` lists the bill payments that paid the bill, with the amount each paid on\nit. A credit note that settled the bill is not listed: it is in the credit note's `allocations`.\n\nBill webhooks are native for created and updated. A change to the bill itself sends\n`accounting.bill.created` or `accounting.bill.updated`, and no journal entry event. A payment or\ncredit note that Tripletex matches to the bill sends `accounting.bill.updated` for the bill,\ntogether with `accounting.bill_payment.updated` for a matched payment. Two changes to `status`\nand `balance` send no event: a part payment that is not matched to the bill, and a match that\nis removed. A journal entry that becomes a bill when it is changed later sends\n`accounting.bill.updated`, with no `accounting.bill.created` before it. No\n`accounting.bill.deleted` event is sent: Tripletex does not say what kind of record was deleted.\n\nWhen two open bills or bill credit notes have the same supplier, invoice number and currency, Tripletex\ncannot tell which of them a payment settles. Such a bill is returned without `balance`, `status` and\n`payment_allocations`, with a warning, rather than with the other's payments.\n\nTripletex lists bills among its other vouchers, so a page can hold fewer than `limit` records, or none,\nwhile `meta.cursors.next` is set: one page reads a bounded number of vouchers, and when the bills are few\namong them, the page returns what it found and the next page goes on from there. Keep paging until\n`next` is null.\n",
+                        },
+                        {
                             "connector": "minox",
                             "description": "Lists the bills of every fiscal year in the administration; `filter[billed_since]`\nreturns the bills dated on or after that date. `status` and `balance` come from Minox's open items: `paid` when nothing is\nopen (an overpayment shows as a negative `balance`), `partially_paid` when part is,\n`authorised` when all of it is. Minox keeps no open item for some older bills; those are\n`posted` with `balance` `null`. The same applies when two of Minox's open items match one document (same number, date and kind). Sorting is not supported: Minox bookings have no created\nor updated timestamps.\n",
                         },
@@ -181,7 +185,7 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "freshbooks",
-                            "description": "The Freshbooks Bills api is currently in beta.",
+                            "description": "The Freshbooks Bills api is currently in beta. A line's `ledger_account` is its FreshBooks expense category: `name` is the category's name, and `id` the ledger account FreshBooks links to it or, when none is linked, the category's id.\n",
                         },
                         {
                             "connector": "netsuite",
@@ -229,7 +233,7 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "moneybird",
-                            "description": "Moneybird does not expose a total record count in list responses. `meta.total_count` will not appear.\n\nMoneybird's native purchase invoice `state` is normalized to unified `status` as follows: `open`, `late`,\nand `pending_payment` all map to `submitted` (a booked bill awaiting payment — Moneybird has no distinct\nunified `overdue` value, so an overdue bill reads as `submitted`, not `draft`); `new` maps to `draft`\n(not yet booked); `saved` maps to `posted` (booked, no payment lifecycle); `paid` maps to `paid`. To\ndistinguish these underlying states (e.g. `late` vs `open`), read the native `state` via `raw: true`.\n",
+                            "description": "Moneybird does not expose a total record count in list responses. `meta.total_count` will not appear.\n\nMoneybird's native purchase invoice `state` is normalized to unified `status` as follows: `open`, `late`,\nand `pending_payment` all map to `submitted` (a booked bill awaiting payment — Moneybird has no distinct\nunified `overdue` value, so an overdue bill reads as `submitted`, not `draft`); `new` maps to `draft`\n(not yet booked); `saved` maps to `posted` (booked, no payment lifecycle); `paid` maps to `paid`. A bill\nin one of the `submitted` states reads as `partially_paid` instead when part of it is paid and part is\nstill open. To distinguish these underlying states (e.g. `late` vs `open`), read the native `state`\nvia `raw: true`.\n",
                         },
                         {
                             "connector": "rillet",
@@ -269,7 +273,7 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "sap-s4hana-cloud",
-                            "description": "Supplier credit notes are excluded from this list and returned under the\n`bill-credit-notes` resource instead.\n\n`due_date` is the net due date SAP keeps on the bill's accounting document, so it follows a due\ndate or payment terms changed there after posting. A bill that is paid in instalments shows the\nnext instalment still open, and the last one once all are paid.\n\nA bill that is not posted yet has no accounting document: its `due_date` is calculated from the\nbill itself, as the baseline date plus the days of its payment terms (`terms`). The same\ncalculated date is returned, with a warning in the response, when the accounting document cannot\nbe read, for example because Communication Scenario `SAP_COM_0303` is not activated.\n\n`status` follows the bill's accounting document. A posted bill reads `paid` once SAP has cleared\nit, and `partially_paid` while part of it is still open: after a partial payment, when a payment\nleft a remainder open, or when only some of its instalments are paid. A cancelled bill reads\n`void`. Reading the status needs Communication Scenario `SAP_COM_0303`: without it a posted bill\nreads `authorised` and the response carries a warning. If SAP cannot be reached while the status\nis read, the request returns a retryable error. Reading the status adds calls to SAP for each\npage: if a page cannot be read in time, or has too many supplier lines, the error asks for a\nsmaller `limit`. A payment does not change `updated_at`, so `filter[updated_since]` does not\nreturn a bill whose only change is that it was paid: to follow payments, read posted bills\nagain. `balance` is not returned.\n",
+                            "description": "Supplier credit notes are excluded from this list and returned under the\n`bill-credit-notes` resource instead.\n\n`due_date` is the net due date SAP keeps on the bill's accounting document, so it follows a due\ndate or payment terms changed there after posting. A bill that is paid in instalments shows the\nnext instalment still open, and the last one once all are paid.\n\nA bill that is not posted yet has no accounting document: its `due_date` is calculated from the\nbill itself, as the baseline date plus the days of its payment terms (`terms`). The same\ncalculated date is returned, with a warning in the response, when the accounting document cannot\nbe read, for example because Communication Scenario `SAP_COM_0303` is not activated.\n\n`status` follows the bill's accounting document. A posted bill reads `paid` once SAP has cleared\nit, and `partially_paid` while part of it is still open: after a partial payment, when a payment\nleft a remainder open, or when only some of its instalments are paid. A cancelled bill reads\n`void`. Reading the status needs Communication Scenario `SAP_COM_0303`: without it a posted bill\nreads `authorised` and the response carries a warning. If SAP cannot be reached while the status\nor `payment_hold` is read, the request returns a retryable error. Reading the status adds calls\nto SAP for each page: if a page cannot be read in time, or has too many supplier lines, the error\nasks for a smaller `limit`.\n\nFor a posted bill that is not cancelled, `payment_hold` follows the block on the bill's accounting\ndocument, so it shows a block released\nor set after posting (for example with Unblock for Payment in Manage Supplier Line Items). When a\npayment clears the bill and leaves the rest open as a new item (a residual item), a block on that\nnew item is not shown.\n\n`updated_at` also moves when the bill's accounting document changes later than the supplier\ninvoice did, for example when its payment block is released, and `filter[updated_since]` returns\nsuch a bill. SAP records that change as a date, so `updated_at` is then midnight UTC of that day\n(from the moment that midnight has passed, and not when the supplier invoice changed later that\nsame day) and can be earlier than the\n`updated_since` value, and the filter counts these changes from the day before its date: a bill\nchanged on that day can be returned again. Only supplier invoice changes count when the\naccounting document cannot be read (for example without `SAP_COM_0303`), or when more than 1,000\nsupplier lines were posted or changed in that window (new postings count) or more than 100 bills\nchanged only on their accounting document; the response then carries a warning. Each request for\na page checks the window again, so a change made between two page requests can move bills\nbetween pages, as any other change can. If that check fails for another reason (SAP does not\nanswer in time or returns an error), a page after the first returns a retryable error instead of\nleaving those bills out, and a first page carries a warning that says to read the listing again\nfrom the first page.\n\nA payment does not change `updated_at`, so `filter[updated_since]` does not return a bill whose\nonly change is that it was paid: to follow payments, read posted bills again. `balance` is not\nreturned.\n",
                         },
                         {
                             "connector": "xero",
@@ -480,6 +484,10 @@ class Bills(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Bills are Tripletex supplier invoices as booked in the ledger. A bill's `id` is the id of its\nTripletex voucher. Bills are not listed among journal entries; general ledger transactions include\nthem. Supplier credit notes are not bills: they are listed as bill credit notes. Only\n`filter[billed_since]` is supported. Bills are journal entries of the Tripletex journal type named\n`Leverandørfaktura`; a supplier invoice booked under another journal type is a journal entry, not a\nbill.\n\nPage through the list with the `next` cursor. `previous` is not returned: the cursor holds a position in\nTripletex's journal, not a count of records.\n\n`status` and `balance` follow the supplier's open items: `paid` when Tripletex has matched the\nbill to payments that settle it, `partially_paid` when payments with the same supplier and bill\nnumber cover part of it, and `posted` otherwise. A reversed bill and its reversal are both `void`;\nthe reversal has a negative `total`. When the open items cannot be read, open bills come back\nwithout `status` and `balance`, with a warning.\n\nA bill line is one posting with an amount and no quantity, so each line reads back with `quantity` 1 and\n`unit_price` equal to `total_amount`, the line amount including VAT (`tax_inclusive` is always\n`true`). A line written as 3 at 10 reads back as 1 at 30.\n\n`payment_allocations` lists the bill payments that paid the bill, with the amount each paid on\nit. A credit note that settled the bill is not listed: it is in the credit note's `allocations`.\n\nBill webhooks are native for created and updated. A change to the bill itself sends\n`accounting.bill.created` or `accounting.bill.updated`, and no journal entry event. A payment or\ncredit note that Tripletex matches to the bill sends `accounting.bill.updated` for the bill,\ntogether with `accounting.bill_payment.updated` for a matched payment. Two changes to `status`\nand `balance` send no event: a part payment that is not matched to the bill, and a match that\nis removed. A journal entry that becomes a bill when it is changed later sends\n`accounting.bill.updated`, with no `accounting.bill.created` before it. No\n`accounting.bill.deleted` event is sent: Tripletex does not say what kind of record was deleted.\n\nWhen two open bills or bill credit notes have the same supplier, invoice number and currency, Tripletex\ncannot tell which of them a payment settles. Such a bill is returned without `balance`, `status` and\n`payment_allocations`, with a warning, rather than with the other's payments.\n\nTripletex lists bills among its other vouchers, so a page can hold fewer than `limit` records, or none,\nwhile `meta.cursors.next` is set: one page reads a bounded number of vouchers, and when the bills are few\namong them, the page returns what it found and the next page goes on from there. Keep paging until\n`next` is null.\n",
+                        },
+                        {
                             "connector": "minox",
                             "description": "Lists the bills of every fiscal year in the administration; `filter[billed_since]`\nreturns the bills dated on or after that date. `status` and `balance` come from Minox's open items: `paid` when nothing is\nopen (an overpayment shows as a negative `balance`), `partially_paid` when part is,\n`authorised` when all of it is. Minox keeps no open item for some older bills; those are\n`posted` with `balance` `null`. The same applies when two of Minox's open items match one document (same number, date and kind). Sorting is not supported: Minox bookings have no created\nor updated timestamps.\n",
                         },
@@ -537,7 +545,7 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "freshbooks",
-                            "description": "The Freshbooks Bills api is currently in beta.",
+                            "description": "The Freshbooks Bills api is currently in beta. A line's `ledger_account` is its FreshBooks expense category: `name` is the category's name, and `id` the ledger account FreshBooks links to it or, when none is linked, the category's id.\n",
                         },
                         {
                             "connector": "netsuite",
@@ -585,7 +593,7 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "moneybird",
-                            "description": "Moneybird does not expose a total record count in list responses. `meta.total_count` will not appear.\n\nMoneybird's native purchase invoice `state` is normalized to unified `status` as follows: `open`, `late`,\nand `pending_payment` all map to `submitted` (a booked bill awaiting payment — Moneybird has no distinct\nunified `overdue` value, so an overdue bill reads as `submitted`, not `draft`); `new` maps to `draft`\n(not yet booked); `saved` maps to `posted` (booked, no payment lifecycle); `paid` maps to `paid`. To\ndistinguish these underlying states (e.g. `late` vs `open`), read the native `state` via `raw: true`.\n",
+                            "description": "Moneybird does not expose a total record count in list responses. `meta.total_count` will not appear.\n\nMoneybird's native purchase invoice `state` is normalized to unified `status` as follows: `open`, `late`,\nand `pending_payment` all map to `submitted` (a booked bill awaiting payment — Moneybird has no distinct\nunified `overdue` value, so an overdue bill reads as `submitted`, not `draft`); `new` maps to `draft`\n(not yet booked); `saved` maps to `posted` (booked, no payment lifecycle); `paid` maps to `paid`. A bill\nin one of the `submitted` states reads as `partially_paid` instead when part of it is paid and part is\nstill open. To distinguish these underlying states (e.g. `late` vs `open`), read the native `state`\nvia `raw: true`.\n",
                         },
                         {
                             "connector": "rillet",
@@ -625,7 +633,7 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "sap-s4hana-cloud",
-                            "description": "Supplier credit notes are excluded from this list and returned under the\n`bill-credit-notes` resource instead.\n\n`due_date` is the net due date SAP keeps on the bill's accounting document, so it follows a due\ndate or payment terms changed there after posting. A bill that is paid in instalments shows the\nnext instalment still open, and the last one once all are paid.\n\nA bill that is not posted yet has no accounting document: its `due_date` is calculated from the\nbill itself, as the baseline date plus the days of its payment terms (`terms`). The same\ncalculated date is returned, with a warning in the response, when the accounting document cannot\nbe read, for example because Communication Scenario `SAP_COM_0303` is not activated.\n\n`status` follows the bill's accounting document. A posted bill reads `paid` once SAP has cleared\nit, and `partially_paid` while part of it is still open: after a partial payment, when a payment\nleft a remainder open, or when only some of its instalments are paid. A cancelled bill reads\n`void`. Reading the status needs Communication Scenario `SAP_COM_0303`: without it a posted bill\nreads `authorised` and the response carries a warning. If SAP cannot be reached while the status\nis read, the request returns a retryable error. Reading the status adds calls to SAP for each\npage: if a page cannot be read in time, or has too many supplier lines, the error asks for a\nsmaller `limit`. A payment does not change `updated_at`, so `filter[updated_since]` does not\nreturn a bill whose only change is that it was paid: to follow payments, read posted bills\nagain. `balance` is not returned.\n",
+                            "description": "Supplier credit notes are excluded from this list and returned under the\n`bill-credit-notes` resource instead.\n\n`due_date` is the net due date SAP keeps on the bill's accounting document, so it follows a due\ndate or payment terms changed there after posting. A bill that is paid in instalments shows the\nnext instalment still open, and the last one once all are paid.\n\nA bill that is not posted yet has no accounting document: its `due_date` is calculated from the\nbill itself, as the baseline date plus the days of its payment terms (`terms`). The same\ncalculated date is returned, with a warning in the response, when the accounting document cannot\nbe read, for example because Communication Scenario `SAP_COM_0303` is not activated.\n\n`status` follows the bill's accounting document. A posted bill reads `paid` once SAP has cleared\nit, and `partially_paid` while part of it is still open: after a partial payment, when a payment\nleft a remainder open, or when only some of its instalments are paid. A cancelled bill reads\n`void`. Reading the status needs Communication Scenario `SAP_COM_0303`: without it a posted bill\nreads `authorised` and the response carries a warning. If SAP cannot be reached while the status\nor `payment_hold` is read, the request returns a retryable error. Reading the status adds calls\nto SAP for each page: if a page cannot be read in time, or has too many supplier lines, the error\nasks for a smaller `limit`.\n\nFor a posted bill that is not cancelled, `payment_hold` follows the block on the bill's accounting\ndocument, so it shows a block released\nor set after posting (for example with Unblock for Payment in Manage Supplier Line Items). When a\npayment clears the bill and leaves the rest open as a new item (a residual item), a block on that\nnew item is not shown.\n\n`updated_at` also moves when the bill's accounting document changes later than the supplier\ninvoice did, for example when its payment block is released, and `filter[updated_since]` returns\nsuch a bill. SAP records that change as a date, so `updated_at` is then midnight UTC of that day\n(from the moment that midnight has passed, and not when the supplier invoice changed later that\nsame day) and can be earlier than the\n`updated_since` value, and the filter counts these changes from the day before its date: a bill\nchanged on that day can be returned again. Only supplier invoice changes count when the\naccounting document cannot be read (for example without `SAP_COM_0303`), or when more than 1,000\nsupplier lines were posted or changed in that window (new postings count) or more than 100 bills\nchanged only on their accounting document; the response then carries a warning. Each request for\na page checks the window again, so a change made between two page requests can move bills\nbetween pages, as any other change can. If that check fails for another reason (SAP does not\nanswer in time or returns an error), a page after the first returns a retryable error instead of\nleaving those bills out, and a first page carries a warning that says to read the listing again\nfrom the first page.\n\nA payment does not change `updated_at`, so `filter[updated_since]` does not return a bill whose\nonly change is that it was paid: to follow payments, read posted bills again. `balance` is not\nreturned.\n",
                         },
                         {
                             "connector": "xero",
@@ -1016,6 +1024,18 @@ class Bills(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`supplier.id`, `bill_number` and at least one line item with `ledger_account.id` and an amount\nare required: Tripletex matches payments to a bill by supplier and bill number. A `bill_number` that the\nsupplier already has on a bill that is not reversed is rejected with a 422.\n\nLine amounts include VAT and Tripletex books the VAT from the line's `tax_rate`, unless `tax_inclusive` is\n`false`: then the amount is grossed up by the VAT rate. A line `tax_amount` must match the VAT of its\n`tax_rate` (a one-cent rounding difference is allowed) and needs a `tax_rate.id`; otherwise the bill is\nrejected with a 422. A `total` that does not match the line items is rejected with a 400. A bill in a\ncurrency other than NOK is converted at Tripletex's exchange rate for the bill date. Bill payments are\nin NOK only, so a bill in another currency cannot be paid through Unify: record its payment in Tripletex.\n\nA line without `total_amount` has the amount `unit_price` x `quantity`. Tripletex books each line as one\namount, so it reads back with `quantity` 1. `status`, `paid_date` and `payment_allocations` are not\nwritten: a new bill is `posted`, and a bill is paid by creating a bill payment.\n",
+                        },
+                        {
+                            "connector": "freshbooks",
+                            "description": "A line's FreshBooks expense category is named by its `ledger_account`: by name, matched against the names of the FreshBooks expense categories (see Expense Categories) ignoring case, or by an id: the expense category's id (see Expense Categories), or the id of the ledger account FreshBooks links to a category on plans with a chart of accounts. A `ledger_account` whose name matches no category or several, or whose id matches none or a ledger account linked to several categories, is rejected with `400`. A line without a `ledger_account` is sent without a category, and FreshBooks' answer is returned.\n\n`supplier.id` is the FreshBooks vendor id. A line's `unit_price` is sent as its unit cost, the amount before tax; without one, `total_amount` divided by `quantity` is sent, and `quantity` defaults to 1. FreshBooks keeps a unit cost to two decimal places: a `total_amount` that does not divide into one (`100` over a `quantity` of `3`, or any total over a `quantity` of `0`) is rejected with `400`, so send `unit_price` for such a line. `tax_rate.name` and `rate` are sent as the line's tax, which FreshBooks adds to the unit cost: a line with a `tax_rate.rate` needs a `unit_price`, and one with only a `total_amount` is rejected with `400`. `due_date` is sent as a number of days after `bill_date`. Creating and changing bills needs a FreshBooks plan that includes bills; on other plans FreshBooks answers `403`.\n",
+                        },
+                        {
+                            "connector": "fortnox",
+                            "description": "Fortnox has no bill status: a bill is either unbooked or booked, and booking locks it. A bill\ncreated with `status` `draft` stays unbooked: it can still be updated, and a delete cancels it in\nFortnox. Without `status`, or with any other status, the bill is booked when it is created.\n\nA booked bill cannot be cancelled (delete returns a `400`), and only some of its fields can be\nupdated. Updating a draft\nwith `status` `submitted`, `authorised` or `posted` books it; other statuses, such as `void`, do\nnot. Recording a bill payment against a draft first tries to book\nthe bill. When that booking succeeds, the bill stays booked even if Fortnox then rejects the\npayment.\n\nIf booking a new bill fails, the bill was still created. With an explicit `status` the response is\na `502` that names the bill; without `status` it is a `201` with a `downstream_request_failed`\nwarning. Check the bill in Fortnox and book it there, or update it with `status` `authorised`,\nrather than creating it again.\n",
+                        },
+                        {
                             "connector": "sap-business-one",
                             "description": "`reference` cannot be written: SAP Business One sets it to the document number. Use `bill_number` for the vendor's invoice number (*Vendor Ref. No.*). Bills are posted when created: `status` is not written, because SAP Business One keeps drafts in a separate Drafts object.\n",
                         },
@@ -1125,6 +1145,10 @@ class Bills(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Every line needs a `ledger_account.id` (an expense account such as `6300`) and a `tax_rate.id` that is a Fiken purchase VAT code such as `HIGH`, `MEDIUM`, `LOW`, `NONE` or `HIGH_DIRECT`. `terms` is not stored, and a bill is always created as a posted bill, so `status` `draft` comes back as a submitted bill. A bill created with `status` `paid` needs the bank account it was paid from in `bank_account` (its `id` from `/accounting/bank-accounts`, or its 11-digit `account_number`).\n\nFor a bill in NOK, send `unit_price` (or `total_amount`) as the net amount and `tax_amount` as the VAT amount. For another currency, send the net amount in that currency and leave `tax_amount` out.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Sage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:\ntrue` is refused with `400`.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total` and `total` from the line amounts, and `total_tax` is not returned. The `sub_total`,\n`total_tax` and `total` in the request are not stored.\n\nSage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the\naccounts payable account. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1480,6 +1504,18 @@ class Bills(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "`supplier.id`, `bill_number` and at least one line item with `ledger_account.id` and an amount\nare required: Tripletex matches payments to a bill by supplier and bill number. A `bill_number` that the\nsupplier already has on a bill that is not reversed is rejected with a 422.\n\nLine amounts include VAT and Tripletex books the VAT from the line's `tax_rate`, unless `tax_inclusive` is\n`false`: then the amount is grossed up by the VAT rate. A line `tax_amount` must match the VAT of its\n`tax_rate` (a one-cent rounding difference is allowed) and needs a `tax_rate.id`; otherwise the bill is\nrejected with a 422. A `total` that does not match the line items is rejected with a 400. A bill in a\ncurrency other than NOK is converted at Tripletex's exchange rate for the bill date. Bill payments are\nin NOK only, so a bill in another currency cannot be paid through Unify: record its payment in Tripletex.\n\nA line without `total_amount` has the amount `unit_price` x `quantity`. Tripletex books each line as one\namount, so it reads back with `quantity` 1. `status`, `paid_date` and `payment_allocations` are not\nwritten: a new bill is `posted`, and a bill is paid by creating a bill payment.\n",
+                        },
+                        {
+                            "connector": "freshbooks",
+                            "description": "A line's FreshBooks expense category is named by its `ledger_account`: by name, matched against the names of the FreshBooks expense categories (see Expense Categories) ignoring case, or by an id: the expense category's id (see Expense Categories), or the id of the ledger account FreshBooks links to a category on plans with a chart of accounts. A `ledger_account` whose name matches no category or several, or whose id matches none or a ledger account linked to several categories, is rejected with `400`. A line without a `ledger_account` is sent without a category, and FreshBooks' answer is returned.\n\n`supplier.id` is the FreshBooks vendor id. A line's `unit_price` is sent as its unit cost, the amount before tax; without one, `total_amount` divided by `quantity` is sent, and `quantity` defaults to 1. FreshBooks keeps a unit cost to two decimal places: a `total_amount` that does not divide into one (`100` over a `quantity` of `3`, or any total over a `quantity` of `0`) is rejected with `400`, so send `unit_price` for such a line. `tax_rate.name` and `rate` are sent as the line's tax, which FreshBooks adds to the unit cost: a line with a `tax_rate.rate` needs a `unit_price`, and one with only a `total_amount` is rejected with `400`. `due_date` is sent as a number of days after `bill_date`. Creating and changing bills needs a FreshBooks plan that includes bills; on other plans FreshBooks answers `403`.\n",
+                        },
+                        {
+                            "connector": "fortnox",
+                            "description": "Fortnox has no bill status: a bill is either unbooked or booked, and booking locks it. A bill\ncreated with `status` `draft` stays unbooked: it can still be updated, and a delete cancels it in\nFortnox. Without `status`, or with any other status, the bill is booked when it is created.\n\nA booked bill cannot be cancelled (delete returns a `400`), and only some of its fields can be\nupdated. Updating a draft\nwith `status` `submitted`, `authorised` or `posted` books it; other statuses, such as `void`, do\nnot. Recording a bill payment against a draft first tries to book\nthe bill. When that booking succeeds, the bill stays booked even if Fortnox then rejects the\npayment.\n\nIf booking a new bill fails, the bill was still created. With an explicit `status` the response is\na `502` that names the bill; without `status` it is a `201` with a `downstream_request_failed`\nwarning. Check the bill in Fortnox and book it there, or update it with `status` `authorised`,\nrather than creating it again.\n",
+                        },
+                        {
                             "connector": "sap-business-one",
                             "description": "`reference` cannot be written: SAP Business One sets it to the document number. Use `bill_number` for the vendor's invoice number (*Vendor Ref. No.*). Bills are posted when created: `status` is not written, because SAP Business One keeps drafts in a separate Drafts object.\n",
                         },
@@ -1589,6 +1625,10 @@ class Bills(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Every line needs a `ledger_account.id` (an expense account such as `6300`) and a `tax_rate.id` that is a Fiken purchase VAT code such as `HIGH`, `MEDIUM`, `LOW`, `NONE` or `HIGH_DIRECT`. `terms` is not stored, and a bill is always created as a posted bill, so `status` `draft` comes back as a submitted bill. A bill created with `status` `paid` needs the bank account it was paid from in `bank_account` (its `id` from `/accounting/bank-accounts`, or its 11-digit `account_number`).\n\nFor a bill in NOK, send `unit_price` (or `total_amount`) as the net amount and `tax_amount` as the VAT amount. For another currency, send the net amount in that currency and leave `tax_amount` out.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "Sage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:\ntrue` is refused with `400`.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total` and `total` from the line amounts, and `total_tax` is not returned. The `sub_total`,\n`total_tax` and `total` in the request are not stored.\n\nSage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the\naccounts payable account. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
                     ],
                 },
@@ -1750,6 +1790,10 @@ class Bills(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "The id must be a Tripletex supplier invoice. The id of another kind of journal entry, such as a\nbill payment, returns a 404.\n",
+                        },
+                        {
                             "connector": "twinfield",
                             "description": "`line_items` are the bill's net lines. A line's VAT code, when it has one, is returned as\n`tax_rate.id`. The VAT line Twinfield books for the bill is not a line item, and a line's\nown `tax_amount` is not returned. `sub_total` is the sum of `line_items`, and `total_tax` is\n`total` minus `sub_total`. `balance` and `paid_date` are always null on this get-by-id\noperation; they are available on `bills.list`.\n",
                         },
@@ -1759,7 +1803,7 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "freshbooks",
-                            "description": "The Freshbooks Bills api is currently in beta.",
+                            "description": "The Freshbooks Bills api is currently in beta. A line's `ledger_account` is its FreshBooks expense category: `name` is the category's name, and `id` the ledger account FreshBooks links to it or, when none is linked, the category's id.\n",
                         },
                         {
                             "connector": "netsuite",
@@ -1791,7 +1835,7 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "sap-s4hana-cloud",
-                            "description": "`payment_hold` is `true` whenever the supplier invoice has a payment block reason, whether set by\nhand or automatically (for example a price or quantity variance block). Bill line items return\n`purchase_order` only for lines posted against a purchase order; `line_id` is the purchase order\nitem number as SAP formats it (for example `00010`), matching `line_items[].id` on Purchase Orders.\n`line_number` is not returned.\n",
+                            "description": "`payment_hold` is `true` whenever the bill has a payment block reason, whether set by hand\nor automatically (for example a price or quantity variance block). For a posted bill that is\nnot cancelled it follows the block on the bill's accounting document, so it shows a block\nreleased or set after posting (for example with Unblock for Payment in Manage Supplier Line\nItems); a bill paid in instalments is on hold while any open instalment is blocked. When a\npayment clears the bill and leaves the rest open as a new item (a residual item), a block on\nthat new item is not shown. A bill that is not posted yet reads the block on the supplier\ninvoice, as does a posted bill when the accounting document cannot be read (for example\nwithout Communication Scenario `SAP_COM_0303`, with a warning). Bill line items return\n`purchase_order` only for lines posted against a purchase order; `line_id` is the purchase\norder item number as SAP formats it (for example `00010`), matching `line_items[].id` on\nPurchase Orders.\n`line_number` is not returned.\n",
                         },
                         {
                             "connector": "lexware-office",
@@ -1799,7 +1843,11 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "sap-s4hana-cloud",
-                            "description": "`due_date` is the net due date SAP keeps on the bill's accounting document, so it follows a due\ndate or payment terms changed there after posting. A bill that is paid in instalments shows the\nnext instalment still open, and the last one once all are paid.\n\nA bill that is not posted yet has no accounting document: its `due_date` is calculated from the\nbill itself, as the baseline date plus the days of its payment terms (`terms`). The same\ncalculated date is returned, with a warning in the response, when the accounting document cannot\nbe read, for example because Communication Scenario `SAP_COM_0303` is not activated.\n\n`status` follows the bill's accounting document. A posted bill reads `paid` once SAP has cleared\nit, and `partially_paid` while part of it is still open: after a partial payment, when a payment\nleft a remainder open, or when only some of its instalments are paid. A cancelled bill reads\n`void`. Reading the status needs Communication Scenario `SAP_COM_0303`: without it a posted bill\nreads `authorised` and the response carries a warning. If SAP cannot be reached while the status\nis read, the request returns a retryable error. A payment does not change `updated_at`.\n`balance` is not returned.\n",
+                            "description": "`due_date` is the net due date SAP keeps on the bill's accounting document, so it follows a due\ndate or payment terms changed there after posting. A bill that is paid in instalments shows the\nnext instalment still open, and the last one once all are paid.\n\nA bill that is not posted yet has no accounting document: its `due_date` is calculated from the\nbill itself, as the baseline date plus the days of its payment terms (`terms`). The same\ncalculated date is returned, with a warning in the response, when the accounting document cannot\nbe read, for example because Communication Scenario `SAP_COM_0303` is not activated.\n\n`status` follows the bill's accounting document. A posted bill reads `paid` once SAP has cleared\nit, and `partially_paid` while part of it is still open: after a partial payment, when a payment\nleft a remainder open, or when only some of its instalments are paid. A cancelled bill reads\n`void`. Reading the status needs Communication Scenario `SAP_COM_0303`: without it a posted bill\nreads `authorised` and the response carries a warning. If SAP cannot be reached while the status\nor `payment_hold` is read, the request returns a retryable error.\n\n`updated_at` also moves when the bill's accounting document changes later than the supplier\ninvoice did, for example when its payment block is released on a later day. SAP records that change\nas a date, so `updated_at` is then midnight UTC of that day, from the moment that midnight has\npassed; a change on the same day as the supplier invoice's own last change keeps that later time.\nA payment does not change `updated_at`. `balance` is not returned.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
                         },
                     ],
                 },
@@ -1961,6 +2009,10 @@ class Bills(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "The id must be a Tripletex supplier invoice. The id of another kind of journal entry, such as a\nbill payment, returns a 404.\n",
+                        },
+                        {
                             "connector": "twinfield",
                             "description": "`line_items` are the bill's net lines. A line's VAT code, when it has one, is returned as\n`tax_rate.id`. The VAT line Twinfield books for the bill is not a line item, and a line's\nown `tax_amount` is not returned. `sub_total` is the sum of `line_items`, and `total_tax` is\n`total` minus `sub_total`. `balance` and `paid_date` are always null on this get-by-id\noperation; they are available on `bills.list`.\n",
                         },
@@ -1970,7 +2022,7 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "freshbooks",
-                            "description": "The Freshbooks Bills api is currently in beta.",
+                            "description": "The Freshbooks Bills api is currently in beta. A line's `ledger_account` is its FreshBooks expense category: `name` is the category's name, and `id` the ledger account FreshBooks links to it or, when none is linked, the category's id.\n",
                         },
                         {
                             "connector": "netsuite",
@@ -2002,7 +2054,7 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "sap-s4hana-cloud",
-                            "description": "`payment_hold` is `true` whenever the supplier invoice has a payment block reason, whether set by\nhand or automatically (for example a price or quantity variance block). Bill line items return\n`purchase_order` only for lines posted against a purchase order; `line_id` is the purchase order\nitem number as SAP formats it (for example `00010`), matching `line_items[].id` on Purchase Orders.\n`line_number` is not returned.\n",
+                            "description": "`payment_hold` is `true` whenever the bill has a payment block reason, whether set by hand\nor automatically (for example a price or quantity variance block). For a posted bill that is\nnot cancelled it follows the block on the bill's accounting document, so it shows a block\nreleased or set after posting (for example with Unblock for Payment in Manage Supplier Line\nItems); a bill paid in instalments is on hold while any open instalment is blocked. When a\npayment clears the bill and leaves the rest open as a new item (a residual item), a block on\nthat new item is not shown. A bill that is not posted yet reads the block on the supplier\ninvoice, as does a posted bill when the accounting document cannot be read (for example\nwithout Communication Scenario `SAP_COM_0303`, with a warning). Bill line items return\n`purchase_order` only for lines posted against a purchase order; `line_id` is the purchase\norder item number as SAP formats it (for example `00010`), matching `line_items[].id` on\nPurchase Orders.\n`line_number` is not returned.\n",
                         },
                         {
                             "connector": "lexware-office",
@@ -2010,7 +2062,11 @@ class Bills(BaseSDK):
                         },
                         {
                             "connector": "sap-s4hana-cloud",
-                            "description": "`due_date` is the net due date SAP keeps on the bill's accounting document, so it follows a due\ndate or payment terms changed there after posting. A bill that is paid in instalments shows the\nnext instalment still open, and the last one once all are paid.\n\nA bill that is not posted yet has no accounting document: its `due_date` is calculated from the\nbill itself, as the baseline date plus the days of its payment terms (`terms`). The same\ncalculated date is returned, with a warning in the response, when the accounting document cannot\nbe read, for example because Communication Scenario `SAP_COM_0303` is not activated.\n\n`status` follows the bill's accounting document. A posted bill reads `paid` once SAP has cleared\nit, and `partially_paid` while part of it is still open: after a partial payment, when a payment\nleft a remainder open, or when only some of its instalments are paid. A cancelled bill reads\n`void`. Reading the status needs Communication Scenario `SAP_COM_0303`: without it a posted bill\nreads `authorised` and the response carries a warning. If SAP cannot be reached while the status\nis read, the request returns a retryable error. A payment does not change `updated_at`.\n`balance` is not returned.\n",
+                            "description": "`due_date` is the net due date SAP keeps on the bill's accounting document, so it follows a due\ndate or payment terms changed there after posting. A bill that is paid in instalments shows the\nnext instalment still open, and the last one once all are paid.\n\nA bill that is not posted yet has no accounting document: its `due_date` is calculated from the\nbill itself, as the baseline date plus the days of its payment terms (`terms`). The same\ncalculated date is returned, with a warning in the response, when the accounting document cannot\nbe read, for example because Communication Scenario `SAP_COM_0303` is not activated.\n\n`status` follows the bill's accounting document. A posted bill reads `paid` once SAP has cleared\nit, and `partially_paid` while part of it is still open: after a partial payment, when a payment\nleft a remainder open, or when only some of its instalments are paid. A cancelled bill reads\n`void`. Reading the status needs Communication Scenario `SAP_COM_0303`: without it a posted bill\nreads `authorised` and the response carries a warning. If SAP cannot be reached while the status\nor `payment_hold` is read, the request returns a retryable error.\n\n`updated_at` also moves when the bill's accounting document changes later than the supplier\ninvoice did, for example when its payment block is released on a later day. SAP records that change\nas a date, so `updated_at` is then midnight UTC of that day, from the moment that midnight has\npassed; a change on the same day as the supplier invoice's own last change keeps that later time.\nA payment does not change `updated_at`. `balance` is not returned.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
                         },
                     ],
                 },
@@ -2366,6 +2422,14 @@ class Bills(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "freshbooks",
+                            "description": "Fields that are not sent are left as they are. `line_items`, when sent, replaces all of the bill's lines, so send every line the bill should keep, not only the changed ones; each line names its expense category through `ledger_account`, and a line needs a `unit_price` in the same cases as on create. FreshBooks keeps the due date as a number of days after the bill date, so when only one of `bill_date` and `due_date` is sent the other is read from the bill: a new `due_date` alone moves the due date, and a new `bill_date` alone leaves the due date where it was. Updating bills needs a FreshBooks plan that includes bills; on other plans FreshBooks answers `403`.\n",
+                        },
+                        {
+                            "connector": "fortnox",
+                            "description": "An unbooked bill (for example, one created with `status` `draft`) can be updated freely. Fortnox locks most\nfields of a booked bill: `due_date` and `customer_memo` can still be changed, but a change to a locked\nfield such as `bill_date` or `reference` returns Fortnox's `400`. An update without `status`\nleaves an unbooked bill unbooked; an update with `status` `submitted`, `authorised` or `posted`\nbooks it.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "QuickBooks Desktop cannot modify bill line items: `line_items` sent on update are ignored and the response still returns the bill `id`. Only header fields change — `supplier`, `bill_date`, `due_date`, `bill_number`, `terms`, `notes`. `currency`, `currency_rate` and `tracking_categories` are also ignored on update. Delete and recreate the bill to change its lines.\n\nUpdates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it; read the record back before retrying.\n",
                         },
@@ -2415,6 +2479,10 @@ class Bills(BaseSDK):
                         {
                             "connector": "sevdesk",
                             "description": "`line_items` cannot be changed on update — sevDesk's update endpoint only accepts header\nfields (description, currency, supplier, due date, paid date). A request that includes\nline item changes returns `200` but the line items are unaffected; delete and recreate the\nbill if the amounts need to change.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the bill and create it again.\nAn empty `line_items: []` is accepted and ignored.\n\nSage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:\ntrue` is refused with `400`.\n\nWhen an update changes the supplier, Sage applies the payment terms of the new supplier. When an update\nchanges the date, Sage moves the due date by the same number of days.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2770,6 +2838,14 @@ class Bills(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "freshbooks",
+                            "description": "Fields that are not sent are left as they are. `line_items`, when sent, replaces all of the bill's lines, so send every line the bill should keep, not only the changed ones; each line names its expense category through `ledger_account`, and a line needs a `unit_price` in the same cases as on create. FreshBooks keeps the due date as a number of days after the bill date, so when only one of `bill_date` and `due_date` is sent the other is read from the bill: a new `due_date` alone moves the due date, and a new `bill_date` alone leaves the due date where it was. Updating bills needs a FreshBooks plan that includes bills; on other plans FreshBooks answers `403`.\n",
+                        },
+                        {
+                            "connector": "fortnox",
+                            "description": "An unbooked bill (for example, one created with `status` `draft`) can be updated freely. Fortnox locks most\nfields of a booked bill: `due_date` and `customer_memo` can still be changed, but a change to a locked\nfield such as `bill_date` or `reference` returns Fortnox's `400`. An update without `status`\nleaves an unbooked bill unbooked; an update with `status` `submitted`, `authorised` or `posted`\nbooks it.\n",
+                        },
+                        {
                             "connector": "quickbooks-desktop",
                             "description": "QuickBooks Desktop cannot modify bill line items: `line_items` sent on update are ignored and the response still returns the bill `id`. Only header fields change — `supplier`, `bill_date`, `due_date`, `bill_number`, `terms`, `notes`. `currency`, `currency_rate` and `tracking_categories` are also ignored on update. Delete and recreate the bill to change its lines.\n\nUpdates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it; read the record back before retrying.\n",
                         },
@@ -2819,6 +2895,10 @@ class Bills(BaseSDK):
                         {
                             "connector": "sevdesk",
                             "description": "`line_items` cannot be changed on update — sevDesk's update endpoint only accepts header\nfields (description, currency, supplier, due date, paid date). A request that includes\nline item changes returns `200` but the line items are unaffected; delete and recreate the\nbill if the amounts need to change.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the bill and create it again.\nAn empty `line_items: []` is accepted and ignored.\n\nSage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:\ntrue` is refused with `400`.\n\nWhen an update changes the supplier, Sage applies the payment terms of the new supplier. When an update\nchanges the date, Sage moves the due date by the same number of days.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
                     ],
                 },
@@ -2974,6 +3054,14 @@ class Bills(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Tripletex deletes only the newest journal entry of its number series, so deleting an older bill\nis rejected with Tripletex's validation error. The id of another kind of journal entry returns a\n404.\n",
+                        },
+                        {
+                            "connector": "fortnox",
+                            "description": "Delete cancels the bill in Fortnox, which is only possible while it is unbooked (for example,\ncreated with `status` `draft`). A booked bill returns a `400`.\n",
+                        },
+                        {
                             "connector": "restaurant365",
                             "description": "Bills cannot be deleted through this connector — R365's Public API exposes no delete\nendpoint for AP invoices. There is no soft-delete or status-based workaround; bills can\nonly be created and read.\n",
                         },
@@ -2988,6 +3076,10 @@ class Bills(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Fiken does not remove bills. Deleting a bill posts a reversal of it, so the bill and its reversal stay in the books and are both visible in Fiken.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },
@@ -3143,6 +3235,14 @@ class Bills(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "tripletex",
+                            "description": "Tripletex deletes only the newest journal entry of its number series, so deleting an older bill\nis rejected with Tripletex's validation error. The id of another kind of journal entry returns a\n404.\n",
+                        },
+                        {
+                            "connector": "fortnox",
+                            "description": "Delete cancels the bill in Fortnox, which is only possible while it is unbooked (for example,\ncreated with `status` `draft`). A booked bill returns a `400`.\n",
+                        },
+                        {
                             "connector": "restaurant365",
                             "description": "Bills cannot be deleted through this connector — R365's Public API exposes no delete\nendpoint for AP invoices. There is no soft-delete or status-based workaround; bills can\nonly be created and read.\n",
                         },
@@ -3157,6 +3257,10 @@ class Bills(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Fiken does not remove bills. Deleting a bill posts a reversal of it, so the bill and its reversal stay in the books and are both visible in Fiken.\n",
+                        },
+                        {
+                            "connector": "sage-50-us",
+                            "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                     ],
                 },
