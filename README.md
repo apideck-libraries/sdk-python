@@ -1236,6 +1236,17 @@ with Apideck(
     ...
 ```
 
+File upload operations use a separate server. In the US region, the upload server is `https://upload-us.apideck.com`. To upload files in the US region, set the `server_url` argument:
+```python
+res = apideck.accounting.attachments.upload(
+    reference_type=apideck_unify.AttachmentReferenceType.INVOICE,
+    reference_id="123456",
+    request_body=open("example.file", "rb"),
+    service_id="salesforce",
+    server_url="https://upload-us.apideck.com",
+)
+```
+
 <!-- Start Custom HTTP Client [http-client] -->
 ## Custom HTTP Client
 
