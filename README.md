@@ -1219,6 +1219,23 @@ with Apideck(
 ```
 <!-- End Server Selection [server] -->
 
+### Use the US region
+
+Apideck Unify is also available in the US region at `https://unify-us.apideck.com`. To send requests to the US region, set `server_url` to this URL when you initialize the SDK client:
+```python
+from apideck_unify import Apideck
+import os
+
+
+with Apideck(
+    server_url="https://unify-us.apideck.com",
+    consumer_id="test-consumer",
+    app_id="dSBdXd2H6Mqwfg0atXHXYcysLJE9qyn1VwBtXHX",
+    api_key=os.getenv("APIDECK_API_KEY"),
+) as apideck:
+    ...
+```
+
 <!-- Start Custom HTTP Client [http-client] -->
 ## Custom HTTP Client
 
