@@ -537,6 +537,14 @@ with Apideck(
 * [update](docs/sdks/taxrates/README.md#update) - Update Tax Rate
 * [delete](docs/sdks/taxrates/README.md#delete) - Delete Tax Rate
 
+### [Accounting.TimeEntries](docs/sdks/timeentries/README.md)
+
+* [list](docs/sdks/timeentries/README.md#list) - List Time Entries
+* [create](docs/sdks/timeentries/README.md#create) - Create Time Entry
+* [get](docs/sdks/timeentries/README.md#get) - Get Time Entry
+* [update](docs/sdks/timeentries/README.md#update) - Update Time Entry
+* [delete](docs/sdks/timeentries/README.md#delete) - Delete Time Entry
+
 ### [Accounting.TrackingCategories](docs/sdks/trackingcategories/README.md)
 
 * [list](docs/sdks/trackingcategories/README.md#list) - List Tracking Categories
@@ -1150,8 +1158,8 @@ with Apideck(
 
 
 **Inherit from [`ApideckError`](./src/apideck_unify/models/apideckerror.py)**:
-* [`Unauthorized`](./src/apideck_unify/models/unauthorized.py): Unauthorized. Status code `401`. Applicable to 6 of 384 methods.*
-* [`ConflictResponse`](./src/apideck_unify/models/conflictresponse.py): Conflict — a connection already exists for the target connector. Status code `409`. Applicable to 1 of 384 methods.*
+* [`Unauthorized`](./src/apideck_unify/models/unauthorized.py): Unauthorized. Status code `401`. Applicable to 6 of 389 methods.*
+* [`ConflictResponse`](./src/apideck_unify/models/conflictresponse.py): Conflict — a connection already exists for the target connector. Status code `409`. Applicable to 1 of 389 methods.*
 * [`ResponseValidationError`](./src/apideck_unify/models/responsevalidationerror.py): Type mismatch between the response data and the expected Pydantic model. Provides access to the Pydantic validation error via the `cause` attribute.
 
 </details>

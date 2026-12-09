@@ -5,4 +5,4 @@
 
 | Field                                        | Type                                         | Required                                     | Description                                  |
 | -------------------------------------------- | -------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
-| `reports`                                    | List[[models.Reports](../models/reports.md)] | :heavy_check_mark:                           | N/A                                          |
+| `reports`                                    | List[[models.Reports](../models/reports.md)] | :heavy_minus_sign:                           | N/A                                          |

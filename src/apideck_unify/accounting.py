@@ -43,6 +43,7 @@ from apideck_unify.salesreceipts import SalesReceipts
 from apideck_unify.subsidiaries import Subsidiaries
 from apideck_unify.suppliers import Suppliers
 from apideck_unify.taxrates import TaxRates
+from apideck_unify.timeentries import TimeEntries
 from apideck_unify.trackingcategories import TrackingCategories
 from apideck_unify.trialbalance_sdk import TrialBalanceSDK
 from typing import Optional
@@ -92,6 +93,7 @@ class Accounting(BaseSDK):
     expense_categories: ExpenseCategories
     payment_methods: PaymentMethods
     expense_reports: ExpenseReports
+    time_entries: TimeEntries
 
     def __init__(
         self, sdk_config: SDKConfiguration, parent_ref: Optional[object] = None
@@ -198,5 +200,8 @@ class Accounting(BaseSDK):
             self.sdk_configuration, parent_ref=self.parent_ref
         )
         self.expense_reports = ExpenseReports(
+            self.sdk_configuration, parent_ref=self.parent_ref
+        )
+        self.time_entries = TimeEntries(
             self.sdk_configuration, parent_ref=self.parent_ref
         )

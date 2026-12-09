@@ -1958,6 +1958,14 @@ class PurchaseOrders(BaseSDK):
                             "description": "QuickBooks Desktop cannot modify purchase-order line items: `line_items` sent on update are ignored and the response still returns the purchase order `id`. Only header fields change — `supplier`, `issued_date`, `po_number`, `memo`, `expected_arrival_date`, tracking category. Delete and recreate the purchase order to change its lines.\n\nUpdates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it; read the record back before retrying.\n",
                         },
                         {
+                            "connector": "quickbooks",
+                            "description": 'An update keeps the address fields that you do not send. Unify reads the stored purchase order and merges your\nrequest into it, so `shipping_address` and `supplier.address` keep their stored `line1` to `line5`.\n\nIn a free-form QuickBooks address, the city, postal code and country can be in one of these lines, for example\n`line5: "San Francisco  94104 US"`. When you change `city`, `postal_code` or `country` on such an address, also\nsend that line with the new text, or send it as `null` to clear it. If you do not, QuickBooks keeps the old line\ntogether with the new `city`.\n',
+                        },
+                        {
+                            "connector": "intuit-enterprise-suite",
+                            "description": 'An update keeps the address fields that you do not send. Unify reads the stored purchase order and merges your\nrequest into it, so `shipping_address` and `supplier.address` keep their stored `line1` to `line5`.\n\nIn a free-form QuickBooks address, the city, postal code and country can be in one of these lines, for example\n`line5: "San Francisco  94104 US"`. When you change `city`, `postal_code` or `country` on such an address, also\nsend that line with the new text, or send it as `null` to clear it. If you do not, QuickBooks keeps the old line\ntogether with the new `city`.\n',
+                        },
+                        {
                             "connector": "sap-business-one",
                             "description": "To change a line, send it with the `id` from a read: SAP Business One updates the line with that number. A line without an `id` is matched by its position in `line_items`, so it is added only when it comes after all of the document's existing lines; otherwise it replaces the line at that position. To add lines safely, send every existing line with its `id` followed by the new ones. Lines left out of the request are kept.\n",
                         },
@@ -2363,6 +2371,14 @@ class PurchaseOrders(BaseSDK):
                         {
                             "connector": "quickbooks-desktop",
                             "description": "QuickBooks Desktop cannot modify purchase-order line items: `line_items` sent on update are ignored and the response still returns the purchase order `id`. Only header fields change — `supplier`, `issued_date`, `po_number`, `memo`, `expected_arrival_date`, tracking category. Delete and recreate the purchase order to change its lines.\n\nUpdates need `row_version` from a prior read of the record: without it the update is rejected with `Missing required field: data.editSequence`. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it; read the record back before retrying.\n",
+                        },
+                        {
+                            "connector": "quickbooks",
+                            "description": 'An update keeps the address fields that you do not send. Unify reads the stored purchase order and merges your\nrequest into it, so `shipping_address` and `supplier.address` keep their stored `line1` to `line5`.\n\nIn a free-form QuickBooks address, the city, postal code and country can be in one of these lines, for example\n`line5: "San Francisco  94104 US"`. When you change `city`, `postal_code` or `country` on such an address, also\nsend that line with the new text, or send it as `null` to clear it. If you do not, QuickBooks keeps the old line\ntogether with the new `city`.\n',
+                        },
+                        {
+                            "connector": "intuit-enterprise-suite",
+                            "description": 'An update keeps the address fields that you do not send. Unify reads the stored purchase order and merges your\nrequest into it, so `shipping_address` and `supplier.address` keep their stored `line1` to `line5`.\n\nIn a free-form QuickBooks address, the city, postal code and country can be in one of these lines, for example\n`line5: "San Francisco  94104 US"`. When you change `city`, `postal_code` or `country` on such an address, also\nsend that line with the new text, or send it as `null` to clear it. If you do not, QuickBooks keeps the old line\ntogether with the new `city`.\n',
                         },
                         {
                             "connector": "sap-business-one",

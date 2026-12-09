@@ -61,12 +61,12 @@ class Permissions(BaseModel):
 class UnifiedFileTypedDict(TypedDict):
     id: str
     r"""A unique identifier for an object."""
-    name: Nullable[str]
-    r"""The name of the file"""
     type: Nullable[FileType]
     r"""The type of resource. Could be file, folder or url"""
     downstream_id: NotRequired[Nullable[str]]
     r"""The third-party API ID of original entity"""
+    name: NotRequired[Nullable[str]]
+    r"""The name of the file"""
     description: NotRequired[Nullable[str]]
     r"""Optional description of the file"""
     path: NotRequired[Nullable[str]]
@@ -104,14 +104,14 @@ class UnifiedFile(BaseModel):
     id: str
     r"""A unique identifier for an object."""
 
-    name: Nullable[str]
-    r"""The name of the file"""
-
     type: Nullable[FileType]
     r"""The type of resource. Could be file, folder or url"""
 
     downstream_id: OptionalNullable[str] = UNSET
     r"""The third-party API ID of original entity"""
+
+    name: OptionalNullable[str] = UNSET
+    r"""The name of the file"""
 
     description: OptionalNullable[str] = UNSET
     r"""Optional description of the file"""
@@ -177,6 +177,7 @@ class UnifiedFile(BaseModel):
         optional_fields = set(
             [
                 "downstream_id",
+                "name",
                 "description",
                 "path",
                 "mime_type",

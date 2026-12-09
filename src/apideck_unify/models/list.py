@@ -38,7 +38,7 @@ class ListVisibility(str, Enum, metaclass=utils.OpenEnumMeta):
 class ListTTypedDict(TypedDict):
     id: str
     r"""The unique identifier of the List."""
-    name: str
+    name: NotRequired[str]
     r"""The name of the List."""
     description: NotRequired[Nullable[str]]
     r"""The description of the List."""
@@ -80,7 +80,7 @@ class ListT(BaseModel):
     id: str
     r"""The unique identifier of the List."""
 
-    name: str
+    name: Optional[str] = None
     r"""The name of the List."""
 
     description: OptionalNullable[str] = UNSET
@@ -160,6 +160,7 @@ class ListT(BaseModel):
     def serialize_model(self, handler):
         optional_fields = set(
             [
+                "name",
                 "description",
                 "type",
                 "visibility",

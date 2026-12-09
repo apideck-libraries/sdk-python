@@ -20,14 +20,12 @@ from typing_extensions import NotRequired, TypedDict
 
 
 class FolderTypedDict(TypedDict):
-    name: str
-    r"""The name of the folder"""
-    parent_folders: List[LinkedFolderTypedDict]
-    r"""The parent folders of the file, starting from the root"""
     id: NotRequired[str]
     r"""A unique identifier for an object."""
     downstream_id: NotRequired[Nullable[str]]
     r"""The third-party API ID of original entity"""
+    name: NotRequired[str]
+    r"""The name of the folder"""
     description: NotRequired[Nullable[str]]
     r"""Optional description of the folder"""
     path: NotRequired[Nullable[str]]
@@ -37,6 +35,8 @@ class FolderTypedDict(TypedDict):
     downloadable: NotRequired[Nullable[bool]]
     r"""Whether the current user can download the contents of this folder"""
     owner: NotRequired[OwnerTypedDict]
+    parent_folders: NotRequired[List[LinkedFolderTypedDict]]
+    r"""The parent folders of the file, starting from the root"""
     parent_folders_complete: NotRequired[bool]
     r"""Whether the list of parent folder is complete. Some connectors only return the direct parent of a folder"""
     custom_mappings: NotRequired[Nullable[Dict[str, Any]]]
@@ -52,17 +52,14 @@ class FolderTypedDict(TypedDict):
 
 
 class Folder(BaseModel):
-    name: str
-    r"""The name of the folder"""
-
-    parent_folders: List[LinkedFolder]
-    r"""The parent folders of the file, starting from the root"""
-
     id: Optional[str] = None
     r"""A unique identifier for an object."""
 
     downstream_id: OptionalNullable[str] = UNSET
     r"""The third-party API ID of original entity"""
+
+    name: Optional[str] = None
+    r"""The name of the folder"""
 
     description: OptionalNullable[str] = UNSET
     r"""Optional description of the folder"""
@@ -77,6 +74,9 @@ class Folder(BaseModel):
     r"""Whether the current user can download the contents of this folder"""
 
     owner: Optional[Owner] = None
+
+    parent_folders: Optional[List[LinkedFolder]] = None
+    r"""The parent folders of the file, starting from the root"""
 
     parent_folders_complete: Optional[bool] = None
     r"""Whether the list of parent folder is complete. Some connectors only return the direct parent of a folder"""
@@ -105,11 +105,13 @@ class Folder(BaseModel):
             [
                 "id",
                 "downstream_id",
+                "name",
                 "description",
                 "path",
                 "size",
                 "downloadable",
                 "owner",
+                "parent_folders",
                 "parent_folders_complete",
                 "custom_mappings",
                 "updated_by",

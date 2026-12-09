@@ -1165,6 +1165,10 @@ class Attachments(BaseSDK):
                             "connector": "tripletex",
                             "description": "The `id` must be the attachment of the record named by `reference_type`/`reference_id`. An\nid of another record returns `404`.\n",
                         },
+                        {
+                            "connector": "xero",
+                            "description": "The `id` must belong to the record named by `reference_type`/`reference_id`. An id of\nanother record returns `404`.\n",
+                        },
                     ],
                 },
             ),
@@ -1349,6 +1353,10 @@ class Attachments(BaseSDK):
                         {
                             "connector": "tripletex",
                             "description": "The `id` must be the attachment of the record named by `reference_type`/`reference_id`. An\nid of another record returns `404`.\n",
+                        },
+                        {
+                            "connector": "xero",
+                            "description": "The `id` must belong to the record named by `reference_type`/`reference_id`. An id of\nanother record returns `404`.\n",
                         },
                     ],
                 },

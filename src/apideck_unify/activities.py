@@ -1699,6 +1699,10 @@ class Activities(BaseSDK):
                             "connector": "hubspot",
                             "description": 'To update custom fields for call activities, use `"type": "call"` in the request body.',
                         },
+                        {
+                            "connector": "microsoft-dynamics",
+                            "description": "To move an activity, send `end_datetime` or `duration_seconds` with `start_datetime`. When an update sends only `start_datetime`, Microsoft Dynamics moves the end to the new start. `end_datetime: null` removes the end date, and Dynamics then also removes the start date. A meeting must keep its start and end. Dynamics does not accept a change to a completed activity: send `done: false` with the change to reopen it.",
+                        },
                     ],
                 },
             ),
@@ -2022,6 +2026,10 @@ class Activities(BaseSDK):
                         {
                             "connector": "hubspot",
                             "description": 'To update custom fields for call activities, use `"type": "call"` in the request body.',
+                        },
+                        {
+                            "connector": "microsoft-dynamics",
+                            "description": "To move an activity, send `end_datetime` or `duration_seconds` with `start_datetime`. When an update sends only `start_datetime`, Microsoft Dynamics moves the end to the new start. `end_datetime: null` removes the end date, and Dynamics then also removes the start date. A meeting must keep its start and end. Dynamics does not accept a change to a completed activity: send `done: false` with the change to reopen it.",
                         },
                     ],
                 },

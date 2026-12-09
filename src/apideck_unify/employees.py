@@ -127,6 +127,10 @@ class Employees(BaseSDK):
                             "description": "`status` is `active` or `inactive`: an employee released in QuickBooks keeps that status and carries the release date in `termination_date`. Supported filters: `status` (`active` or `inactive`) and `updated_since`. Social security numbers are never returned.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
                         },
                         {
+                            "connector": "quickbooks",
+                            "description": "Without `filter[status]`, QuickBooks returns only active employees; `filter[status]=inactive`\nreturns the inactive ones. QuickBooks has two states, so `status` is `active` or `inactive`\nand `filter[status]=terminated` is treated as `inactive`. `employee_number` and `display_id`\nboth carry the QuickBooks employee number.\n",
+                        },
+                        {
                             "connector": "netsuite",
                             "description": "`filter[subsidiary_id]` is rejected on this resource, so the `x-apideck-company-id` header is the only per-request override of the connection's Default Subsidiary. The connector rejects every other filter here too, including the `updated_since` and `status` the schema declares.\n",
                         },
@@ -344,6 +348,10 @@ class Employees(BaseSDK):
                         {
                             "connector": "quickbooks-desktop",
                             "description": "`status` is `active` or `inactive`: an employee released in QuickBooks keeps that status and carries the release date in `termination_date`. Supported filters: `status` (`active` or `inactive`) and `updated_since`. Social security numbers are never returned.\n\nQuickBooks Desktop does not expose a reliable cross-page total record count. Getting `total_count` requires a separate COUNT query — an extra API call that is not currently implemented. `meta.total_count` will not appear.\n",
+                        },
+                        {
+                            "connector": "quickbooks",
+                            "description": "Without `filter[status]`, QuickBooks returns only active employees; `filter[status]=inactive`\nreturns the inactive ones. QuickBooks has two states, so `status` is `active` or `inactive`\nand `filter[status]=terminated` is treated as `inactive`. `employee_number` and `display_id`\nboth carry the QuickBooks employee number.\n",
                         },
                         {
                             "connector": "netsuite",
@@ -686,6 +694,10 @@ class Employees(BaseSDK):
                             "description": "An employee needs `display_name` or `first_name`; `display_name` defaults to the first and last name. One address (`line1`, `line2`, `city`, `state`, `postal_code`, `country`), the `primary` and `mobile` phone numbers and one email are written. `notes`, a fax number and further address lines are not written. Social security numbers are never written.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the employee. List employees to find it before retrying: sending the create again adds a second employee.\n",
                         },
                         {
+                            "connector": "quickbooks",
+                            "description": "`first_name` and `last_name` are required: without either QuickBooks returns `400`, even when\n`display_name` is sent.\n`display_name` must be unique: a name that already exists returns `400`. Only the `primary` email, the `primary` and\n`mobile` phone numbers and one address, the `primary` one or else the first, are written. `gender` accepts `male` and\n`female`. `job_title`, `is_contractor`, `department`, `location`, `manager`, `subsidiary`,\n`tracking_categories`, `currency`, `notes`, `bank_account` and `custom_fields` are not\nsupported.\n",
+                        },
+                        {
                             "connector": "netsuite",
                             "description": "Date-only fields need no configuration: NetSuite converts the datetime it receives into the\nSOAP/integration user's time zone before storing the date part, and these fields are anchored so\nthey store on the intended calendar day for any integration user between UTC-10 and UTC+13.\n\nFour zones fall outside that range and need the optional `timezone` connection setting:\n`Pacific/Pago_Pago`, `Pacific/Niue` and `Pacific/Midway` (UTC-11) store one day early without it,\nand `Pacific/Kiritimati` (UTC+14) stores one day late. Set it to the IANA zone of the NetSuite user\nthis connection authenticates as, read from that user's Home > Set Preferences > Time Zone — Setup >\nCompany > Company Information only supplies the default, so a user who overrode it needs their own\nzone.\n\nWhen the setting is used its value must be within 12 hours of that user's real zone in either\ndirection: more than ~12h east stores dates one day early, more than ~12h west stores them one day\nlate.\n\nThis applies to every NetSuite date-only write field across the accounting resources.\n",
                         },
@@ -991,6 +1003,10 @@ class Employees(BaseSDK):
                         {
                             "connector": "quickbooks-desktop",
                             "description": "An employee needs `display_name` or `first_name`; `display_name` defaults to the first and last name. One address (`line1`, `line2`, `city`, `state`, `postal_code`, `country`), the `primary` and `mobile` phone numbers and one email are written. `notes`, a fax number and further address lines are not written. Social security numbers are never written.\n\nWrites are applied on the Web Connector's next run, so a create can return a `504` timeout after 28 seconds while QuickBooks still creates the employee. List employees to find it before retrying: sending the create again adds a second employee.\n",
+                        },
+                        {
+                            "connector": "quickbooks",
+                            "description": "`first_name` and `last_name` are required: without either QuickBooks returns `400`, even when\n`display_name` is sent.\n`display_name` must be unique: a name that already exists returns `400`. Only the `primary` email, the `primary` and\n`mobile` phone numbers and one address, the `primary` one or else the first, are written. `gender` accepts `male` and\n`female`. `job_title`, `is_contractor`, `department`, `location`, `manager`, `subsidiary`,\n`tracking_categories`, `currency`, `notes`, `bank_account` and `custom_fields` are not\nsupported.\n",
                         },
                         {
                             "connector": "netsuite",
@@ -1607,6 +1623,10 @@ class Employees(BaseSDK):
                             "description": "The same fields are written as on create; `notes` and a fax number are not. A field cannot be cleared by sending `null`: it keeps its value.\n\nUpdates need `row_version` from a prior read of the record. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it, and the change can take a few minutes to show when the record is read back.\n",
                         },
                         {
+                            "connector": "quickbooks",
+                            "description": "Only the fields sent are changed. As on create, one address is written: the `primary` one, or\nelse the first. QuickBooks cannot delete an employee, so `DELETE` is not\nsupported: send `status: inactive` instead. QuickBooks then appends ` (deleted)` to the\ndisplay name and leaves the employee out of the default list. `termination_date` does not\nchange the status. The employee's billing rate, which the unified model does not carry, is\nkept on update.\n",
+                        },
+                        {
                             "connector": "netsuite",
                             "description": "Date-only fields need no configuration: NetSuite converts the datetime it receives into the\nSOAP/integration user's time zone before storing the date part, and these fields are anchored so\nthey store on the intended calendar day for any integration user between UTC-10 and UTC+13.\n\nFour zones fall outside that range and need the optional `timezone` connection setting:\n`Pacific/Pago_Pago`, `Pacific/Niue` and `Pacific/Midway` (UTC-11) store one day early without it,\nand `Pacific/Kiritimati` (UTC+14) stores one day late. Set it to the IANA zone of the NetSuite user\nthis connection authenticates as, read from that user's Home > Set Preferences > Time Zone — Setup >\nCompany > Company Information only supplies the default, so a user who overrode it needs their own\nzone.\n\nWhen the setting is used its value must be within 12 hours of that user's real zone in either\ndirection: more than ~12h east stores dates one day early, more than ~12h west stores them one day\nlate.\n\nThis applies to every NetSuite date-only write field across the accounting resources.\n",
                         },
@@ -1907,6 +1927,10 @@ class Employees(BaseSDK):
                         {
                             "connector": "quickbooks-desktop",
                             "description": "The same fields are written as on create; `notes` and a fax number are not. A field cannot be cleared by sending `null`: it keeps its value.\n\nUpdates need `row_version` from a prior read of the record. Writes are applied on the Web Connector's next run, so an update can return a `504` timeout after 28 seconds while QuickBooks still applies it, and the change can take a few minutes to show when the record is read back.\n",
+                        },
+                        {
+                            "connector": "quickbooks",
+                            "description": "Only the fields sent are changed. As on create, one address is written: the `primary` one, or\nelse the first. QuickBooks cannot delete an employee, so `DELETE` is not\nsupported: send `status: inactive` instead. QuickBooks then appends ` (deleted)` to the\ndisplay name and leaves the employee out of the default list. `termination_date` does not\nchange the status. The employee's billing rate, which the unified model does not carry, is\nkept on update.\n",
                         },
                         {
                             "connector": "netsuite",

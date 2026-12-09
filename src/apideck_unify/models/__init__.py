@@ -1447,6 +1447,46 @@ if TYPE_CHECKING:
         AccountingTaxRatesUpdateResponse,
         AccountingTaxRatesUpdateResponseTypedDict,
     )
+    from .accounting_timeentriesaddop import (
+        AccountingTimeEntriesAddGlobals,
+        AccountingTimeEntriesAddGlobalsTypedDict,
+        AccountingTimeEntriesAddRequest,
+        AccountingTimeEntriesAddRequestTypedDict,
+        AccountingTimeEntriesAddResponse,
+        AccountingTimeEntriesAddResponseTypedDict,
+    )
+    from .accounting_timeentriesallop import (
+        AccountingTimeEntriesAllGlobals,
+        AccountingTimeEntriesAllGlobalsTypedDict,
+        AccountingTimeEntriesAllRequest,
+        AccountingTimeEntriesAllRequestTypedDict,
+        AccountingTimeEntriesAllResponse,
+        AccountingTimeEntriesAllResponseTypedDict,
+    )
+    from .accounting_timeentriesdeleteop import (
+        AccountingTimeEntriesDeleteGlobals,
+        AccountingTimeEntriesDeleteGlobalsTypedDict,
+        AccountingTimeEntriesDeleteRequest,
+        AccountingTimeEntriesDeleteRequestTypedDict,
+        AccountingTimeEntriesDeleteResponse,
+        AccountingTimeEntriesDeleteResponseTypedDict,
+    )
+    from .accounting_timeentriesoneop import (
+        AccountingTimeEntriesOneGlobals,
+        AccountingTimeEntriesOneGlobalsTypedDict,
+        AccountingTimeEntriesOneRequest,
+        AccountingTimeEntriesOneRequestTypedDict,
+        AccountingTimeEntriesOneResponse,
+        AccountingTimeEntriesOneResponseTypedDict,
+    )
+    from .accounting_timeentriesupdateop import (
+        AccountingTimeEntriesUpdateGlobals,
+        AccountingTimeEntriesUpdateGlobalsTypedDict,
+        AccountingTimeEntriesUpdateRequest,
+        AccountingTimeEntriesUpdateRequestTypedDict,
+        AccountingTimeEntriesUpdateResponse,
+        AccountingTimeEntriesUpdateResponseTypedDict,
+    )
     from .accounting_trackingcategoriesaddop import (
         AccountingTrackingCategoriesAddGlobals,
         AccountingTrackingCategoriesAddGlobalsTypedDict,
@@ -2501,6 +2541,10 @@ if TYPE_CHECKING:
         CreateTicketResponse,
         CreateTicketResponseTypedDict,
     )
+    from .createtimeentryresponse import (
+        CreateTimeEntryResponse,
+        CreateTimeEntryResponseTypedDict,
+    )
     from .createtimeoffrequestresponse import (
         CreateTimeOffRequestResponse,
         CreateTimeOffRequestResponseTypedDict,
@@ -3244,6 +3288,10 @@ if TYPE_CHECKING:
     from .deleteticketresponse import (
         DeleteTicketResponse,
         DeleteTicketResponseTypedDict,
+    )
+    from .deletetimeentryresponse import (
+        DeleteTimeEntryResponse,
+        DeleteTimeEntryResponseTypedDict,
     )
     from .deletetimeoffrequestresponse import (
         DeleteTimeOffRequestResponse,
@@ -4279,6 +4327,14 @@ if TYPE_CHECKING:
     from .gettaxratesresponse import GetTaxRatesResponse, GetTaxRatesResponseTypedDict
     from .getticketresponse import GetTicketResponse, GetTicketResponseTypedDict
     from .getticketsresponse import GetTicketsResponse, GetTicketsResponseTypedDict
+    from .gettimeentriesresponse import (
+        GetTimeEntriesResponse,
+        GetTimeEntriesResponseTypedDict,
+    )
+    from .gettimeentryresponse import (
+        GetTimeEntryResponse,
+        GetTimeEntryResponseTypedDict,
+    )
     from .gettimeoffrequestresponse import (
         GetTimeOffRequestResponse,
         GetTimeOffRequestResponseTypedDict,
@@ -5331,6 +5387,24 @@ if TYPE_CHECKING:
         TicketTypedDict,
     )
     from .ticketssort import TicketsSort, TicketsSortBy, TicketsSortTypedDict
+    from .timeentriesfilter import TimeEntriesFilter, TimeEntriesFilterTypedDict
+    from .timeentriessort import (
+        TimeEntriesSort,
+        TimeEntriesSortBy,
+        TimeEntriesSortTypedDict,
+    )
+    from .timeentry import (
+        TimeEntry,
+        TimeEntryInput,
+        TimeEntryInputTypedDict,
+        TimeEntryStatus,
+        TimeEntryTypedDict,
+    )
+    from .timeentryupdateinput import (
+        TimeEntryUpdateInput,
+        TimeEntryUpdateInputStatus,
+        TimeEntryUpdateInputTypedDict,
+    )
     from .timeoffrequest import (
         NotesModel,
         NotesModelTypedDict,
@@ -5639,6 +5713,10 @@ if TYPE_CHECKING:
     from .updateticketresponse import (
         UpdateTicketResponse,
         UpdateTicketResponseTypedDict,
+    )
+    from .updatetimeentryresponse import (
+        UpdateTimeEntryResponse,
+        UpdateTimeEntryResponseTypedDict,
     )
     from .updatetimeoffrequestresponse import (
         UpdateTimeOffRequestResponse,
@@ -7091,6 +7169,36 @@ __all__ = [
     "AccountingTaxRatesUpdateRequestTypedDict",
     "AccountingTaxRatesUpdateResponse",
     "AccountingTaxRatesUpdateResponseTypedDict",
+    "AccountingTimeEntriesAddGlobals",
+    "AccountingTimeEntriesAddGlobalsTypedDict",
+    "AccountingTimeEntriesAddRequest",
+    "AccountingTimeEntriesAddRequestTypedDict",
+    "AccountingTimeEntriesAddResponse",
+    "AccountingTimeEntriesAddResponseTypedDict",
+    "AccountingTimeEntriesAllGlobals",
+    "AccountingTimeEntriesAllGlobalsTypedDict",
+    "AccountingTimeEntriesAllRequest",
+    "AccountingTimeEntriesAllRequestTypedDict",
+    "AccountingTimeEntriesAllResponse",
+    "AccountingTimeEntriesAllResponseTypedDict",
+    "AccountingTimeEntriesDeleteGlobals",
+    "AccountingTimeEntriesDeleteGlobalsTypedDict",
+    "AccountingTimeEntriesDeleteRequest",
+    "AccountingTimeEntriesDeleteRequestTypedDict",
+    "AccountingTimeEntriesDeleteResponse",
+    "AccountingTimeEntriesDeleteResponseTypedDict",
+    "AccountingTimeEntriesOneGlobals",
+    "AccountingTimeEntriesOneGlobalsTypedDict",
+    "AccountingTimeEntriesOneRequest",
+    "AccountingTimeEntriesOneRequestTypedDict",
+    "AccountingTimeEntriesOneResponse",
+    "AccountingTimeEntriesOneResponseTypedDict",
+    "AccountingTimeEntriesUpdateGlobals",
+    "AccountingTimeEntriesUpdateGlobalsTypedDict",
+    "AccountingTimeEntriesUpdateRequest",
+    "AccountingTimeEntriesUpdateRequestTypedDict",
+    "AccountingTimeEntriesUpdateResponse",
+    "AccountingTimeEntriesUpdateResponseTypedDict",
     "AccountingTrackingCategoriesAddGlobals",
     "AccountingTrackingCategoriesAddGlobalsTypedDict",
     "AccountingTrackingCategoriesAddRequest",
@@ -7789,6 +7897,8 @@ __all__ = [
     "CreateTaxRateResponseTypedDict",
     "CreateTicketResponse",
     "CreateTicketResponseTypedDict",
+    "CreateTimeEntryResponse",
+    "CreateTimeEntryResponseTypedDict",
     "CreateTimeOffRequestResponse",
     "CreateTimeOffRequestResponseTypedDict",
     "CreateTrackingCategoryResponse",
@@ -8322,6 +8432,8 @@ __all__ = [
     "DeleteTaxRateResponseTypedDict",
     "DeleteTicketResponse",
     "DeleteTicketResponseTypedDict",
+    "DeleteTimeEntryResponse",
+    "DeleteTimeEntryResponseTypedDict",
     "DeleteTimeOffRequestResponse",
     "DeleteTimeOffRequestResponseTypedDict",
     "DeleteTrackingCategoryResponse",
@@ -9108,6 +9220,10 @@ __all__ = [
     "GetTicketResponseTypedDict",
     "GetTicketsResponse",
     "GetTicketsResponseTypedDict",
+    "GetTimeEntriesResponse",
+    "GetTimeEntriesResponseTypedDict",
+    "GetTimeEntryResponse",
+    "GetTimeEntryResponseTypedDict",
     "GetTimeOffRequestResponse",
     "GetTimeOffRequestResponseTypedDict",
     "GetTimeOffRequestsResponse",
@@ -10022,6 +10138,19 @@ __all__ = [
     "TicketsSort",
     "TicketsSortBy",
     "TicketsSortTypedDict",
+    "TimeEntriesFilter",
+    "TimeEntriesFilterTypedDict",
+    "TimeEntriesSort",
+    "TimeEntriesSortBy",
+    "TimeEntriesSortTypedDict",
+    "TimeEntry",
+    "TimeEntryInput",
+    "TimeEntryInputTypedDict",
+    "TimeEntryStatus",
+    "TimeEntryTypedDict",
+    "TimeEntryUpdateInput",
+    "TimeEntryUpdateInputStatus",
+    "TimeEntryUpdateInputTypedDict",
     "TimeOffRequest",
     "TimeOffRequestInput",
     "TimeOffRequestInputTypedDict",
@@ -10200,6 +10329,8 @@ __all__ = [
     "UpdateTaxRateResponseTypedDict",
     "UpdateTicketResponse",
     "UpdateTicketResponseTypedDict",
+    "UpdateTimeEntryResponse",
+    "UpdateTimeEntryResponseTypedDict",
     "UpdateTimeOffRequestResponse",
     "UpdateTimeOffRequestResponseTypedDict",
     "UpdateTrackingCategoryResponse",
@@ -11533,6 +11664,36 @@ _dynamic_imports: dict[str, str] = {
     "AccountingTaxRatesUpdateRequestTypedDict": ".accounting_taxratesupdateop",
     "AccountingTaxRatesUpdateResponse": ".accounting_taxratesupdateop",
     "AccountingTaxRatesUpdateResponseTypedDict": ".accounting_taxratesupdateop",
+    "AccountingTimeEntriesAddGlobals": ".accounting_timeentriesaddop",
+    "AccountingTimeEntriesAddGlobalsTypedDict": ".accounting_timeentriesaddop",
+    "AccountingTimeEntriesAddRequest": ".accounting_timeentriesaddop",
+    "AccountingTimeEntriesAddRequestTypedDict": ".accounting_timeentriesaddop",
+    "AccountingTimeEntriesAddResponse": ".accounting_timeentriesaddop",
+    "AccountingTimeEntriesAddResponseTypedDict": ".accounting_timeentriesaddop",
+    "AccountingTimeEntriesAllGlobals": ".accounting_timeentriesallop",
+    "AccountingTimeEntriesAllGlobalsTypedDict": ".accounting_timeentriesallop",
+    "AccountingTimeEntriesAllRequest": ".accounting_timeentriesallop",
+    "AccountingTimeEntriesAllRequestTypedDict": ".accounting_timeentriesallop",
+    "AccountingTimeEntriesAllResponse": ".accounting_timeentriesallop",
+    "AccountingTimeEntriesAllResponseTypedDict": ".accounting_timeentriesallop",
+    "AccountingTimeEntriesDeleteGlobals": ".accounting_timeentriesdeleteop",
+    "AccountingTimeEntriesDeleteGlobalsTypedDict": ".accounting_timeentriesdeleteop",
+    "AccountingTimeEntriesDeleteRequest": ".accounting_timeentriesdeleteop",
+    "AccountingTimeEntriesDeleteRequestTypedDict": ".accounting_timeentriesdeleteop",
+    "AccountingTimeEntriesDeleteResponse": ".accounting_timeentriesdeleteop",
+    "AccountingTimeEntriesDeleteResponseTypedDict": ".accounting_timeentriesdeleteop",
+    "AccountingTimeEntriesOneGlobals": ".accounting_timeentriesoneop",
+    "AccountingTimeEntriesOneGlobalsTypedDict": ".accounting_timeentriesoneop",
+    "AccountingTimeEntriesOneRequest": ".accounting_timeentriesoneop",
+    "AccountingTimeEntriesOneRequestTypedDict": ".accounting_timeentriesoneop",
+    "AccountingTimeEntriesOneResponse": ".accounting_timeentriesoneop",
+    "AccountingTimeEntriesOneResponseTypedDict": ".accounting_timeentriesoneop",
+    "AccountingTimeEntriesUpdateGlobals": ".accounting_timeentriesupdateop",
+    "AccountingTimeEntriesUpdateGlobalsTypedDict": ".accounting_timeentriesupdateop",
+    "AccountingTimeEntriesUpdateRequest": ".accounting_timeentriesupdateop",
+    "AccountingTimeEntriesUpdateRequestTypedDict": ".accounting_timeentriesupdateop",
+    "AccountingTimeEntriesUpdateResponse": ".accounting_timeentriesupdateop",
+    "AccountingTimeEntriesUpdateResponseTypedDict": ".accounting_timeentriesupdateop",
     "AccountingTrackingCategoriesAddGlobals": ".accounting_trackingcategoriesaddop",
     "AccountingTrackingCategoriesAddGlobalsTypedDict": ".accounting_trackingcategoriesaddop",
     "AccountingTrackingCategoriesAddRequest": ".accounting_trackingcategoriesaddop",
@@ -12322,6 +12483,8 @@ _dynamic_imports: dict[str, str] = {
     "CreateTaxRateResponseTypedDict": ".createtaxrateresponse",
     "CreateTicketResponse": ".createticketresponse",
     "CreateTicketResponseTypedDict": ".createticketresponse",
+    "CreateTimeEntryResponse": ".createtimeentryresponse",
+    "CreateTimeEntryResponseTypedDict": ".createtimeentryresponse",
     "CreateTimeOffRequestResponse": ".createtimeoffrequestresponse",
     "CreateTimeOffRequestResponseTypedDict": ".createtimeoffrequestresponse",
     "CreateTrackingCategoryResponse": ".createtrackingcategoryresponse",
@@ -12846,6 +13009,8 @@ _dynamic_imports: dict[str, str] = {
     "DeleteTaxRateResponseTypedDict": ".deletetaxrateresponse",
     "DeleteTicketResponse": ".deleteticketresponse",
     "DeleteTicketResponseTypedDict": ".deleteticketresponse",
+    "DeleteTimeEntryResponse": ".deletetimeentryresponse",
+    "DeleteTimeEntryResponseTypedDict": ".deletetimeentryresponse",
     "DeleteTimeOffRequestResponse": ".deletetimeoffrequestresponse",
     "DeleteTimeOffRequestResponseTypedDict": ".deletetimeoffrequestresponse",
     "DeleteTrackingCategoryResponse": ".deletetrackingcategoryresponse",
@@ -13609,6 +13774,10 @@ _dynamic_imports: dict[str, str] = {
     "GetTicketResponseTypedDict": ".getticketresponse",
     "GetTicketsResponse": ".getticketsresponse",
     "GetTicketsResponseTypedDict": ".getticketsresponse",
+    "GetTimeEntriesResponse": ".gettimeentriesresponse",
+    "GetTimeEntriesResponseTypedDict": ".gettimeentriesresponse",
+    "GetTimeEntryResponse": ".gettimeentryresponse",
+    "GetTimeEntryResponseTypedDict": ".gettimeentryresponse",
     "GetTimeOffRequestResponse": ".gettimeoffrequestresponse",
     "GetTimeOffRequestResponseTypedDict": ".gettimeoffrequestresponse",
     "GetTimeOffRequestsResponse": ".gettimeoffrequestsresponse",
@@ -14499,6 +14668,19 @@ _dynamic_imports: dict[str, str] = {
     "TicketsSort": ".ticketssort",
     "TicketsSortBy": ".ticketssort",
     "TicketsSortTypedDict": ".ticketssort",
+    "TimeEntriesFilter": ".timeentriesfilter",
+    "TimeEntriesFilterTypedDict": ".timeentriesfilter",
+    "TimeEntriesSort": ".timeentriessort",
+    "TimeEntriesSortBy": ".timeentriessort",
+    "TimeEntriesSortTypedDict": ".timeentriessort",
+    "TimeEntry": ".timeentry",
+    "TimeEntryInput": ".timeentry",
+    "TimeEntryInputTypedDict": ".timeentry",
+    "TimeEntryStatus": ".timeentry",
+    "TimeEntryTypedDict": ".timeentry",
+    "TimeEntryUpdateInput": ".timeentryupdateinput",
+    "TimeEntryUpdateInputStatus": ".timeentryupdateinput",
+    "TimeEntryUpdateInputTypedDict": ".timeentryupdateinput",
     "NotesModel": ".timeoffrequest",
     "NotesModelTypedDict": ".timeoffrequest",
     "RequestType": ".timeoffrequest",
@@ -14695,6 +14877,8 @@ _dynamic_imports: dict[str, str] = {
     "UpdateTaxRateResponseTypedDict": ".updatetaxrateresponse",
     "UpdateTicketResponse": ".updateticketresponse",
     "UpdateTicketResponseTypedDict": ".updateticketresponse",
+    "UpdateTimeEntryResponse": ".updatetimeentryresponse",
+    "UpdateTimeEntryResponseTypedDict": ".updatetimeentryresponse",
     "UpdateTimeOffRequestResponse": ".updatetimeoffrequestresponse",
     "UpdateTimeOffRequestResponseTypedDict": ".updatetimeoffrequestresponse",
     "UpdateTrackingCategoryResponse": ".updatetrackingcategoryresponse",

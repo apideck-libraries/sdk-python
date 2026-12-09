@@ -152,7 +152,7 @@ class ProfitAndLossSDK(BaseSDK):
                         },
                         {
                             "connector": "wave",
-                            "description": "Wave exposes no period-bounded balances, so the report covers the business's lifetime up to today: `start_date` is `null`, `end_date` is today, and `filter[start_date]`, `filter[end_date]` and any other filter are rejected with a `400` (Unsupported Filters). Amounts are the accounts' current balances in the business currency, grouped by Wave account type and subtype. Archived accounts are left out.\n",
+                            "description": "Wave exposes no period-bounded balances, so the report covers the business's lifetime up to today: `start_date` is `null`, `end_date` is today, and `filter[start_date]`, `filter[end_date]` and any other filter are rejected with a `400` (Unsupported Filters). Amounts are the accounts' current balances in the business currency, grouped by Wave account type and subtype. Archived accounts are included when they still carry a balance, as in Wave's own report. A business with more than 500 active accounts, or more than 500 archived accounts, gets an error instead of an incomplete report. Wave's own reports revalue open foreign-currency balances at today's rate and add a calculated \"Unrealized gain/loss on foreign exchange\" line, which is not an account and is not available through Wave's API, so the totals can differ from Wave's report by that amount.\n",
                         },
                         {
                             "connector": "tripletex",
@@ -362,7 +362,7 @@ class ProfitAndLossSDK(BaseSDK):
                         },
                         {
                             "connector": "wave",
-                            "description": "Wave exposes no period-bounded balances, so the report covers the business's lifetime up to today: `start_date` is `null`, `end_date` is today, and `filter[start_date]`, `filter[end_date]` and any other filter are rejected with a `400` (Unsupported Filters). Amounts are the accounts' current balances in the business currency, grouped by Wave account type and subtype. Archived accounts are left out.\n",
+                            "description": "Wave exposes no period-bounded balances, so the report covers the business's lifetime up to today: `start_date` is `null`, `end_date` is today, and `filter[start_date]`, `filter[end_date]` and any other filter are rejected with a `400` (Unsupported Filters). Amounts are the accounts' current balances in the business currency, grouped by Wave account type and subtype. Archived accounts are included when they still carry a balance, as in Wave's own report. A business with more than 500 active accounts, or more than 500 archived accounts, gets an error instead of an incomplete report. Wave's own reports revalue open foreign-currency balances at today's rate and add a calculated \"Unrealized gain/loss on foreign exchange\" line, which is not an account and is not available through Wave's API, so the totals can differ from Wave's report by that amount.\n",
                         },
                         {
                             "connector": "tripletex",
