@@ -111,16 +111,16 @@ class Accounts(BaseModel):
 class TrialBalanceTypedDict(TypedDict):
     r"""The balance of every ledger account as of a date, split into debit and credit columns. Balance sheet accounts are cumulative to `end_date`; income and expense accounts are year-to-date within the fiscal year that contains `end_date`."""
 
-    end_date: str
-    r"""The date the balances are reported as of. Connectors that only report per period round the requested date up to the end of its period; this field returns the date actually used."""
-    accounts: List[AccountsTypedDict]
-    r"""One line per ledger account with a non-zero balance, plus any line the connector adds to make the report complete (see `line_type`)."""
     report_name: NotRequired[Nullable[str]]
     r"""The name of the report as returned by the connector."""
     start_date: NotRequired[Nullable[str]]
     r"""The date income and expense balances accumulate from: the start of the fiscal year containing `end_date`, unless the connector notes say otherwise. Null when the connector does not report it."""
+    end_date: NotRequired[str]
+    r"""The date the balances are reported as of. Connectors that only report per period round the requested date up to the end of its period; this field returns the date actually used."""
     currency: NotRequired[Nullable[Currency]]
     r"""Indicates the associated currency for an amount of money. Values correspond to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217)."""
+    accounts: NotRequired[List[AccountsTypedDict]]
+    r"""One line per ledger account with a non-zero balance, plus any line the connector adds to make the report complete (see `line_type`)."""
     total_debit: NotRequired[Nullable[float]]
     r"""The sum of the debit column."""
     total_credit: NotRequired[Nullable[float]]
@@ -132,20 +132,20 @@ class TrialBalanceTypedDict(TypedDict):
 class TrialBalance(BaseModel):
     r"""The balance of every ledger account as of a date, split into debit and credit columns. Balance sheet accounts are cumulative to `end_date`; income and expense accounts are year-to-date within the fiscal year that contains `end_date`."""
 
-    end_date: str
-    r"""The date the balances are reported as of. Connectors that only report per period round the requested date up to the end of its period; this field returns the date actually used."""
-
-    accounts: List[Accounts]
-    r"""One line per ledger account with a non-zero balance, plus any line the connector adds to make the report complete (see `line_type`)."""
-
     report_name: OptionalNullable[str] = UNSET
     r"""The name of the report as returned by the connector."""
 
     start_date: OptionalNullable[str] = UNSET
     r"""The date income and expense balances accumulate from: the start of the fiscal year containing `end_date`, unless the connector notes say otherwise. Null when the connector does not report it."""
 
+    end_date: Optional[str] = None
+    r"""The date the balances are reported as of. Connectors that only report per period round the requested date up to the end of its period; this field returns the date actually used."""
+
     currency: OptionalNullable[Currency] = UNSET
     r"""Indicates the associated currency for an amount of money. Values correspond to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217)."""
+
+    accounts: Optional[List[Accounts]] = None
+    r"""One line per ledger account with a non-zero balance, plus any line the connector adds to make the report complete (see `line_type`)."""
 
     total_debit: OptionalNullable[float] = UNSET
     r"""The sum of the debit column."""
@@ -174,7 +174,9 @@ class TrialBalance(BaseModel):
             [
                 "report_name",
                 "start_date",
+                "end_date",
                 "currency",
+                "accounts",
                 "total_debit",
                 "total_credit",
                 "custom_mappings",

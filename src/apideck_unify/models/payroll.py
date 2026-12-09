@@ -21,18 +21,18 @@ from typing_extensions import NotRequired, TypedDict
 class PayrollTypedDict(TypedDict):
     id: Nullable[str]
     r"""A unique identifier for an object."""
-    processed: Nullable[bool]
-    r"""Whether or not the payroll has been successfully processed. Note that processed payrolls cannot be updated."""
-    check_date: Nullable[str]
-    r"""The date on which employees will be paid for the payroll."""
-    start_date: Nullable[str]
-    r"""The start date, inclusive, of the pay period."""
-    end_date: Nullable[str]
-    r"""The end date, inclusive, of the pay period."""
     company_id: NotRequired[Nullable[str]]
     r"""The unique identifier of the company."""
+    processed: NotRequired[Nullable[bool]]
+    r"""Whether or not the payroll has been successfully processed. Note that processed payrolls cannot be updated."""
     processed_date: NotRequired[Nullable[str]]
     r"""The date the payroll was processed."""
+    check_date: NotRequired[Nullable[str]]
+    r"""The date on which employees will be paid for the payroll."""
+    start_date: NotRequired[Nullable[str]]
+    r"""The start date, inclusive, of the pay period."""
+    end_date: NotRequired[Nullable[str]]
+    r"""The end date, inclusive, of the pay period."""
     totals: NotRequired[PayrollTotalsTypedDict]
     r"""The overview of the payroll totals."""
     compensations: NotRequired[List[CompensationTypedDict]]
@@ -45,23 +45,23 @@ class Payroll(BaseModel):
     id: Nullable[str]
     r"""A unique identifier for an object."""
 
-    processed: Nullable[bool]
-    r"""Whether or not the payroll has been successfully processed. Note that processed payrolls cannot be updated."""
-
-    check_date: Nullable[str]
-    r"""The date on which employees will be paid for the payroll."""
-
-    start_date: Nullable[str]
-    r"""The start date, inclusive, of the pay period."""
-
-    end_date: Nullable[str]
-    r"""The end date, inclusive, of the pay period."""
-
     company_id: OptionalNullable[str] = UNSET
     r"""The unique identifier of the company."""
 
+    processed: OptionalNullable[bool] = UNSET
+    r"""Whether or not the payroll has been successfully processed. Note that processed payrolls cannot be updated."""
+
     processed_date: OptionalNullable[str] = UNSET
     r"""The date the payroll was processed."""
+
+    check_date: OptionalNullable[str] = UNSET
+    r"""The date on which employees will be paid for the payroll."""
+
+    start_date: OptionalNullable[str] = UNSET
+    r"""The start date, inclusive, of the pay period."""
+
+    end_date: OptionalNullable[str] = UNSET
+    r"""The end date, inclusive, of the pay period."""
 
     totals: Optional[PayrollTotals] = None
     r"""The overview of the payroll totals."""
@@ -80,7 +80,11 @@ class Payroll(BaseModel):
         optional_fields = set(
             [
                 "company_id",
+                "processed",
                 "processed_date",
+                "check_date",
+                "start_date",
+                "end_date",
                 "totals",
                 "compensations",
                 "custom_mappings",

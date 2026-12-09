@@ -32,15 +32,14 @@ class GeneralLedgerTransactionLineItemType(str, Enum, metaclass=utils.OpenEnumMe
 
 
 class GeneralLedgerTransactionLineItemTypedDict(TypedDict):
-    type: Nullable[GeneralLedgerTransactionLineItemType]
-    r"""Side of the entry. Redundant with the sign of net_amount but exposed as an explicit flag for filtering convenience."""
-    ledger_account: Nullable[LinkedLedgerAccountTypedDict]
     id: NotRequired[str]
     r"""A unique identifier for an object."""
     description: NotRequired[Nullable[str]]
     r"""Free-text description of the line."""
     net_amount: NotRequired[Nullable[float]]
     r"""The amount posted to the ledger account, tax-exclusive. Debit entries are positive, credit entries are negative. In general-ledger views the tax component lives in its own dedicated line against a tax payable/receivable account, so net_amount is the canonical figure for reporting."""
+    type: NotRequired[Nullable[GeneralLedgerTransactionLineItemType]]
+    r"""Side of the entry. Redundant with the sign of net_amount but exposed as an explicit flag for filtering convenience."""
     tax_amount: NotRequired[Nullable[float]]
     r"""Tax embedded in the line. In GL views this is typically 0 or null because tax has its own dedicated line against a tax payable/receivable account. Exposed for completeness and for tax-inclusive setups."""
     tax_rate: NotRequired[LinkedTaxRateTypedDict]
@@ -48,16 +47,12 @@ class GeneralLedgerTransactionLineItemTypedDict(TypedDict):
         Nullable[List[Nullable[LinkedTrackingCategoryTypedDict]]]
     ]
     r"""A list of linked tracking categories."""
+    ledger_account: NotRequired[Nullable[LinkedLedgerAccountTypedDict]]
     line_number: NotRequired[Nullable[int]]
     r"""Line number of the resource"""
 
 
 class GeneralLedgerTransactionLineItem(BaseModel):
-    type: Nullable[GeneralLedgerTransactionLineItemType]
-    r"""Side of the entry. Redundant with the sign of net_amount but exposed as an explicit flag for filtering convenience."""
-
-    ledger_account: Nullable[LinkedLedgerAccount]
-
     id: Optional[str] = None
     r"""A unique identifier for an object."""
 
@@ -66,6 +61,9 @@ class GeneralLedgerTransactionLineItem(BaseModel):
 
     net_amount: OptionalNullable[float] = UNSET
     r"""The amount posted to the ledger account, tax-exclusive. Debit entries are positive, credit entries are negative. In general-ledger views the tax component lives in its own dedicated line against a tax payable/receivable account, so net_amount is the canonical figure for reporting."""
+
+    type: OptionalNullable[GeneralLedgerTransactionLineItemType] = UNSET
+    r"""Side of the entry. Redundant with the sign of net_amount but exposed as an explicit flag for filtering convenience."""
 
     tax_amount: OptionalNullable[float] = UNSET
     r"""Tax embedded in the line. In GL views this is typically 0 or null because tax has its own dedicated line against a tax payable/receivable account. Exposed for completeness and for tax-inclusive setups."""
@@ -76,6 +74,8 @@ class GeneralLedgerTransactionLineItem(BaseModel):
         UNSET
     )
     r"""A list of linked tracking categories."""
+
+    ledger_account: OptionalNullable[LinkedLedgerAccount] = UNSET
 
     line_number: OptionalNullable[int] = UNSET
     r"""Line number of the resource"""
@@ -99,9 +99,11 @@ class GeneralLedgerTransactionLineItem(BaseModel):
                 "id",
                 "description",
                 "net_amount",
+                "type",
                 "tax_amount",
                 "tax_rate",
                 "tracking_categories",
+                "ledger_account",
                 "line_number",
             ]
         )

@@ -492,22 +492,22 @@ class UncategorizedAccounts(BaseModel):
 
 
 class ProfitAndLossTypedDict(TypedDict):
-    report_name: str
-    r"""The name of the report"""
-    income: IncomeTypedDict
-    r"""The operating income accounts"""
-    expenses: ExpensesModelTypedDict
-    r"""The operating expenses accounts"""
     id: NotRequired[str]
     r"""A unique identifier for an object."""
+    report_name: NotRequired[str]
+    r"""The name of the report"""
     start_date: NotRequired[str]
     r"""The start date of the report"""
     end_date: NotRequired[str]
     r"""The end date of the report"""
     currency: NotRequired[Nullable[Currency]]
     r"""Indicates the associated currency for an amount of money. Values correspond to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217)."""
+    income: NotRequired[IncomeTypedDict]
+    r"""The operating income accounts"""
     cost_of_goods_sold: NotRequired[CostOfGoodsSoldTypedDict]
     r"""The cost of goods sold accounts"""
+    expenses: NotRequired[ExpensesModelTypedDict]
+    r"""The operating expenses accounts"""
     other_income: NotRequired[OtherIncomeTypedDict]
     r"""The other income accounts"""
     other_expenses: NotRequired[OtherExpensesTypedDict]
@@ -524,17 +524,11 @@ class ProfitAndLossTypedDict(TypedDict):
 
 
 class ProfitAndLoss(BaseModel):
-    report_name: str
-    r"""The name of the report"""
-
-    income: Income
-    r"""The operating income accounts"""
-
-    expenses: ExpensesModel
-    r"""The operating expenses accounts"""
-
     id: Optional[str] = None
     r"""A unique identifier for an object."""
+
+    report_name: Optional[str] = None
+    r"""The name of the report"""
 
     start_date: Optional[str] = None
     r"""The start date of the report"""
@@ -545,8 +539,14 @@ class ProfitAndLoss(BaseModel):
     currency: OptionalNullable[Currency] = UNSET
     r"""Indicates the associated currency for an amount of money. Values correspond to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217)."""
 
+    income: Optional[Income] = None
+    r"""The operating income accounts"""
+
     cost_of_goods_sold: Optional[CostOfGoodsSold] = None
     r"""The cost of goods sold accounts"""
+
+    expenses: Optional[ExpensesModel] = None
+    r"""The operating expenses accounts"""
 
     other_income: Optional[OtherIncome] = None
     r"""The other income accounts"""
@@ -586,10 +586,13 @@ class ProfitAndLoss(BaseModel):
         optional_fields = set(
             [
                 "id",
+                "report_name",
                 "start_date",
                 "end_date",
                 "currency",
+                "income",
                 "cost_of_goods_sold",
+                "expenses",
                 "other_income",
                 "other_expenses",
                 "uncategorized_accounts",

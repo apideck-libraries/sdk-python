@@ -41,12 +41,10 @@ class GeneralLedgerTransactionSourceType(str, Enum, metaclass=utils.OpenEnumMeta
 
 
 class GeneralLedgerTransactionTypedDict(TypedDict):
-    source_type: Nullable[GeneralLedgerTransactionSourceType]
-    r"""The originating transaction type that produced this posting in the general ledger. Discriminates whether the entry came from an invoice, a bill, a payment, a manual journal, etc. This is the key field that distinguishes general-ledger-transactions from journal-entries (which only covers manually-captured entries). May be `null` when the upstream connector did not return an origin discriminator (e.g. Xero's single-record endpoint strips `SourceType` for every record; certain historical records also omit it). To recover a populated value, query the list endpoint."""
-    line_items: List[GeneralLedgerTransactionLineItemTypedDict]
-    r"""Lines of the transaction. Each line affects one ledger account with either a debit or a credit. The signed sum of net_amount across all lines must equal zero (double-entry invariant)."""
     id: NotRequired[str]
     r"""A unique identifier for an object."""
+    source_type: NotRequired[Nullable[GeneralLedgerTransactionSourceType]]
+    r"""The originating transaction type that produced this posting in the general ledger. Discriminates whether the entry came from an invoice, a bill, a payment, a manual journal, etc. This is the key field that distinguishes general-ledger-transactions from journal-entries (which only covers manually-captured entries). May be `null` when the upstream connector did not return an origin discriminator (e.g. Xero's single-record endpoint strips `SourceType` for every record; certain historical records also omit it). To recover a populated value, query the list endpoint."""
     source_id: NotRequired[Nullable[str]]
     r"""Identifier of the originating document in the vendor system. For example, when source_type is 'invoice', this is the id of the invoice that produced this posting. Use this id together with source_type to fetch the source document via its dedicated unified resource."""
     posted_at: NotRequired[datetime]
@@ -61,6 +59,8 @@ class GeneralLedgerTransactionTypedDict(TypedDict):
     r"""Currency Exchange Rate at the time entity was recorded/generated."""
     memo: NotRequired[Nullable[str]]
     r"""Free-text description at the header level. Typically populated when the transaction originates from a manual journal — for system-generated postings (invoice, payment, etc.) the source document carries the descriptive text."""
+    line_items: NotRequired[List[GeneralLedgerTransactionLineItemTypedDict]]
+    r"""Lines of the transaction. Each line affects one ledger account with either a debit or a credit. The signed sum of net_amount across all lines must equal zero (double-entry invariant)."""
     custom_fields: NotRequired[List[CustomFieldTypedDict]]
     updated_by: NotRequired[Nullable[str]]
     r"""The user who last updated the object."""
@@ -77,14 +77,11 @@ class GeneralLedgerTransactionTypedDict(TypedDict):
 
 
 class GeneralLedgerTransaction(BaseModel):
-    source_type: Nullable[GeneralLedgerTransactionSourceType]
-    r"""The originating transaction type that produced this posting in the general ledger. Discriminates whether the entry came from an invoice, a bill, a payment, a manual journal, etc. This is the key field that distinguishes general-ledger-transactions from journal-entries (which only covers manually-captured entries). May be `null` when the upstream connector did not return an origin discriminator (e.g. Xero's single-record endpoint strips `SourceType` for every record; certain historical records also omit it). To recover a populated value, query the list endpoint."""
-
-    line_items: List[GeneralLedgerTransactionLineItem]
-    r"""Lines of the transaction. Each line affects one ledger account with either a debit or a credit. The signed sum of net_amount across all lines must equal zero (double-entry invariant)."""
-
     id: Optional[str] = None
     r"""A unique identifier for an object."""
+
+    source_type: OptionalNullable[GeneralLedgerTransactionSourceType] = UNSET
+    r"""The originating transaction type that produced this posting in the general ledger. Discriminates whether the entry came from an invoice, a bill, a payment, a manual journal, etc. This is the key field that distinguishes general-ledger-transactions from journal-entries (which only covers manually-captured entries). May be `null` when the upstream connector did not return an origin discriminator (e.g. Xero's single-record endpoint strips `SourceType` for every record; certain historical records also omit it). To recover a populated value, query the list endpoint."""
 
     source_id: OptionalNullable[str] = UNSET
     r"""Identifier of the originating document in the vendor system. For example, when source_type is 'invoice', this is the id of the invoice that produced this posting. Use this id together with source_type to fetch the source document via its dedicated unified resource."""
@@ -106,6 +103,9 @@ class GeneralLedgerTransaction(BaseModel):
 
     memo: OptionalNullable[str] = UNSET
     r"""Free-text description at the header level. Typically populated when the transaction originates from a manual journal — for system-generated postings (invoice, payment, etc.) the source document carries the descriptive text."""
+
+    line_items: Optional[List[GeneralLedgerTransactionLineItem]] = None
+    r"""Lines of the transaction. Each line affects one ledger account with either a debit or a credit. The signed sum of net_amount across all lines must equal zero (double-entry invariant)."""
 
     custom_fields: Optional[List[CustomField]] = None
 
@@ -153,6 +153,7 @@ class GeneralLedgerTransaction(BaseModel):
         optional_fields = set(
             [
                 "id",
+                "source_type",
                 "source_id",
                 "posted_at",
                 "reference",
@@ -160,6 +161,7 @@ class GeneralLedgerTransaction(BaseModel):
                 "currency",
                 "currency_rate",
                 "memo",
+                "line_items",
                 "custom_fields",
                 "updated_by",
                 "created_by",

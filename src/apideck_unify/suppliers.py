@@ -971,11 +971,11 @@ class Suppliers(BaseSDK):
                         },
                         {
                             "connector": "quickbooks",
-                            "description": "QuickBooks only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.",
+                            "description": "QuickBooks only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.\n\nQuickBooks stores the first three lines of a supplier address. `line4` and `line5` are not saved, so put a longer street address in `line1` to `line3`.\n",
                         },
                         {
                             "connector": "intuit-enterprise-suite",
-                            "description": "Intuit Enterprise Suite only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.",
+                            "description": "Intuit Enterprise Suite only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.\n\nIntuit Enterprise Suite stores the first three lines of a supplier address. `line4` and `line5` are not saved, so put a longer street address in `line1` to `line3`.\n",
                         },
                         {
                             "connector": "microsoft-dynamics-365-business-central",
@@ -1383,11 +1383,11 @@ class Suppliers(BaseSDK):
                         },
                         {
                             "connector": "quickbooks",
-                            "description": "QuickBooks only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.",
+                            "description": "QuickBooks only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.\n\nQuickBooks stores the first three lines of a supplier address. `line4` and `line5` are not saved, so put a longer street address in `line1` to `line3`.\n",
                         },
                         {
                             "connector": "intuit-enterprise-suite",
-                            "description": "Intuit Enterprise Suite only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.",
+                            "description": "Intuit Enterprise Suite only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.\n\nIntuit Enterprise Suite stores the first three lines of a supplier address. `line4` and `line5` are not saved, so put a longer street address in `line1` to `line3`.\n",
                         },
                         {
                             "connector": "microsoft-dynamics-365-business-central",
@@ -2139,11 +2139,11 @@ class Suppliers(BaseSDK):
                         },
                         {
                             "connector": "quickbooks",
-                            "description": "QuickBooks only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.",
+                            "description": "QuickBooks only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.\n\nQuickBooks stores the first three lines of a supplier address. `line4` and `line5` are not saved, so put a longer street address in `line1` to `line3`.\n\nWhen an update includes `addresses`, QuickBooks replaces the whole stored billing address with the one you send: fields you leave out are cleared. Send the complete address. An update without `addresses` keeps the stored address.\n",
                         },
                         {
                             "connector": "intuit-enterprise-suite",
-                            "description": "Intuit Enterprise Suite only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.",
+                            "description": "Intuit Enterprise Suite only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.\n\nIntuit Enterprise Suite stores the first three lines of a supplier address. `line4` and `line5` are not saved, so put a longer street address in `line1` to `line3`.\n\nWhen an update includes `addresses`, Intuit Enterprise Suite replaces the whole stored billing address with the one you send: fields you leave out are cleared. Send the complete address. An update without `addresses` keeps the stored address.\n",
                         },
                         {
                             "connector": "freshbooks",
@@ -2525,11 +2525,11 @@ class Suppliers(BaseSDK):
                         },
                         {
                             "connector": "quickbooks",
-                            "description": "QuickBooks only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.",
+                            "description": "QuickBooks only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.\n\nQuickBooks stores the first three lines of a supplier address. `line4` and `line5` are not saved, so put a longer street address in `line1` to `line3`.\n\nWhen an update includes `addresses`, QuickBooks replaces the whole stored billing address with the one you send: fields you leave out are cleared. Send the complete address. An update without `addresses` keeps the stored address.\n",
                         },
                         {
                             "connector": "intuit-enterprise-suite",
-                            "description": "Intuit Enterprise Suite only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.",
+                            "description": "Intuit Enterprise Suite only supports a single billing address. Therefore, the first item in the addresses array will always be mapped as the billing address, regardless of its original type.\n\nIntuit Enterprise Suite stores the first three lines of a supplier address. `line4` and `line5` are not saved, so put a longer street address in `line1` to `line3`.\n\nWhen an update includes `addresses`, Intuit Enterprise Suite replaces the whole stored billing address with the one you send: fields you leave out are cleared. Send the complete address. An update without `addresses` keeps the stored address.\n",
                         },
                         {
                             "connector": "freshbooks",

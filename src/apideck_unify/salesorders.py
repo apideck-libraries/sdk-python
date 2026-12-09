@@ -133,7 +133,7 @@ class SalesOrders(BaseSDK):
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "Only draft orders are returned, and the list returns them without `line_items`: fetch a single one to get its lines. Sent and archived orders are not included. Supported filters: `number`, `customer_id` and `updated_since`.\n",
+                            "description": "Only draft orders are returned, and the list returns them without `line_items`: fetch a single one to get its lines. Sent and archived orders are not included. Supported filters: `number`, `customer_id` and `updated_since`.\nEach document carries only the customer's number: `customer` returns `id` and no `name` or `display_name`, so read the customer from `/accounting/customers/{id}`. The name printed on the document is `billing_address.name`.\n",
                         },
                         {
                             "connector": "acumatica",
@@ -367,7 +367,7 @@ class SalesOrders(BaseSDK):
                         },
                         {
                             "connector": "e-conomic",
-                            "description": "Only draft orders are returned, and the list returns them without `line_items`: fetch a single one to get its lines. Sent and archived orders are not included. Supported filters: `number`, `customer_id` and `updated_since`.\n",
+                            "description": "Only draft orders are returned, and the list returns them without `line_items`: fetch a single one to get its lines. Sent and archived orders are not included. Supported filters: `number`, `customer_id` and `updated_since`.\nEach document carries only the customer's number: `customer` returns `id` and no `name` or `display_name`, so read the customer from `/accounting/customers/{id}`. The name printed on the document is `billing_address.name`.\n",
                         },
                         {
                             "connector": "acumatica",

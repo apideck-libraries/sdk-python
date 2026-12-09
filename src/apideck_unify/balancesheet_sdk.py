@@ -161,7 +161,7 @@ class BalanceSheetSDK(BaseSDK):
                         },
                         {
                             "connector": "wave",
-                            "description": "Wave only exposes balances as of today, so the report is always as of today (`end_date` is today's date), and `filter[end_date]` or any other filter is rejected with a `400` (Unsupported Filters). Wave does not close income and expenses into an equity account, so their difference is added to equity as a computed net income line, keeping assets equal to liabilities plus equity. Archived accounts are left out.\n",
+                            "description": "Wave only exposes balances as of today, so the report is always as of today (`end_date` is today's date), and `filter[end_date]` or any other filter is rejected with a `400` (Unsupported Filters). Wave does not close income and expenses into an equity account, so their difference is added to equity as a computed net income line, keeping assets equal to liabilities plus equity apart from the foreign-exchange difference described below. Archived accounts are included when they still carry a balance, as in Wave's own report. A business with more than 500 active accounts, or more than 500 archived accounts, gets an error instead of an incomplete report. Wave's own reports revalue open foreign-currency balances at today's rate and add a calculated \"Unrealized gain/loss on foreign exchange\" line, which is not an account and is not available through Wave's API, so section totals, and assets against liabilities plus equity, can differ from Wave's report by that amount.\n",
                         },
                         {
                             "connector": "tripletex",
@@ -384,7 +384,7 @@ class BalanceSheetSDK(BaseSDK):
                         },
                         {
                             "connector": "wave",
-                            "description": "Wave only exposes balances as of today, so the report is always as of today (`end_date` is today's date), and `filter[end_date]` or any other filter is rejected with a `400` (Unsupported Filters). Wave does not close income and expenses into an equity account, so their difference is added to equity as a computed net income line, keeping assets equal to liabilities plus equity. Archived accounts are left out.\n",
+                            "description": "Wave only exposes balances as of today, so the report is always as of today (`end_date` is today's date), and `filter[end_date]` or any other filter is rejected with a `400` (Unsupported Filters). Wave does not close income and expenses into an equity account, so their difference is added to equity as a computed net income line, keeping assets equal to liabilities plus equity apart from the foreign-exchange difference described below. Archived accounts are included when they still carry a balance, as in Wave's own report. A business with more than 500 active accounts, or more than 500 archived accounts, gets an error instead of an incomplete report. Wave's own reports revalue open foreign-currency balances at today's rate and add a calculated \"Unrealized gain/loss on foreign exchange\" line, which is not an account and is not available through Wave's API, so section totals, and assets against liabilities plus equity, can differ from Wave's report by that amount.\n",
                         },
                         {
                             "connector": "tripletex",
