@@ -927,6 +927,13 @@ with Apideck(
 
 * [list](docs/sdks/eventlogs/README.md#list) - List event logs
 
+### [Webhook.WebhookConsumers](docs/sdks/webhookconsumers/README.md)
+
+* [list](docs/sdks/webhookconsumers/README.md#list) - List webhook consumers
+* [create](docs/sdks/webhookconsumers/README.md#create) - Add webhook consumers
+* [get](docs/sdks/webhookconsumers/README.md#get) - Get webhook consumer
+* [delete](docs/sdks/webhookconsumers/README.md#delete) - Remove webhook consumer
+
 ### [Webhook.Webhooks](docs/sdks/webhooks/README.md)
 
 * [list](docs/sdks/webhooks/README.md#list) - List webhook subscriptions
@@ -1158,8 +1165,8 @@ with Apideck(
 
 
 **Inherit from [`ApideckError`](./src/apideck_unify/models/apideckerror.py)**:
-* [`Unauthorized`](./src/apideck_unify/models/unauthorized.py): Unauthorized. Status code `401`. Applicable to 6 of 389 methods.*
-* [`ConflictResponse`](./src/apideck_unify/models/conflictresponse.py): Conflict — a connection already exists for the target connector. Status code `409`. Applicable to 1 of 389 methods.*
+* [`Unauthorized`](./src/apideck_unify/models/unauthorized.py): Unauthorized. Status code `401`. Applicable to 6 of 393 methods.*
+* [`ConflictResponse`](./src/apideck_unify/models/conflictresponse.py): Conflict — a connection already exists for the target connector. Status code `409`. Applicable to 3 of 393 methods.*
 * [`ResponseValidationError`](./src/apideck_unify/models/responsevalidationerror.py): Type mismatch between the response data and the expected Pydantic model. Provides access to the Pydantic validation error via the `cause` attribute.
 
 </details>
@@ -1170,16 +1177,57 @@ with Apideck(
 <!-- Start Server Selection [server] -->
 ## Server Selection
 
-### Override Server URL Per-Client
+### Select Server by Index
 
-The default server can be overridden globally by passing a URL to the `server_url: str` optional parameter when initializing the SDK client instance. For example:
+You can override the default server globally by passing a server index to the `server_idx: int` optional parameter when initializing the SDK client instance. The selected server will then be used as the default on the operations that use it. This table lists the indexes associated with the available servers:
+
+| #   | Server                         | Description |
+| --- | ------------------------------ | ----------- |
+| 0   | `https://unify.apideck.com`    | EU          |
+| 1   | `https://unify-eu.apideck.com` | EU          |
+| 2   | `https://unify-us.apideck.com` | US          |
+
+#### Example
+
 ```python
 from apideck_unify import Apideck
 import os
 
 
 with Apideck(
-    server_url="https://unify.apideck.com",
+    server_idx=0,
+    consumer_id="test-consumer",
+    app_id="dSBdXd2H6Mqwfg0atXHXYcysLJE9qyn1VwBtXHX",
+    api_key=os.getenv("APIDECK_API_KEY"),
+) as apideck:
+
+    res = apideck.accounting.tax_rates.list(raw=False, service_id="salesforce", company_id="12345", limit=20, filter_={
+        "assets": True,
+        "equity": True,
+        "expenses": True,
+        "liabilities": True,
+        "revenue": True,
+    }, pass_through={
+        "search": "San Francisco",
+    }, fields="id,updated_at")
+
+    while res is not None:
+        # Handle items
+
+        res = res.next()
+
+```
+
+### Override Server URL Per-Client
+
+The default server can also be overridden globally by passing a URL to the `server_url: str` optional parameter when initializing the SDK client instance. For example:
+```python
+from apideck_unify import Apideck
+import os
+
+
+with Apideck(
+    server_url="https://unify-us.apideck.com",
     consumer_id="test-consumer",
     app_id="dSBdXd2H6Mqwfg0atXHXYcysLJE9qyn1VwBtXHX",
     api_key=os.getenv("APIDECK_API_KEY"),

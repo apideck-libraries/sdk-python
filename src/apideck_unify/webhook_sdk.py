@@ -3,12 +3,14 @@
 from .basesdk import BaseSDK
 from .sdkconfiguration import SDKConfiguration
 from apideck_unify.eventlogs import EventLogs
+from apideck_unify.webhookconsumers import WebhookConsumers
 from apideck_unify.webhooks import Webhooks
 from typing import Optional
 
 
 class WebhookSDK(BaseSDK):
     webhooks: Webhooks
+    webhook_consumers: WebhookConsumers
     event_logs: EventLogs
 
     def __init__(
@@ -20,4 +22,7 @@ class WebhookSDK(BaseSDK):
 
     def _init_sdks(self):
         self.webhooks = Webhooks(self.sdk_configuration, parent_ref=self.parent_ref)
+        self.webhook_consumers = WebhookConsumers(
+            self.sdk_configuration, parent_ref=self.parent_ref
+        )
         self.event_logs = EventLogs(self.sdk_configuration, parent_ref=self.parent_ref)

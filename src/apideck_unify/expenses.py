@@ -796,11 +796,11 @@ class Expenses(BaseSDK):
                         },
                         {
                             "connector": "quickbooks",
-                            "description": 'The top-level `account` must be a bank or credit-card account — the payment source the money left from — not an expense account; the expense account goes on `line_items[].account`. Sending an expense account at the top level fails with `400 "Invalid account type used"` (code `6430`), an error that names neither the field nor the type it expected.\n\n`reference` and `memo` both map to the single `PrivateNote` field: only one survives a write (the other is dropped with no error), and on read both are populated from it and are always identical. Send only one. Which of the two wins on write is currently under review — do not rely on it.\n',
+                            "description": 'The top-level `account` must be a bank or credit-card account — the payment source the money left from — not an expense account; the expense account goes on `line_items[].account`. Sending an expense account at the top level fails with `400 "Invalid account type used"` (code `6430`), an error that names neither the field nor the type it expected.\n\n`reference` and `memo` both map to the single `PrivateNote` field: only one survives a write (the other is dropped with no error), and on read both are populated from it and are always identical. Send only one. When both are sent with a value, `memo` wins and `reference` is the one dropped.\n',
                         },
                         {
                             "connector": "intuit-enterprise-suite",
-                            "description": 'The top-level `account` must be a bank or credit-card account — the payment source the money left from — not an expense account; the expense account goes on `line_items[].account`. Sending an expense account at the top level fails with `400 "Invalid account type used"` (code `6430`), an error that names neither the field nor the type it expected.\n\n`reference` and `memo` both map to the single `PrivateNote` field: only one survives a write (the other is dropped with no error), and on read both are populated from it and are always identical. Send only one. Which of the two wins on write is currently under review — do not rely on it.\n',
+                            "description": 'The top-level `account` must be a bank or credit-card account — the payment source the money left from — not an expense account; the expense account goes on `line_items[].account`. Sending an expense account at the top level fails with `400 "Invalid account type used"` (code `6430`), an error that names neither the field nor the type it expected.\n\n`reference` and `memo` both map to the single `PrivateNote` field: only one survives a write (the other is dropped with no error), and on read both are populated from it and are always identical. Send only one. When both are sent with a value, `memo` wins and `reference` is the one dropped.\n',
                         },
                         {
                             "connector": "sage-intacct",
@@ -1152,11 +1152,11 @@ class Expenses(BaseSDK):
                         },
                         {
                             "connector": "quickbooks",
-                            "description": 'The top-level `account` must be a bank or credit-card account — the payment source the money left from — not an expense account; the expense account goes on `line_items[].account`. Sending an expense account at the top level fails with `400 "Invalid account type used"` (code `6430`), an error that names neither the field nor the type it expected.\n\n`reference` and `memo` both map to the single `PrivateNote` field: only one survives a write (the other is dropped with no error), and on read both are populated from it and are always identical. Send only one. Which of the two wins on write is currently under review — do not rely on it.\n',
+                            "description": 'The top-level `account` must be a bank or credit-card account — the payment source the money left from — not an expense account; the expense account goes on `line_items[].account`. Sending an expense account at the top level fails with `400 "Invalid account type used"` (code `6430`), an error that names neither the field nor the type it expected.\n\n`reference` and `memo` both map to the single `PrivateNote` field: only one survives a write (the other is dropped with no error), and on read both are populated from it and are always identical. Send only one. When both are sent with a value, `memo` wins and `reference` is the one dropped.\n',
                         },
                         {
                             "connector": "intuit-enterprise-suite",
-                            "description": 'The top-level `account` must be a bank or credit-card account — the payment source the money left from — not an expense account; the expense account goes on `line_items[].account`. Sending an expense account at the top level fails with `400 "Invalid account type used"` (code `6430`), an error that names neither the field nor the type it expected.\n\n`reference` and `memo` both map to the single `PrivateNote` field: only one survives a write (the other is dropped with no error), and on read both are populated from it and are always identical. Send only one. Which of the two wins on write is currently under review — do not rely on it.\n',
+                            "description": 'The top-level `account` must be a bank or credit-card account — the payment source the money left from — not an expense account; the expense account goes on `line_items[].account`. Sending an expense account at the top level fails with `400 "Invalid account type used"` (code `6430`), an error that names neither the field nor the type it expected.\n\n`reference` and `memo` both map to the single `PrivateNote` field: only one survives a write (the other is dropped with no error), and on read both are populated from it and are always identical. Send only one. When both are sent with a value, `memo` wins and `reference` is the one dropped.\n',
                         },
                         {
                             "connector": "sage-intacct",
@@ -1896,6 +1896,14 @@ class Expenses(BaseSDK):
                             "connector": "sage-50-us",
                             "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the expense and create it\nagain. An empty `line_items: []` is accepted and ignored.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
+                        {
+                            "connector": "quickbooks",
+                            "description": "`reference` and `memo` share the private note. An expense that already has a memo keeps it: an update that sends only `reference` changes nothing, with no error. To change the value, send `memo`.\n",
+                        },
+                        {
+                            "connector": "intuit-enterprise-suite",
+                            "description": "`reference` and `memo` share the private note. An expense that already has a memo keeps it: an update that sends only `reference` changes nothing, with no error. To change the value, send `memo`.\n",
+                        },
                     ],
                 },
             ),
@@ -2233,6 +2241,14 @@ class Expenses(BaseSDK):
                         {
                             "connector": "sage-50-us",
                             "description": '`null` or `""` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nSage 50 US cannot change or remove a line. An update with a non-empty `line_items` is refused with `400`,\nbecause Sage would add the lines again. Update only the other fields, or delete the expense and create it\nagain. An empty `line_items: []` is accepted and ignored.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
+                        },
+                        {
+                            "connector": "quickbooks",
+                            "description": "`reference` and `memo` share the private note. An expense that already has a memo keeps it: an update that sends only `reference` changes nothing, with no error. To change the value, send `memo`.\n",
+                        },
+                        {
+                            "connector": "intuit-enterprise-suite",
+                            "description": "`reference` and `memo` share the private note. An expense that already has a memo keeps it: an update that sends only `reference` changes nothing, with no error. To change the value, send `memo`.\n",
                         },
                     ],
                 },

@@ -340,6 +340,8 @@ class Webhooks(BaseSDK):
         events: Iterable[models.WebhookEventType],
         app_id: Optional[str] = None,
         description: OptionalNullable[str] = UNSET,
+        consumer_ids: Optional[Iterable[str]] = None,
+        consumer_scope: Optional[models.ConsumerScope] = None,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -362,6 +364,8 @@ class Webhooks(BaseSDK):
         :param events: The list of subscribed events for this webhook. [`*`] indicates that all events are enabled.
         :param app_id: The ID of your Unify application
         :param description: A description of the object.
+        :param consumer_ids: Consumers to link to the webhook. With `consumer_scope: included` (the default when this list is given on create, and the scope that linking sets on a webhook for all consumers), the webhook receives only the events of the linked consumers. With `consumer_scope: excluded`, it receives the events of every consumer except the linked ones. On create, not allowed with `consumer_scope: all`. Consumer ids match exactly. Adding the same consumer again has no effect. Available on Enterprise plans.
+        :param consumer_scope: Which consumers the webhook receives events for. `all`: every consumer. `included`: only the consumers linked to the webhook (see `/webhook/webhooks/{id}/consumers`); with no linked consumers, the webhook receives no events. `excluded`: every consumer except the linked ones; with no linked consumers, the webhook receives the events of every consumer. `included` and `excluded` are available on Enterprise plans.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -385,6 +389,8 @@ class Webhooks(BaseSDK):
                 status=status,
                 delivery_url=delivery_url,
                 events=utils.unmarshal(events, List[models.WebhookEventType]),
+                consumer_ids=utils.unmarshal(consumer_ids, Optional[List[str]]),
+                consumer_scope=consumer_scope,
             ),
         )
 
@@ -502,6 +508,8 @@ class Webhooks(BaseSDK):
         events: Iterable[models.WebhookEventType],
         app_id: Optional[str] = None,
         description: OptionalNullable[str] = UNSET,
+        consumer_ids: Optional[Iterable[str]] = None,
+        consumer_scope: Optional[models.ConsumerScope] = None,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -524,6 +532,8 @@ class Webhooks(BaseSDK):
         :param events: The list of subscribed events for this webhook. [`*`] indicates that all events are enabled.
         :param app_id: The ID of your Unify application
         :param description: A description of the object.
+        :param consumer_ids: Consumers to link to the webhook. With `consumer_scope: included` (the default when this list is given on create, and the scope that linking sets on a webhook for all consumers), the webhook receives only the events of the linked consumers. With `consumer_scope: excluded`, it receives the events of every consumer except the linked ones. On create, not allowed with `consumer_scope: all`. Consumer ids match exactly. Adding the same consumer again has no effect. Available on Enterprise plans.
+        :param consumer_scope: Which consumers the webhook receives events for. `all`: every consumer. `included`: only the consumers linked to the webhook (see `/webhook/webhooks/{id}/consumers`); with no linked consumers, the webhook receives no events. `excluded`: every consumer except the linked ones; with no linked consumers, the webhook receives the events of every consumer. `included` and `excluded` are available on Enterprise plans.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -547,6 +557,8 @@ class Webhooks(BaseSDK):
                 status=status,
                 delivery_url=delivery_url,
                 events=utils.unmarshal(events, List[models.WebhookEventType]),
+                consumer_ids=utils.unmarshal(consumer_ids, Optional[List[str]]),
+                consumer_scope=consumer_scope,
             ),
         )
 
@@ -932,6 +944,7 @@ class Webhooks(BaseSDK):
         status: Optional[models.Status] = None,
         delivery_url: Optional[str] = None,
         events: Optional[Iterable[models.WebhookEventType]] = None,
+        consumer_scope: Optional[models.ConsumerScope] = None,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -954,6 +967,7 @@ class Webhooks(BaseSDK):
         :param status: The status of the webhook.
         :param delivery_url: The delivery url of the webhook endpoint. The endpoint must respond within 60 seconds or the delivery is recorded as failed.
         :param events: The list of subscribed events for this webhook. [`*`] indicates that all events are enabled.
+        :param consumer_scope: Which consumers the webhook receives events for. `all`: every consumer. `included`: only the consumers linked to the webhook (see `/webhook/webhooks/{id}/consumers`); with no linked consumers, the webhook receives no events. `excluded`: every consumer except the linked ones; with no linked consumers, the webhook receives the events of every consumer. `included` and `excluded` are available on Enterprise plans.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -977,6 +991,7 @@ class Webhooks(BaseSDK):
                 status=status,
                 delivery_url=delivery_url,
                 events=utils.unmarshal(events, Optional[List[models.WebhookEventType]]),
+                consumer_scope=consumer_scope,
             ),
         )
 
@@ -1064,6 +1079,11 @@ class Webhooks(BaseSDK):
                 models.NotFoundResponseData, http_res
             )
             raise models.NotFoundResponse(response_data, http_res)
+        if utils.match_response(http_res, "409", "application/json"):
+            response_data = unmarshal_json_response(
+                models.ConflictResponseData, http_res
+            )
+            raise models.ConflictResponse(response_data, http_res)
         if utils.match_response(http_res, "422", "application/json"):
             response_data = unmarshal_json_response(
                 models.UnprocessableResponseData, http_res
@@ -1094,6 +1114,7 @@ class Webhooks(BaseSDK):
         status: Optional[models.Status] = None,
         delivery_url: Optional[str] = None,
         events: Optional[Iterable[models.WebhookEventType]] = None,
+        consumer_scope: Optional[models.ConsumerScope] = None,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -1116,6 +1137,7 @@ class Webhooks(BaseSDK):
         :param status: The status of the webhook.
         :param delivery_url: The delivery url of the webhook endpoint. The endpoint must respond within 60 seconds or the delivery is recorded as failed.
         :param events: The list of subscribed events for this webhook. [`*`] indicates that all events are enabled.
+        :param consumer_scope: Which consumers the webhook receives events for. `all`: every consumer. `included`: only the consumers linked to the webhook (see `/webhook/webhooks/{id}/consumers`); with no linked consumers, the webhook receives no events. `excluded`: every consumer except the linked ones; with no linked consumers, the webhook receives the events of every consumer. `included` and `excluded` are available on Enterprise plans.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -1139,6 +1161,7 @@ class Webhooks(BaseSDK):
                 status=status,
                 delivery_url=delivery_url,
                 events=utils.unmarshal(events, Optional[List[models.WebhookEventType]]),
+                consumer_scope=consumer_scope,
             ),
         )
 
@@ -1226,6 +1249,11 @@ class Webhooks(BaseSDK):
                 models.NotFoundResponseData, http_res
             )
             raise models.NotFoundResponse(response_data, http_res)
+        if utils.match_response(http_res, "409", "application/json"):
+            response_data = unmarshal_json_response(
+                models.ConflictResponseData, http_res
+            )
+            raise models.ConflictResponse(response_data, http_res)
         if utils.match_response(http_res, "422", "application/json"):
             response_data = unmarshal_json_response(
                 models.UnprocessableResponseData, http_res
