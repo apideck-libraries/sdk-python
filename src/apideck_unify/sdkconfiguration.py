@@ -18,6 +18,11 @@ from typing import Callable, Dict, Optional, Tuple, Union
 
 SERVERS = [
     "https://unify.apideck.com",
+    # EU
+    "https://unify-eu.apideck.com",
+    # EU
+    "https://unify-us.apideck.com",
+    # US
 ]
 """Contains the list of servers available to the SDK"""
 

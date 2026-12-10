@@ -1621,6 +1621,14 @@ if TYPE_CHECKING:
         ActivityAttendeeTypedDict,
     )
     from .address import Address, AddressTypedDict, Type
+    from .addwebhookconsumersrequest import (
+        AddWebhookConsumersRequest,
+        AddWebhookConsumersRequestTypedDict,
+    )
+    from .addwebhookconsumersresponse import (
+        AddWebhookConsumersResponse,
+        AddWebhookConsumersResponseTypedDict,
+    )
     from .agedcreditors import AgedCreditors, AgedCreditorsTypedDict
     from .ageddebtors import AgedDebtors, AgedDebtorsTypedDict
     from .agedreportfilter import AgedReportFilter, AgedReportFilterTypedDict
@@ -2305,6 +2313,7 @@ if TYPE_CHECKING:
         ConsumerRequestCountsInDateRangeResponseDataTypedDict,
         ConsumerRequestCountsInDateRangeResponseTypedDict,
     )
+    from .consumerscope import ConsumerScope
     from .consumersfilter import ConsumersFilter, ConsumersFilterTypedDict
     from .contact import (
         Contact,
@@ -3306,6 +3315,10 @@ if TYPE_CHECKING:
         DeleteUploadSessionResponseTypedDict,
     )
     from .deleteuserresponse import DeleteUserResponse, DeleteUserResponseTypedDict
+    from .deletewebhookconsumerresponse import (
+        DeleteWebhookConsumerResponse,
+        DeleteWebhookConsumerResponseTypedDict,
+    )
     from .deletewebhookresponse import (
         DeleteWebhookResponse,
         DeleteWebhookResponseTypedDict,
@@ -4361,6 +4374,14 @@ if TYPE_CHECKING:
     )
     from .getuserresponse import GetUserResponse, GetUserResponseTypedDict
     from .getusersresponse import GetUsersResponse, GetUsersResponseTypedDict
+    from .getwebhookconsumerresponse import (
+        GetWebhookConsumerResponse,
+        GetWebhookConsumerResponseTypedDict,
+    )
+    from .getwebhookconsumersresponse import (
+        GetWebhookConsumersResponse,
+        GetWebhookConsumersResponseTypedDict,
+    )
     from .getwebhookeventlogsresponse import (
         GetWebhookEventLogsResponse,
         GetWebhookEventLogsResponseTypedDict,
@@ -5962,6 +5983,38 @@ if TYPE_CHECKING:
         WebhookEventLogsAllResponse,
         WebhookEventLogsAllResponseTypedDict,
     )
+    from .webhook_webhookconsumersaddop import (
+        WebhookWebhookConsumersAddGlobals,
+        WebhookWebhookConsumersAddGlobalsTypedDict,
+        WebhookWebhookConsumersAddRequest,
+        WebhookWebhookConsumersAddRequestTypedDict,
+        WebhookWebhookConsumersAddResponse,
+        WebhookWebhookConsumersAddResponseTypedDict,
+    )
+    from .webhook_webhookconsumersallop import (
+        WebhookWebhookConsumersAllGlobals,
+        WebhookWebhookConsumersAllGlobalsTypedDict,
+        WebhookWebhookConsumersAllRequest,
+        WebhookWebhookConsumersAllRequestTypedDict,
+        WebhookWebhookConsumersAllResponse,
+        WebhookWebhookConsumersAllResponseTypedDict,
+    )
+    from .webhook_webhookconsumersdeleteop import (
+        WebhookWebhookConsumersDeleteGlobals,
+        WebhookWebhookConsumersDeleteGlobalsTypedDict,
+        WebhookWebhookConsumersDeleteRequest,
+        WebhookWebhookConsumersDeleteRequestTypedDict,
+        WebhookWebhookConsumersDeleteResponse,
+        WebhookWebhookConsumersDeleteResponseTypedDict,
+    )
+    from .webhook_webhookconsumersoneop import (
+        WebhookWebhookConsumersOneGlobals,
+        WebhookWebhookConsumersOneGlobalsTypedDict,
+        WebhookWebhookConsumersOneRequest,
+        WebhookWebhookConsumersOneRequestTypedDict,
+        WebhookWebhookConsumersOneResponse,
+        WebhookWebhookConsumersOneResponseTypedDict,
+    )
     from .webhook_webhooksaddop import (
         WebhookWebhooksAddGlobals,
         WebhookWebhooksAddGlobalsTypedDict,
@@ -6002,6 +6055,7 @@ if TYPE_CHECKING:
         WebhookWebhooksUpdateResponse,
         WebhookWebhooksUpdateResponseTypedDict,
     )
+    from .webhookconsumer import WebhookConsumer, WebhookConsumerTypedDict
     from .webhookeventlog import (
         Attempts,
         AttemptsTypedDict,
@@ -7258,6 +7312,10 @@ __all__ = [
     "ActivityInputTypedDict",
     "ActivityType",
     "ActivityTypedDict",
+    "AddWebhookConsumersRequest",
+    "AddWebhookConsumersRequestTypedDict",
+    "AddWebhookConsumersResponse",
+    "AddWebhookConsumersResponseTypedDict",
     "Address",
     "AddressTypedDict",
     "Addresses",
@@ -7751,6 +7809,7 @@ __all__ = [
     "ConsumerRequestCountsInDateRangeResponseData",
     "ConsumerRequestCountsInDateRangeResponseDataTypedDict",
     "ConsumerRequestCountsInDateRangeResponseTypedDict",
+    "ConsumerScope",
     "ConsumerTypedDict",
     "ConsumersFilter",
     "ConsumersFilterTypedDict",
@@ -8442,6 +8501,8 @@ __all__ = [
     "DeleteUploadSessionResponseTypedDict",
     "DeleteUserResponse",
     "DeleteUserResponseTypedDict",
+    "DeleteWebhookConsumerResponse",
+    "DeleteWebhookConsumerResponseTypedDict",
     "DeleteWebhookResponse",
     "DeleteWebhookResponseTypedDict",
     "Department",
@@ -9240,6 +9301,10 @@ __all__ = [
     "GetUserResponseTypedDict",
     "GetUsersResponse",
     "GetUsersResponseTypedDict",
+    "GetWebhookConsumerResponse",
+    "GetWebhookConsumerResponseTypedDict",
+    "GetWebhookConsumersResponse",
+    "GetWebhookConsumersResponseTypedDict",
     "GetWebhookEventLogsResponse",
     "GetWebhookEventLogsResponseTypedDict",
     "GetWebhookResponse",
@@ -10521,6 +10586,8 @@ __all__ = [
     "Warnings",
     "WarningsTypedDict",
     "Webhook",
+    "WebhookConsumer",
+    "WebhookConsumerTypedDict",
     "WebhookEventLog",
     "WebhookEventLogService",
     "WebhookEventLogServiceTypedDict",
@@ -10543,6 +10610,30 @@ __all__ = [
     "WebhookSupportResourcesTypedDict",
     "WebhookSupportTypedDict",
     "WebhookTypedDict",
+    "WebhookWebhookConsumersAddGlobals",
+    "WebhookWebhookConsumersAddGlobalsTypedDict",
+    "WebhookWebhookConsumersAddRequest",
+    "WebhookWebhookConsumersAddRequestTypedDict",
+    "WebhookWebhookConsumersAddResponse",
+    "WebhookWebhookConsumersAddResponseTypedDict",
+    "WebhookWebhookConsumersAllGlobals",
+    "WebhookWebhookConsumersAllGlobalsTypedDict",
+    "WebhookWebhookConsumersAllRequest",
+    "WebhookWebhookConsumersAllRequestTypedDict",
+    "WebhookWebhookConsumersAllResponse",
+    "WebhookWebhookConsumersAllResponseTypedDict",
+    "WebhookWebhookConsumersDeleteGlobals",
+    "WebhookWebhookConsumersDeleteGlobalsTypedDict",
+    "WebhookWebhookConsumersDeleteRequest",
+    "WebhookWebhookConsumersDeleteRequestTypedDict",
+    "WebhookWebhookConsumersDeleteResponse",
+    "WebhookWebhookConsumersDeleteResponseTypedDict",
+    "WebhookWebhookConsumersOneGlobals",
+    "WebhookWebhookConsumersOneGlobalsTypedDict",
+    "WebhookWebhookConsumersOneRequest",
+    "WebhookWebhookConsumersOneRequestTypedDict",
+    "WebhookWebhookConsumersOneResponse",
+    "WebhookWebhookConsumersOneResponseTypedDict",
     "WebhookWebhooksAddGlobals",
     "WebhookWebhooksAddGlobalsTypedDict",
     "WebhookWebhooksAddRequest",
@@ -11793,6 +11884,10 @@ _dynamic_imports: dict[str, str] = {
     "Address": ".address",
     "AddressTypedDict": ".address",
     "Type": ".address",
+    "AddWebhookConsumersRequest": ".addwebhookconsumersrequest",
+    "AddWebhookConsumersRequestTypedDict": ".addwebhookconsumersrequest",
+    "AddWebhookConsumersResponse": ".addwebhookconsumersresponse",
+    "AddWebhookConsumersResponseTypedDict": ".addwebhookconsumersresponse",
     "AgedCreditors": ".agedcreditors",
     "AgedCreditorsTypedDict": ".agedcreditors",
     "AgedDebtors": ".ageddebtors",
@@ -12342,6 +12437,7 @@ _dynamic_imports: dict[str, str] = {
     "ConsumerRequestCountsInDateRangeResponseData": ".consumerrequestcountsindaterangeresponse",
     "ConsumerRequestCountsInDateRangeResponseDataTypedDict": ".consumerrequestcountsindaterangeresponse",
     "ConsumerRequestCountsInDateRangeResponseTypedDict": ".consumerrequestcountsindaterangeresponse",
+    "ConsumerScope": ".consumerscope",
     "ConsumersFilter": ".consumersfilter",
     "ConsumersFilterTypedDict": ".consumersfilter",
     "Contact": ".contact",
@@ -13019,6 +13115,8 @@ _dynamic_imports: dict[str, str] = {
     "DeleteUploadSessionResponseTypedDict": ".deleteuploadsessionresponse",
     "DeleteUserResponse": ".deleteuserresponse",
     "DeleteUserResponseTypedDict": ".deleteuserresponse",
+    "DeleteWebhookConsumerResponse": ".deletewebhookconsumerresponse",
+    "DeleteWebhookConsumerResponseTypedDict": ".deletewebhookconsumerresponse",
     "DeleteWebhookResponse": ".deletewebhookresponse",
     "DeleteWebhookResponseTypedDict": ".deletewebhookresponse",
     "Department": ".department",
@@ -13794,6 +13892,10 @@ _dynamic_imports: dict[str, str] = {
     "GetUserResponseTypedDict": ".getuserresponse",
     "GetUsersResponse": ".getusersresponse",
     "GetUsersResponseTypedDict": ".getusersresponse",
+    "GetWebhookConsumerResponse": ".getwebhookconsumerresponse",
+    "GetWebhookConsumerResponseTypedDict": ".getwebhookconsumerresponse",
+    "GetWebhookConsumersResponse": ".getwebhookconsumersresponse",
+    "GetWebhookConsumersResponseTypedDict": ".getwebhookconsumersresponse",
     "GetWebhookEventLogsResponse": ".getwebhookeventlogsresponse",
     "GetWebhookEventLogsResponseTypedDict": ".getwebhookeventlogsresponse",
     "GetWebhookResponse": ".getwebhookresponse",
@@ -15066,6 +15168,30 @@ _dynamic_imports: dict[str, str] = {
     "WebhookEventLogsAllRequestTypedDict": ".webhook_eventlogsallop",
     "WebhookEventLogsAllResponse": ".webhook_eventlogsallop",
     "WebhookEventLogsAllResponseTypedDict": ".webhook_eventlogsallop",
+    "WebhookWebhookConsumersAddGlobals": ".webhook_webhookconsumersaddop",
+    "WebhookWebhookConsumersAddGlobalsTypedDict": ".webhook_webhookconsumersaddop",
+    "WebhookWebhookConsumersAddRequest": ".webhook_webhookconsumersaddop",
+    "WebhookWebhookConsumersAddRequestTypedDict": ".webhook_webhookconsumersaddop",
+    "WebhookWebhookConsumersAddResponse": ".webhook_webhookconsumersaddop",
+    "WebhookWebhookConsumersAddResponseTypedDict": ".webhook_webhookconsumersaddop",
+    "WebhookWebhookConsumersAllGlobals": ".webhook_webhookconsumersallop",
+    "WebhookWebhookConsumersAllGlobalsTypedDict": ".webhook_webhookconsumersallop",
+    "WebhookWebhookConsumersAllRequest": ".webhook_webhookconsumersallop",
+    "WebhookWebhookConsumersAllRequestTypedDict": ".webhook_webhookconsumersallop",
+    "WebhookWebhookConsumersAllResponse": ".webhook_webhookconsumersallop",
+    "WebhookWebhookConsumersAllResponseTypedDict": ".webhook_webhookconsumersallop",
+    "WebhookWebhookConsumersDeleteGlobals": ".webhook_webhookconsumersdeleteop",
+    "WebhookWebhookConsumersDeleteGlobalsTypedDict": ".webhook_webhookconsumersdeleteop",
+    "WebhookWebhookConsumersDeleteRequest": ".webhook_webhookconsumersdeleteop",
+    "WebhookWebhookConsumersDeleteRequestTypedDict": ".webhook_webhookconsumersdeleteop",
+    "WebhookWebhookConsumersDeleteResponse": ".webhook_webhookconsumersdeleteop",
+    "WebhookWebhookConsumersDeleteResponseTypedDict": ".webhook_webhookconsumersdeleteop",
+    "WebhookWebhookConsumersOneGlobals": ".webhook_webhookconsumersoneop",
+    "WebhookWebhookConsumersOneGlobalsTypedDict": ".webhook_webhookconsumersoneop",
+    "WebhookWebhookConsumersOneRequest": ".webhook_webhookconsumersoneop",
+    "WebhookWebhookConsumersOneRequestTypedDict": ".webhook_webhookconsumersoneop",
+    "WebhookWebhookConsumersOneResponse": ".webhook_webhookconsumersoneop",
+    "WebhookWebhookConsumersOneResponseTypedDict": ".webhook_webhookconsumersoneop",
     "WebhookWebhooksAddGlobals": ".webhook_webhooksaddop",
     "WebhookWebhooksAddGlobalsTypedDict": ".webhook_webhooksaddop",
     "WebhookWebhooksAddRequest": ".webhook_webhooksaddop",
@@ -15096,6 +15222,8 @@ _dynamic_imports: dict[str, str] = {
     "WebhookWebhooksUpdateRequestTypedDict": ".webhook_webhooksupdateop",
     "WebhookWebhooksUpdateResponse": ".webhook_webhooksupdateop",
     "WebhookWebhooksUpdateResponseTypedDict": ".webhook_webhooksupdateop",
+    "WebhookConsumer": ".webhookconsumer",
+    "WebhookConsumerTypedDict": ".webhookconsumer",
     "Attempts": ".webhookeventlog",
     "AttemptsTypedDict": ".webhookeventlog",
     "WebhookEventLog": ".webhookeventlog",
