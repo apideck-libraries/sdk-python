@@ -84,7 +84,7 @@ class FileStorageFilesSearchRequestTypedDict(TypedDict):
     app_id: NotRequired[str]
     r"""The ID of your Unify application"""
     service_id: NotRequired[str]
-    r"""Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API."""
+    r"""Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections."""
     pass_through_param: NotRequired[Dict[str, Any]]
     r"""Optional unmapped key/values that will be passed through to downstream as query parameters. Ie: ?pass_through[search]=leads becomes ?search=leads"""
     fields: NotRequired[Nullable[str]]
@@ -124,7 +124,7 @@ class FileStorageFilesSearchRequest(BaseModel):
         pydantic.Field(alias="x-apideck-service-id"),
         FieldMetadata(header=HeaderMetadata(style="simple", explode=False)),
     ] = None
-    r"""Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API."""
+    r"""Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections."""
 
     pass_through_param: Annotated[
         Optional[Dict[str, Any]],

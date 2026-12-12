@@ -86,7 +86,7 @@ class AccountingPaymentMethodsOneRequestTypedDict(TypedDict):
     app_id: NotRequired[str]
     r"""The ID of your Unify application"""
     service_id: NotRequired[str]
-    r"""Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API."""
+    r"""Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections."""
     raw: NotRequired[bool]
     r"""Include raw response. Mostly used for debugging purposes"""
     fields: NotRequired[Nullable[str]]
@@ -118,7 +118,7 @@ class AccountingPaymentMethodsOneRequest(BaseModel):
         pydantic.Field(alias="x-apideck-service-id"),
         FieldMetadata(header=HeaderMetadata(style="simple", explode=False)),
     ] = None
-    r"""Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API."""
+    r"""Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections."""
 
     raw: Annotated[
         Optional[bool],

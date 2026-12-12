@@ -40,7 +40,7 @@ class Bills(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -280,6 +280,10 @@ class Bills(BaseSDK):
                             "description": "`filter[bill_number]` and `filter[reference]` are exact matches on Xero's `InvoiceNumber`\nand `Reference` respectively. The comparison is case-insensitive (`filter[bill_number]=inv-01`\nmatches `INV-01`) but otherwise literal, so surrounding whitespace has to match too.\n\nXero does not enforce unique bill numbers, so `filter[bill_number]` can return more than one\nbill. When using it to verify whether a create that timed out (`outcome: uncertain`) was\npersisted, compare `supplier.id`, `total` or `reference` on the matches rather than assuming\na single hit. Combine with `filter[updated_since]` to narrow the window; the two are ANDed.\n\nWithout a filter or sort, Xero returns bills oldest-updated first, so a bill created moments\nago appears on the **last** page rather than the first. To find recent bills, use\n`filter[bill_number]`/`filter[reference]`, or `sort[by]=updated_at&sort[direction]=desc`.\n",
                         },
                         {
+                            "connector": "oracle-fusion",
+                            "description": "On a list, each bill's `line_items` and installments are capped at the request's `limit`: asking for 5\nbills returns at most 5 lines per bill, while `total` always describes the whole bill. When a bill's\nlines may be incomplete, `sub_total` and `total_tax` are left out for that bill, and `balance` is left\nout when its installments may be incomplete. The response then carries a `truncated_child_collection`\nentry in `meta.warnings` naming the field. Fetch the bill by id for the complete set: that read returns\nup to 500 lines and 500 installments. Above 500 it is itself partial and carries the same warning.\n",
+                        },
+                        {
                             "connector": "e-conomic",
                             "description": "The list returns the bills that are still drafts in e-conomic's daybooks, from every daybook. Bills that are booked are not returned. Filters and sort are not supported.\n\nEach page reads every daybook again: for every page, one request to e-conomic per daybook, and one more for each 1,000 drafts in a daybook. If the bill that ended a page is deleted or booked before you request the next page, the next page starts again from the first bill, so bills that you already received are returned again.\n",
                         },
@@ -404,7 +408,7 @@ class Bills(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -642,6 +646,10 @@ class Bills(BaseSDK):
                         {
                             "connector": "xero",
                             "description": "`filter[bill_number]` and `filter[reference]` are exact matches on Xero's `InvoiceNumber`\nand `Reference` respectively. The comparison is case-insensitive (`filter[bill_number]=inv-01`\nmatches `INV-01`) but otherwise literal, so surrounding whitespace has to match too.\n\nXero does not enforce unique bill numbers, so `filter[bill_number]` can return more than one\nbill. When using it to verify whether a create that timed out (`outcome: uncertain`) was\npersisted, compare `supplier.id`, `total` or `reference` on the matches rather than assuming\na single hit. Combine with `filter[updated_since]` to narrow the window; the two are ANDed.\n\nWithout a filter or sort, Xero returns bills oldest-updated first, so a bill created moments\nago appears on the **last** page rather than the first. To find recent bills, use\n`filter[bill_number]`/`filter[reference]`, or `sort[by]=updated_at&sort[direction]=desc`.\n",
+                        },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "On a list, each bill's `line_items` and installments are capped at the request's `limit`: asking for 5\nbills returns at most 5 lines per bill, while `total` always describes the whole bill. When a bill's\nlines may be incomplete, `sub_total` and `total_tax` are left out for that bill, and `balance` is left\nout when its installments may be incomplete. The response then carries a `truncated_child_collection`\nentry in `meta.warnings` naming the field. Fetch the bill by id for the complete set: that read returns\nup to 500 lines and 500 installments. Above 500 it is itself partial and carries the same warning.\n",
                         },
                         {
                             "connector": "e-conomic",
@@ -841,7 +849,7 @@ class Bills(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param idempotency_key: A unique key you generate for one create or update, to make retrying it safe. If the request times out or fails with an uncertain outcome, resend it with the same key and the same body: the record is created, or the update applied, at most once. Keys are 1-255 printable ASCII characters (a UUID is recommended) and are accepted bare or as a quoted string. A key is remembered for 24 hours from its first use, or for the connector's own deduplication window where that is shorter (Xero: 6 minutes; Sage Intacct REST and e-conomic: 1 hour); after that, the same key is treated as a new request, so retry within the window. Some connectors also replay an error to retries with the same key: if retries keep returning the same error, check whether the record exists before sending it again with a new key. Reusing a key with a different body returns 422, and retrying while the first attempt is still running returns 409. A key is bound to its first request even if that request was rejected, so after fixing a rejected body, send it with a new key. Connectors that cannot honour the key on this operation reject the request with 400 instead of writing unprotected.
         :param display_id: Id to be displayed.
         :param bill_number: Reference to supplier bill number
@@ -1158,6 +1166,10 @@ class Bills(BaseSDK):
                             "connector": "sage-50-us",
                             "description": "Sage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:\ntrue` is refused with `400`.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total` and `total` from the line amounts, and `total_tax` is not returned. The `sub_total`,\n`total_tax` and `total` in the request are not stored.\n\nSage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the\naccounts payable account. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": '`total` must include tax. Send the tax-inclusive total, or send `total_tax` and the total is the\nsum of the line items plus `total_tax`. Oracle Fusion calculates the tax itself when the bill is\nvalidated, and puts the bill on a "Line variance" hold if `total` does not equal the line items\nplus that tax. Without `total` and `total_tax`, the total is the sum of the line items, which\nis correct only for an untaxed bill. A `total` below the sum of the line items, or one that does\nnot equal the line items plus `total_tax`, is rejected with `400`.\n\nA line matched to a purchase order needs `purchase_order.id`. `purchase_order.line_id` and\n`purchase_order.line_number` name the order line; if you send both, they must name the same\nline.\n\nBills are created unvalidated and read as `draft` until they are validated in Oracle Fusion.\n',
+                        },
                     ],
                 },
             ),
@@ -1321,7 +1333,7 @@ class Bills(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param idempotency_key: A unique key you generate for one create or update, to make retrying it safe. If the request times out or fails with an uncertain outcome, resend it with the same key and the same body: the record is created, or the update applied, at most once. Keys are 1-255 printable ASCII characters (a UUID is recommended) and are accepted bare or as a quoted string. A key is remembered for 24 hours from its first use, or for the connector's own deduplication window where that is shorter (Xero: 6 minutes; Sage Intacct REST and e-conomic: 1 hour); after that, the same key is treated as a new request, so retry within the window. Some connectors also replay an error to retries with the same key: if retries keep returning the same error, check whether the record exists before sending it again with a new key. Reusing a key with a different body returns 422, and retrying while the first attempt is still running returns 409. A key is bound to its first request even if that request was rejected, so after fixing a rejected body, send it with a new key. Connectors that cannot honour the key on this operation reject the request with 400 instead of writing unprotected.
         :param display_id: Id to be displayed.
         :param bill_number: Reference to supplier bill number
@@ -1638,6 +1650,10 @@ class Bills(BaseSDK):
                             "connector": "sage-50-us",
                             "description": "Sage 50 US bills and purchase orders carry no sales tax, and their prices are tax-exclusive. `tax_inclusive:\ntrue` is refused with `400`.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage computes `sub_total` and `total` from the line amounts, and `total_tax` is not returned. The `sub_total`,\n`total_tax` and `total` in the request are not stored.\n\nSage 50 US does not check the class of the account in `ledger_account`. It accepts any ledger account as the\naccounts payable account. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": '`total` must include tax. Send the tax-inclusive total, or send `total_tax` and the total is the\nsum of the line items plus `total_tax`. Oracle Fusion calculates the tax itself when the bill is\nvalidated, and puts the bill on a "Line variance" hold if `total` does not equal the line items\nplus that tax. Without `total` and `total_tax`, the total is the sum of the line items, which\nis correct only for an untaxed bill. A `total` below the sum of the line items, or one that does\nnot equal the line items plus `total_tax`, is rejected with `400`.\n\nA line matched to a purchase order needs `purchase_order.id`. `purchase_order.line_id` and\n`purchase_order.line_number` name the order line; if you send both, they must name the same\nline.\n\nBills are created unvalidated and read as `draft` until they are validated in Oracle Fusion.\n',
+                        },
                     ],
                 },
             ),
@@ -1722,7 +1738,7 @@ class Bills(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1941,7 +1957,7 @@ class Bills(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -2239,7 +2255,7 @@ class Bills(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param display_id: Id to be displayed.
         :param bill_number: Reference to supplier bill number
@@ -2655,7 +2671,7 @@ class Bills(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param display_id: Id to be displayed.
         :param bill_number: Reference to supplier bill number
@@ -2990,7 +3006,7 @@ class Bills(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -3090,6 +3106,10 @@ class Bills(BaseSDK):
                             "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                         {
+                            "connector": "oracle-fusion",
+                            "description": "Only a draft bill (one that is not validated yet) can be deleted. A validated bill, or one that\nneeds revalidation, returns a `400`: cancel it in Oracle Fusion instead. A draft with a line matched\nto a purchase order also returns a `400` from Oracle Fusion. When the connection sets a business\nunit for bills, a bill in another business unit returns a `404`.\n",
+                        },
+                        {
                             "connector": "e-conomic",
                             "description": "Only a draft bill can be deleted. A booked bill returns `400` and nothing is deleted.\n\nThe delete removes the lines of the bill one by one. If it fails part-way, it returns an error and the bill keeps the lines that are left: send the same delete again to remove them. A bill with many lines can also pass the request time limit; the delete then times out and the bill keeps the lines that are left. Send the same delete again. A bill that also holds lines of another kind (for example journal entry lines) returns `400` and nothing is deleted; delete it in e-conomic.\n",
                         },
@@ -3175,7 +3195,7 @@ class Bills(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -3275,6 +3295,10 @@ class Bills(BaseSDK):
                             "description": "A write runs in Sage 50 on the customer's Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
                         {
+                            "connector": "oracle-fusion",
+                            "description": "Only a draft bill (one that is not validated yet) can be deleted. A validated bill, or one that\nneeds revalidation, returns a `400`: cancel it in Oracle Fusion instead. A draft with a line matched\nto a purchase order also returns a `400` from Oracle Fusion. When the connection sets a business\nunit for bills, a bill in another business unit returns a `404`.\n",
+                        },
+                        {
                             "connector": "e-conomic",
                             "description": "Only a draft bill can be deleted. A booked bill returns `400` and nothing is deleted.\n\nThe delete removes the lines of the bill one by one. If it fails part-way, it returns an error and the bill keeps the lines that are left: send the same delete again to remove them. A bill with many lines can also pass the request time limit; the delete then times out and the bill keeps the lines that are left. Send the same delete again. A bill that also holds lines of another kind (for example journal entry lines) returns `400` and nothing is deleted; delete it in e-conomic.\n",
                         },
@@ -3365,7 +3389,7 @@ class Bills(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -3551,7 +3575,7 @@ class Bills(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method

@@ -40,7 +40,7 @@ class BillPayments(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -232,6 +232,10 @@ class BillPayments(BaseSDK):
                             "description": "Bill payments are read from Exact Online's cash-flow area, so the Exact Online app registration\nneeds read access to it (the `financial.cashflow` scope, set in the app's Data & Security\nReview). Without it, every call returns a 403 `AppScopeViolated` error while the connection\nstill shows as Connected and other resources keep working. Invoice `balance` is derived from\nthe same area and comes back `null` in that case.\n",
                         },
                         {
+                            "connector": "oracle-fusion",
+                            "description": "On a list, each payment's `allocations` are capped at the request's `limit`: asking for 5 payments\nreturns at most 5 allocations per payment. When a payment's allocations may be incomplete, the response\ncarries a `truncated_child_collection` entry in `meta.warnings`. Fetch the payment by id for the\ncomplete set, up to 500 allocations.\n",
+                        },
+                        {
                             "connector": "e-conomic",
                             "description": "The list returns the bill payments that are still drafts in e-conomic's daybooks, from every daybook. Bill payments that are booked are not returned. Filters and sort are not supported.\n\nEach page reads every daybook again: for every page, one request to e-conomic per daybook, and one more for each 1,000 drafts in a daybook. If the bill payment that ended a page is deleted or booked before you request the next page, the next page starts again from the first bill payment, so bill payments that you already received are returned again.\n",
                         },
@@ -356,7 +360,7 @@ class BillPayments(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -546,6 +550,10 @@ class BillPayments(BaseSDK):
                         {
                             "connector": "exact-online-uk",
                             "description": "Bill payments are read from Exact Online's cash-flow area, so the Exact Online app registration\nneeds read access to it (the `financial.cashflow` scope, set in the app's Data & Security\nReview). Without it, every call returns a 403 `AppScopeViolated` error while the connection\nstill shows as Connected and other resources keep working. Invoice `balance` is derived from\nthe same area and comes back `null` in that case.\n",
+                        },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "On a list, each payment's `allocations` are capped at the request's `limit`: asking for 5 payments\nreturns at most 5 allocations per payment. When a payment's allocations may be incomplete, the response\ncarries a `truncated_child_collection` entry in `meta.warnings`. Fetch the payment by id for the\ncomplete set, up to 500 allocations.\n",
                         },
                         {
                             "connector": "e-conomic",
@@ -713,7 +721,7 @@ class BillPayments(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param idempotency_key: A unique key you generate for one create or update, to make retrying it safe. If the request times out or fails with an uncertain outcome, resend it with the same key and the same body: the record is created, or the update applied, at most once. Keys are 1-255 printable ASCII characters (a UUID is recommended) and are accepted bare or as a quoted string. A key is remembered for 24 hours from its first use, or for the connector's own deduplication window where that is shorter (Xero: 6 minutes; Sage Intacct REST and e-conomic: 1 hour); after that, the same key is treated as a new request, so retry within the window. Some connectors also replay an error to retries with the same key: if retries keep returning the same error, check whether the record exists before sending it again with a new key. Reusing a key with a different body returns 422, and retrying while the first attempt is still running returns 409. A key is bound to its first request even if that request was rejected, so after fixing a rejected body, send it with a new key. Connectors that cannot honour the key on this operation reject the request with 400 instead of writing unprotected.
         :param currency: Indicates the associated currency for an amount of money. Values correspond to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217).
@@ -942,6 +950,10 @@ class BillPayments(BaseSDK):
                             "connector": "sage-50-us",
                             "description": "An allocation that is larger than the balance of its bill is refused with `400`: overpayment is not supported.\n\nThe balance comes from the synced copy of the company, which is refreshed every few minutes. A payment does\nnot change the stored balance before the next refresh. Until then, a second payment on the same bill is\nchecked against the balance before the first payment. After a payment on the bill is deleted or reduced, a\npayment up to the new balance can be refused with `400`. Send it again after the next refresh.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash\naccount. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "`payment_method` is recorded as the Oracle payment method: `ach`, `bank_transfer` and `rtp`\nbecome EFT, `wire` becomes WIRE and `check` becomes CHECK. The codes CHECK, EFT and WIRE are also\naccepted as is. A payment method the Oracle pod defines can be sent only when it is the\nconnection's configured method (the `payment_method_code` and `payment_method_name` settings),\nbecause Oracle needs its name; another one is rejected with `400`. Without `payment_method`,\nthe connection's default method is used. A value with no Oracle method, such as `card` or\n`cash`, is rejected with `400`.\n\nThe payment process profile set on the connection must allow the method. Oracle otherwise\nrejects the payment with AP-810667.\n",
+                        },
                     ],
                 },
             ),
@@ -1073,7 +1085,7 @@ class BillPayments(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param idempotency_key: A unique key you generate for one create or update, to make retrying it safe. If the request times out or fails with an uncertain outcome, resend it with the same key and the same body: the record is created, or the update applied, at most once. Keys are 1-255 printable ASCII characters (a UUID is recommended) and are accepted bare or as a quoted string. A key is remembered for 24 hours from its first use, or for the connector's own deduplication window where that is shorter (Xero: 6 minutes; Sage Intacct REST and e-conomic: 1 hour); after that, the same key is treated as a new request, so retry within the window. Some connectors also replay an error to retries with the same key: if retries keep returning the same error, check whether the record exists before sending it again with a new key. Reusing a key with a different body returns 422, and retrying while the first attempt is still running returns 409. A key is bound to its first request even if that request was rejected, so after fixing a rejected body, send it with a new key. Connectors that cannot honour the key on this operation reject the request with 400 instead of writing unprotected.
         :param currency: Indicates the associated currency for an amount of money. Values correspond to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217).
@@ -1302,6 +1314,10 @@ class BillPayments(BaseSDK):
                             "connector": "sage-50-us",
                             "description": "An allocation that is larger than the balance of its bill is refused with `400`: overpayment is not supported.\n\nThe balance comes from the synced copy of the company, which is refreshed every few minutes. A payment does\nnot change the stored balance before the next refresh. Until then, a second payment on the same bill is\nchecked against the balance before the first payment. After a payment on the bill is deleted or reduced, a\npayment up to the new balance can be refused with `400`. Send it again after the next refresh.\n\nSage 50 US works only in US dollars. `currency` is not stored, and every amount reads back as `USD`.\n\nSage 50 US does not check the class of the account in `account`. It accepts any ledger account as the cash\naccount. Send an account of the correct class.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "`payment_method` is recorded as the Oracle payment method: `ach`, `bank_transfer` and `rtp`\nbecome EFT, `wire` becomes WIRE and `check` becomes CHECK. The codes CHECK, EFT and WIRE are also\naccepted as is. A payment method the Oracle pod defines can be sent only when it is the\nconnection's configured method (the `payment_method_code` and `payment_method_name` settings),\nbecause Oracle needs its name; another one is rejected with `400`. Without `payment_method`,\nthe connection's default method is used. A value with no Oracle method, such as `card` or\n`cash`, is rejected with `400`.\n\nThe payment process profile set on the connection must allow the method. Oracle otherwise\nrejects the payment with AP-810667.\n",
+                        },
                     ],
                 },
             ),
@@ -1386,7 +1402,7 @@ class BillPayments(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1569,7 +1585,7 @@ class BillPayments(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1796,7 +1812,7 @@ class BillPayments(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param currency: Indicates the associated currency for an amount of money. Values correspond to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217).
         :param currency_rate: Currency Exchange Rate at the time entity was recorded/generated.
@@ -2094,7 +2110,7 @@ class BillPayments(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param currency: Indicates the associated currency for an amount of money. Values correspond to [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217).
         :param currency_rate: Currency Exchange Rate at the time entity was recorded/generated.
@@ -2346,7 +2362,7 @@ class BillPayments(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -2535,7 +2551,7 @@ class BillPayments(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -2729,7 +2745,7 @@ class BillPayments(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -2915,7 +2931,7 @@ class BillPayments(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
