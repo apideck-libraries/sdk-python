@@ -9,6 +9,7 @@ from apideck_unify.types import (
 )
 from apideck_unify.types.basemodel import current_filtered_dump
 from apideck_unify.utils import FieldMetadata
+from datetime import datetime
 from pydantic import model_serializer
 from typing import Optional
 from typing_extensions import Annotated, NotRequired, TypedDict
@@ -25,6 +26,7 @@ class LeadsFilterTypedDict(TypedDict):
     r"""E-mail of the lead to filter on"""
     phone_number: NotRequired[str]
     r"""Phone number of the lead to filter on"""
+    updated_since: NotRequired[datetime]
 
 
 class LeadsFilter(BaseModel):
@@ -43,13 +45,22 @@ class LeadsFilter(BaseModel):
     phone_number: Annotated[Optional[str], FieldMetadata(query=True)] = None
     r"""Phone number of the lead to filter on"""
 
+    updated_since: Annotated[Optional[datetime], FieldMetadata(query=True)] = None
+
     @model_serializer(mode="wrap")
     def _serialize_model_with_info(self, handler, info):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
         optional_fields = set(
-            ["name", "first_name", "last_name", "email", "phone_number"]
+            [
+                "name",
+                "first_name",
+                "last_name",
+                "email",
+                "phone_number",
+                "updated_since",
+            ]
         )
         exclude_none = current_exclude_none()
         skip_filtered = exclude_none is False or current_filtered_dump()

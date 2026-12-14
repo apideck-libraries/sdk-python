@@ -41,7 +41,7 @@ class PurchaseOrders(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param pass_through: Optional unmapped key/values that will be passed through to downstream as query parameters. Ie: ?pass_through[search]=leads becomes ?search=leads
@@ -196,6 +196,10 @@ class PurchaseOrders(BaseSDK):
                             "connector": "sage-intacct-rest",
                             "description": 'Only purchase orders are listed: documents whose Sage Intacct transaction definition is of the Order class, such as "Purchase Order", "Purchase Order-Inventory" or "Blanket PO". Purchase requisitions, receivers and vendor invoices are not returned.\nA connection whose Default Entity is the top level lists only the purchase orders created at the top level. To list the purchase orders of an entity, use a connection whose Default Entity is that entity, or send the entity id in `x-apideck-company-id`.\nA purchase order that Sage Intacct shows as Converted (fully converted into a receipt or a vendor invoice) is returned with `status` `closed`.\n`line_items[].line_number` starts at 0.\nA Declined order (rejected in approval) is returned with `status` `deleted`; it still exists in Sage Intacct and can be resubmitted there.\nGetting, updating or deleting an id that is not a purchase order is answered with `404` and nothing is changed: requisitions, receivers and vendor invoices share the same ids.\n',
                         },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "Purchase orders cannot be filtered: Oracle Fusion does not support `filter[updated_since]` on\npurchase orders, and a request that sends it is rejected with `400`. To find recently changed\norders, sort with `sort[by]=updated_at&sort[direction]=desc`.\n\nOn a list, each order's `line_items` are capped at the request's `limit`: asking for 5 orders returns at\nmost 5 lines per order, while the order total always describes the whole order. When an order's lines,\nor a line's delivery schedules, may be incomplete, the response carries a `truncated_child_collection`\nentry in `meta.warnings`. For a line whose schedules may be incomplete, the `quantity_received` and\n`quantity_billed` custom fields are left out, and so is the order's `delivery_date`. Fetch the order\nby id for the complete set, up to 500 lines.\n",
+                        },
                     ],
                 },
             ),
@@ -317,7 +321,7 @@ class PurchaseOrders(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param pass_through: Optional unmapped key/values that will be passed through to downstream as query parameters. Ie: ?pass_through[search]=leads becomes ?search=leads
@@ -471,6 +475,10 @@ class PurchaseOrders(BaseSDK):
                         {
                             "connector": "sage-intacct-rest",
                             "description": 'Only purchase orders are listed: documents whose Sage Intacct transaction definition is of the Order class, such as "Purchase Order", "Purchase Order-Inventory" or "Blanket PO". Purchase requisitions, receivers and vendor invoices are not returned.\nA connection whose Default Entity is the top level lists only the purchase orders created at the top level. To list the purchase orders of an entity, use a connection whose Default Entity is that entity, or send the entity id in `x-apideck-company-id`.\nA purchase order that Sage Intacct shows as Converted (fully converted into a receipt or a vendor invoice) is returned with `status` `closed`.\n`line_items[].line_number` starts at 0.\nA Declined order (rejected in approval) is returned with `status` `deleted`; it still exists in Sage Intacct and can be resubmitted there.\nGetting, updating or deleting an id that is not a purchase order is answered with `404` and nothing is changed: requisitions, receivers and vendor invoices share the same ids.\n',
+                        },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "Purchase orders cannot be filtered: Oracle Fusion does not support `filter[updated_since]` on\npurchase orders, and a request that sends it is rejected with `400`. To find recently changed\norders, sort with `sort[by]=updated_at&sort[direction]=desc`.\n\nOn a list, each order's `line_items` are capped at the request's `limit`: asking for 5 orders returns at\nmost 5 lines per order, while the order total always describes the whole order. When an order's lines,\nor a line's delivery schedules, may be incomplete, the response carries a `truncated_child_collection`\nentry in `meta.warnings`. For a line whose schedules may be incomplete, the `quantity_received` and\n`quantity_billed` custom fields are left out, and so is the order's `delivery_date`. Fetch the order\nby id for the complete set, up to 500 lines.\n",
                         },
                     ],
                 },
@@ -655,7 +663,7 @@ class PurchaseOrders(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param display_id: Display ID of the purchase order
         :param po_number: A PO Number uniquely identifies a purchase order and is generally defined by the buyer.
@@ -1049,7 +1057,7 @@ class PurchaseOrders(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param display_id: Display ID of the purchase order
         :param po_number: A PO Number uniquely identifies a purchase order and is generally defined by the buyer.
@@ -1373,7 +1381,7 @@ class PurchaseOrders(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
@@ -1533,7 +1541,7 @@ class PurchaseOrders(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
@@ -1764,7 +1772,7 @@ class PurchaseOrders(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param display_id: Display ID of the purchase order
@@ -2179,7 +2187,7 @@ class PurchaseOrders(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param display_id: Display ID of the purchase order
@@ -2523,7 +2531,7 @@ class PurchaseOrders(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
@@ -2701,7 +2709,7 @@ class PurchaseOrders(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method

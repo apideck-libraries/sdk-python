@@ -41,7 +41,7 @@ class Customers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -124,6 +124,10 @@ class Customers(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "The customer `id` is the Oracle Fusion customer account number. On an invoice, that number is\n`customer.display_id`; `customer.id` there is a different Oracle id. Inactive (deleted) customers are\nlisted, with `status: inactive`. `filter[display_name]` matches the whole name only.\n\n`updated_at` is the later of the last change to the customer account and to its organization (name, email,\nphone number, website and tax number). Oracle cannot sort on that combined date, so `sort[by]` supports\n`created_at` only.\n",
+                        },
                         {
                             "connector": "tripletex",
                             "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\nThe list returns active and inactive customers: the active ones first, then the inactive ones. Tripletex lists\nthem separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests. `filter[status]` `active` returns the active ones only, and `inactive` or `archived` the inactive ones only.\n\n`accounting.customer.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time\nafter the change. They are polled because Tripletex sends no update event when only an address changes.\n\n`filter[display_name]` and `filter[company_name]` both search the customer name (a partial, case-insensitive\nmatch). A customer number in parentheses at the end of `display_name`, for example `Acme AS (10001)`, is\nignored. When you send both filters, only `company_name` is used.\n",
@@ -383,7 +387,7 @@ class Customers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -466,6 +470,10 @@ class Customers(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "The customer `id` is the Oracle Fusion customer account number. On an invoice, that number is\n`customer.display_id`; `customer.id` there is a different Oracle id. Inactive (deleted) customers are\nlisted, with `status: inactive`. `filter[display_name]` matches the whole name only.\n\n`updated_at` is the later of the last change to the customer account and to its organization (name, email,\nphone number, website and tax number). Oracle cannot sort on that combined date, so `sort[by]` supports\n`created_at` only.\n",
+                        },
                         {
                             "connector": "tripletex",
                             "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\nThe list returns active and inactive customers: the active ones first, then the inactive ones. Tripletex lists\nthem separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests. `filter[status]` `active` returns the active ones only, and `inactive` or `archived` the inactive ones only.\n\n`accounting.customer.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time\nafter the change. They are polled because Tripletex sends no update event when only an address changes.\n\n`filter[display_name]` and `filter[company_name]` both search the customer name (a partial, case-insensitive\nmatch). A customer number in parentheses at the end of `display_name`, for example `Acme AS (10001)`, is\nignored. When you send both filters, only `company_name` is used.\n",
@@ -774,7 +782,7 @@ class Customers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param idempotency_key: A unique key you generate for one create or update, to make retrying it safe. If the request times out or fails with an uncertain outcome, resend it with the same key and the same body: the record is created, or the update applied, at most once. Keys are 1-255 printable ASCII characters (a UUID is recommended) and are accepted bare or as a quoted string. A key is remembered for 24 hours from its first use, or for the connector's own deduplication window where that is shorter (Xero: 6 minutes; Sage Intacct REST and e-conomic: 1 hour); after that, the same key is treated as a new request, so retry within the window. Some connectors also replay an error to retries with the same key: if retries keep returning the same error, check whether the record exists before sending it again with a new key. Reusing a key with a different body returns 422, and retrying while the first attempt is still running returns 409. A key is bound to its first request even if that request was rejected, so after fixing a rejected body, send it with a new key. Connectors that cannot honour the key on this operation reject the request with 400 instead of writing unprotected.
         :param display_id: Display ID
@@ -938,6 +946,10 @@ class Customers(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "A customer needs a name and an address with a two-letter `country` and a `line1`, `street_number` or `city`. The\nfirst address becomes the customer's bill-to address. Only the first email, phone number and website are stored.\n`addresses`, `emails`, `phone_numbers`, `websites` and the person names are written but not returned on reads.\n\nA customer is always created active. Leave `status` out, or send `active` or `null`; any other value is refused\nwith `400`.\n",
+                        },
                         {
                             "connector": "tripletex",
                             "description": "`emails` are written by type: the `primary` email (or else the first email that is not `billing` or `other`) is\nthe main email, `billing` is the invoice email and `other` is the overdue notice email. Phone numbers work the\nsame way: `mobile` is the mobile number and `primary` (or else the first other number) is the main number.\n\n`bank_accounts` take a Norwegian account number in `account_number`, or an `iban` (with `bic` for an account\noutside Norway). `currency` must be a currency code that Tripletex has; an unknown code is refused with a `422`.\n\nTripletex has three addresses. The first `addresses` entry of type `primary`, `office` or `work` is the main\naddress, the first `billing` entry the postal address and the first `shipping` entry the delivery address;\nother entries are not saved. An address `country` must be an ISO 3166-1 alpha-2 code that Tripletex has; an\nunknown code is refused with a `422`. Only the first entry of `websites` is saved.\n",
@@ -1153,7 +1165,7 @@ class Customers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param idempotency_key: A unique key you generate for one create or update, to make retrying it safe. If the request times out or fails with an uncertain outcome, resend it with the same key and the same body: the record is created, or the update applied, at most once. Keys are 1-255 printable ASCII characters (a UUID is recommended) and are accepted bare or as a quoted string. A key is remembered for 24 hours from its first use, or for the connector's own deduplication window where that is shorter (Xero: 6 minutes; Sage Intacct REST and e-conomic: 1 hour); after that, the same key is treated as a new request, so retry within the window. Some connectors also replay an error to retries with the same key: if retries keep returning the same error, check whether the record exists before sending it again with a new key. Reusing a key with a different body returns 422, and retrying while the first attempt is still running returns 409. A key is bound to its first request even if that request was rejected, so after fixing a rejected body, send it with a new key. Connectors that cannot honour the key on this operation reject the request with 400 instead of writing unprotected.
         :param display_id: Display ID
@@ -1318,6 +1330,10 @@ class Customers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "oracle-fusion",
+                            "description": "A customer needs a name and an address with a two-letter `country` and a `line1`, `street_number` or `city`. The\nfirst address becomes the customer's bill-to address. Only the first email, phone number and website are stored.\n`addresses`, `emails`, `phone_numbers`, `websites` and the person names are written but not returned on reads.\n\nA customer is always created active. Leave `status` out, or send `active` or `null`; any other value is refused\nwith `400`.\n",
+                        },
+                        {
                             "connector": "tripletex",
                             "description": "`emails` are written by type: the `primary` email (or else the first email that is not `billing` or `other`) is\nthe main email, `billing` is the invoice email and `other` is the overdue notice email. Phone numbers work the\nsame way: `mobile` is the mobile number and `primary` (or else the first other number) is the main number.\n\n`bank_accounts` take a Norwegian account number in `account_number`, or an `iban` (with `bic` for an account\noutside Norway). `currency` must be a currency code that Tripletex has; an unknown code is refused with a `422`.\n\nTripletex has three addresses. The first `addresses` entry of type `primary`, `office` or `work` is the main\naddress, the first `billing` entry the postal address and the first `shipping` entry the delivery address;\nother entries are not saved. An address `country` must be an ISO 3166-1 alpha-2 code that Tripletex has; an\nunknown code is refused with a `422`. Only the first entry of `websites` is saved.\n",
                         },
@@ -1475,7 +1491,7 @@ class Customers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1650,7 +1666,7 @@ class Customers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1881,7 +1897,7 @@ class Customers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param display_id: Display ID
         :param display_name: Display name
@@ -2043,6 +2059,10 @@ class Customers(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "An update can change the name (`company_name` or `display_name`), the first email, phone number and website,\nand `tax_number`. `addresses`, `status`, `first_name`, `middle_name` and `last_name` are refused with `400`:\na customer is an organization with one name, so a person's name would replace it. A value cannot be cleared:\nan empty list or an empty string leaves the stored value as it is.\n\nIn Oracle Fusion these fields belong to the organization the customer account is built on. Other Oracle\nrecords can use the same organization, and they show the change too. An inactive customer can be updated.\n",
+                        },
                         {
                             "connector": "tripletex",
                             "description": "An update changes only the email and phone number types that you send. For example, an update with only a\n`billing` email changes the invoice email and keeps the main email.\n\n`bank_accounts` sent in an update are added to the bank accounts that the record already has. Tripletex does\nnot remove a bank account through the API, so an account that you leave out of the list is kept.\n\nEvery field of an update takes the same values as on create, with the same limits: see the create gotcha for\nemails, phone numbers, bank account numbers, currency codes and addresses.\n",
@@ -2241,7 +2261,7 @@ class Customers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param display_id: Display ID
         :param display_name: Display name
@@ -2404,6 +2424,10 @@ class Customers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "oracle-fusion",
+                            "description": "An update can change the name (`company_name` or `display_name`), the first email, phone number and website,\nand `tax_number`. `addresses`, `status`, `first_name`, `middle_name` and `last_name` are refused with `400`:\na customer is an organization with one name, so a person's name would replace it. A value cannot be cleared:\nan empty list or an empty string leaves the stored value as it is.\n\nIn Oracle Fusion these fields belong to the organization the customer account is built on. Other Oracle\nrecords can use the same organization, and they show the change too. An inactive customer can be updated.\n",
+                        },
+                        {
                             "connector": "tripletex",
                             "description": "An update changes only the email and phone number types that you send. For example, an update with only a\n`billing` email changes the invoice email and keeps the main email.\n\n`bank_accounts` sent in an update are added to the bank accounts that the record already has. Tripletex does\nnot remove a bank account through the API, so an account that you leave out of the list is kept.\n\nEvery field of an update takes the same values as on create, with the same limits: see the create gotcha for\nemails, phone numbers, bank account numbers, currency codes and addresses.\n",
                         },
@@ -2543,7 +2567,7 @@ class Customers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -2614,6 +2638,10 @@ class Customers(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "Oracle Fusion does not remove customer accounts. A delete makes the account inactive: the customer is still\nlisted, and reads return `status: inactive`. Deleting an inactive customer again returns `200`.\n",
+                        },
                         {
                             "connector": "tripletex",
                             "description": "A customer that has orders, invoices or ledger postings cannot be deleted: the request returns a\n`422`. Set the customer to inactive instead.\n",
@@ -2720,7 +2748,7 @@ class Customers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -2791,6 +2819,10 @@ class Customers(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "Oracle Fusion does not remove customer accounts. A delete makes the account inactive: the customer is still\nlisted, and reads return `status: inactive`. Deleting an inactive customer again returns `200`.\n",
+                        },
                         {
                             "connector": "tripletex",
                             "description": "A customer that has orders, invoices or ledger postings cannot be deleted: the request returns a\n`422`. Set the customer to inactive instead.\n",
@@ -2902,7 +2934,7 @@ class Customers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -3088,7 +3120,7 @@ class Customers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method

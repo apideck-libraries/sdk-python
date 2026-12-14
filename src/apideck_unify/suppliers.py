@@ -41,7 +41,7 @@ class Suppliers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -127,6 +127,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "tripletex",
                             "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\nThe list returns active and inactive suppliers: the active ones first, then the inactive ones. Tripletex lists\nthem separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests.\n\n`accounting.supplier.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time\nafter the change. They are polled because Tripletex sends no update event when only an address changes.\n",
+                        },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "`bank_accounts` lists the supplier's active payee bank accounts. Oracle Fusion returns them only when the\nconnected user's roles let it view suppliers and their bank accounts. Without that access the list is empty, so an empty `bank_accounts` can also mean \"not visible to this connection\".\nOracle masks account numbers by default, so `account_number` can hold only the last digits; your Oracle\nadministrator controls this masking. For US accounts the ABA routing number is in `routing_number`; for\nAustralian accounts the BSB is in `bsb_number`. `bank_accounts` is missing, with a warning, when Oracle could not\nbe reached for them.\n\nOn a list, each supplier's `addresses` are capped at the request's `limit`: asking for 5 suppliers\nreturns at most 5 addresses per supplier. When a supplier's addresses may be incomplete, the response\ncarries a `truncated_child_collection` entry in `meta.warnings`. Fetch the supplier by id for the\ncomplete set, up to 500 addresses.\n",
                         },
                         {
                             "connector": "sap-s4hana-cloud",
@@ -371,7 +375,7 @@ class Suppliers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -457,6 +461,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "tripletex",
                             "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\nThe list returns active and inactive suppliers: the active ones first, then the inactive ones. Tripletex lists\nthem separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests.\n\n`accounting.supplier.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time\nafter the change. They are polled because Tripletex sends no update event when only an address changes.\n",
+                        },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "`bank_accounts` lists the supplier's active payee bank accounts. Oracle Fusion returns them only when the\nconnected user's roles let it view suppliers and their bank accounts. Without that access the list is empty, so an empty `bank_accounts` can also mean \"not visible to this connection\".\nOracle masks account numbers by default, so `account_number` can hold only the last digits; your Oracle\nadministrator controls this masking. For US accounts the ABA routing number is in `routing_number`; for\nAustralian accounts the BSB is in `bsb_number`. `bank_accounts` is missing, with a warning, when Oracle could not\nbe reached for them.\n\nOn a list, each supplier's `addresses` are capped at the request's `limit`: asking for 5 suppliers\nreturns at most 5 addresses per supplier. When a supplier's addresses may be incomplete, the response\ncarries a `truncated_child_collection` entry in `meta.warnings`. Fetch the supplier by id for the\ncomplete set, up to 500 addresses.\n",
                         },
                         {
                             "connector": "sap-s4hana-cloud",
@@ -762,7 +770,7 @@ class Suppliers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param idempotency_key: A unique key you generate for one create or update, to make retrying it safe. If the request times out or fails with an uncertain outcome, resend it with the same key and the same body: the record is created, or the update applied, at most once. Keys are 1-255 printable ASCII characters (a UUID is recommended) and are accepted bare or as a quoted string. A key is remembered for 24 hours from its first use, or for the connector's own deduplication window where that is shorter (Xero: 6 minutes; Sage Intacct REST and e-conomic: 1 hour); after that, the same key is treated as a new request, so retry within the window. Some connectors also replay an error to retries with the same key: if retries keep returning the same error, check whether the record exists before sending it again with a new key. Reusing a key with a different body returns 422, and retrying while the first attempt is still running returns 409. A key is bound to its first request even if that request was rejected, so after fixing a rejected body, send it with a new key. Connectors that cannot honour the key on this operation reject the request with 400 instead of writing unprotected.
         :param display_id: Display ID
@@ -1018,6 +1026,10 @@ class Suppliers(BaseSDK):
                             "description": "`tax_rate.id` is required: MYOB needs a purchase tax code on every supplier, and it is also used as the freight tax code. `currency` is not set on create. Only one bank account is stored; its `account_name` is saved in uppercase and may hold up to 32 letters, digits, spaces and `- / * & .`.\n`tax_number` is saved as the Australian ABN when it has 11 digits (spaces allowed), and as MYOB's Tax ID number otherwise. Reads return the ABN when the supplier has one, otherwise the Tax ID number.\nMYOB stores up to five addresses by position and keeps no address type: the `primary` address becomes the first, `secondary` the second, and any other address follows them. Addresses read back by position — the first as `primary`, the second as `secondary` and the rest as `other` — so a `billing` or `shipping` address sent with a `primary` one reads back as `secondary`. Only `line1`, `city`, `state`, `postal_code`, `country`, `phone_number`, `fax`, `email`, `website`, `contact_name` and `salutation` are stored; `line2` to `line4` and other address fields are ignored, and an address with none of the stored fields is rejected with a `400`. Address `id` values are ignored on create.\n`emails` and `websites` accept `primary` and `secondary`; `phone_numbers` also accepts `mobile` and `fax`, which are stored on the primary address. A `secondary` address, email, website or phone number needs something stored on the first address in the same request: a `primary` address, a `primary` email, website or phone number, or a `mobile` or `fax` number. Requests MYOB cannot represent, such as more than five addresses or two `primary` emails, are rejected with a `400`.\n",
                         },
                         {
+                            "connector": "oracle-fusion",
+                            "description": "Oracle Fusion saves `tax_number` only together with its country, taken from the first address with a\ntwo-letter `country`. A create that sends `tax_number` without such an address is rejected with a `400`.\nSupplier sites are not created: a new supplier needs a pay site in Oracle Fusion before it can be billed.\n",
+                        },
+                        {
                             "connector": "sage-50-us",
                             "description": "`terms` is stored only when Sage 50 US can read it as payment terms: `COD`, `Net 30`, or an early-payment\ndiscount such as `2% 10, Net 30`. Sage stores it in its own wording, so the next read returns, for example,\n`\"Net 15 Days\"` for `Net 15`. Any other text is ignored and the supplier keeps the company's default terms\n(for example `\"2% 10, Net 30 Days\"`).\n\nFields that are not sent on create get the company's defaults in Sage 50 US: the default expense account for\n`account`, `\"Check\"` for `payment_method`, and the company's default terms. `null` has the same effect as a\nfield that is not sent. To clear these fields, edit the supplier in Sage 50.\n\nA Sage 50 supplier contact keeps either `company_name` or a person's name. When a create sends `company_name`\nand `first_name` or `last_name`, Sage keeps the person's name and `company_name` reads back empty.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
@@ -1174,7 +1186,7 @@ class Suppliers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param idempotency_key: A unique key you generate for one create or update, to make retrying it safe. If the request times out or fails with an uncertain outcome, resend it with the same key and the same body: the record is created, or the update applied, at most once. Keys are 1-255 printable ASCII characters (a UUID is recommended) and are accepted bare or as a quoted string. A key is remembered for 24 hours from its first use, or for the connector's own deduplication window where that is shorter (Xero: 6 minutes; Sage Intacct REST and e-conomic: 1 hour); after that, the same key is treated as a new request, so retry within the window. Some connectors also replay an error to retries with the same key: if retries keep returning the same error, check whether the record exists before sending it again with a new key. Reusing a key with a different body returns 422, and retrying while the first attempt is still running returns 409. A key is bound to its first request even if that request was rejected, so after fixing a rejected body, send it with a new key. Connectors that cannot honour the key on this operation reject the request with 400 instead of writing unprotected.
         :param display_id: Display ID
@@ -1430,6 +1442,10 @@ class Suppliers(BaseSDK):
                             "description": "`tax_rate.id` is required: MYOB needs a purchase tax code on every supplier, and it is also used as the freight tax code. `currency` is not set on create. Only one bank account is stored; its `account_name` is saved in uppercase and may hold up to 32 letters, digits, spaces and `- / * & .`.\n`tax_number` is saved as the Australian ABN when it has 11 digits (spaces allowed), and as MYOB's Tax ID number otherwise. Reads return the ABN when the supplier has one, otherwise the Tax ID number.\nMYOB stores up to five addresses by position and keeps no address type: the `primary` address becomes the first, `secondary` the second, and any other address follows them. Addresses read back by position — the first as `primary`, the second as `secondary` and the rest as `other` — so a `billing` or `shipping` address sent with a `primary` one reads back as `secondary`. Only `line1`, `city`, `state`, `postal_code`, `country`, `phone_number`, `fax`, `email`, `website`, `contact_name` and `salutation` are stored; `line2` to `line4` and other address fields are ignored, and an address with none of the stored fields is rejected with a `400`. Address `id` values are ignored on create.\n`emails` and `websites` accept `primary` and `secondary`; `phone_numbers` also accepts `mobile` and `fax`, which are stored on the primary address. A `secondary` address, email, website or phone number needs something stored on the first address in the same request: a `primary` address, a `primary` email, website or phone number, or a `mobile` or `fax` number. Requests MYOB cannot represent, such as more than five addresses or two `primary` emails, are rejected with a `400`.\n",
                         },
                         {
+                            "connector": "oracle-fusion",
+                            "description": "Oracle Fusion saves `tax_number` only together with its country, taken from the first address with a\ntwo-letter `country`. A create that sends `tax_number` without such an address is rejected with a `400`.\nSupplier sites are not created: a new supplier needs a pay site in Oracle Fusion before it can be billed.\n",
+                        },
+                        {
                             "connector": "sage-50-us",
                             "description": "`terms` is stored only when Sage 50 US can read it as payment terms: `COD`, `Net 30`, or an early-payment\ndiscount such as `2% 10, Net 30`. Sage stores it in its own wording, so the next read returns, for example,\n`\"Net 15 Days\"` for `Net 15`. Any other text is ignored and the supplier keeps the company's default terms\n(for example `\"2% 10, Net 30 Days\"`).\n\nFields that are not sent on create get the company's defaults in Sage 50 US: the default expense account for\n`account`, `\"Check\"` for `payment_method`, and the company's default terms. `null` has the same effect as a\nfield that is not sent. To clear these fields, edit the supplier in Sage 50.\n\nA Sage 50 supplier contact keeps either `company_name` or a person's name. When a create sends `company_name`\nand `first_name` or `last_name`, Sage keeps the person's name and `company_name` reads back empty.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
                         },
@@ -1517,7 +1533,7 @@ class Suppliers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1692,7 +1708,7 @@ class Suppliers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1936,7 +1952,7 @@ class Suppliers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param display_id: Display ID
@@ -2168,6 +2184,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "sage-50-us",
                             "description": "`null` or `\"\"` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nContact fields that the update does not send keep their stored values. A Sage 50 supplier contact keeps either\n`company_name` or a person's name: on a supplier with only a company name, an update that sends `first_name`\nor `last_name` keeps the company name and does not store the person's name.\n\nA write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
+                        },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "An update can change `company_name` (or `display_name`), `tax_number` and `status` (`active` or\n`inactive`). `addresses`, `first_name`, `middle_name`, `last_name` and `individual` return a `400`,\nand so does an update that contains none of the supported fields.\n",
                         },
                     ],
                 },
@@ -2322,7 +2342,7 @@ class Suppliers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id_param: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param display_id: Display ID
@@ -2555,6 +2575,10 @@ class Suppliers(BaseSDK):
                             "connector": "sage-50-us",
                             "description": "`null` or `\"\"` does not clear a text field: Sage keeps the stored value. To clear a field, edit the record in\nSage 50.\n\nContact fields that the update does not send keep their stored values. A Sage 50 supplier contact keeps either\n`company_name` or a person's name: on a supplier with only a company name, an update that sends `first_name`\nor `last_name` keeps the company name and does not store the person's name.\n\nA write runs in Sage 50 on the customer's Windows PC. A `408` means that the update was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n",
                         },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "An update can change `company_name` (or `display_name`), `tax_number` and `status` (`active` or\n`inactive`). `addresses`, `first_name`, `middle_name`, `last_name` and `individual` return a `400`,\nand so does an update that contains none of the supported fields.\n",
+                        },
                     ],
                 },
             ),
@@ -2638,7 +2662,7 @@ class Suppliers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
@@ -2731,6 +2755,10 @@ class Suppliers(BaseSDK):
                             "connector": "sage-50-us",
                             "description": 'Sage 50 US refuses to delete a supplier that a transaction uses (bills, bill payments, purchase orders,\nexpenses). The request returns `400` with the Sage message `The Sage.Peachtree.BusinessLogic.Vendor is in use\nby Transaction`. To retire the supplier, update it with `status: "inactive"`. The record stays in Sage and\ncontinues to back its transactions.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "Oracle Fusion does not delete suppliers. Delete makes the supplier inactive: the record stays, and\nreads return `status: inactive`. Update `status` to `active` to make it active again.\n",
+                        },
                     ],
                 },
             ),
@@ -2814,7 +2842,7 @@ class Suppliers(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
@@ -2907,6 +2935,10 @@ class Suppliers(BaseSDK):
                             "connector": "sage-50-us",
                             "description": 'Sage 50 US refuses to delete a supplier that a transaction uses (bills, bill payments, purchase orders,\nexpenses). The request returns `400` with the Sage message `The Sage.Peachtree.BusinessLogic.Vendor is in use\nby Transaction`. To retire the supplier, update it with `status: "inactive"`. The record stays in Sage and\ncontinues to back its transactions.\n\nA write runs in Sage 50 on the customer\'s Windows PC. A `408` means that the delete was not confirmed in time.\nIt can still complete later. Before you send it again, check the record in Sage 50, or read it after the next\nrefresh of the synced copy, a few minutes later.\n',
                         },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "Oracle Fusion does not delete suppliers. Delete makes the supplier inactive: the record stays, and\nreads return `status: inactive`. Update `status` to `active` to make it active again.\n",
+                        },
                     ],
                 },
             ),
@@ -2994,7 +3026,7 @@ class Suppliers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -3180,7 +3212,7 @@ class Suppliers(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method

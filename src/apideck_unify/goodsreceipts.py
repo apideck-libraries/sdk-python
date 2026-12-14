@@ -42,7 +42,7 @@ class GoodsReceipts(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -146,6 +146,10 @@ class GoodsReceipts(BaseSDK):
                         {
                             "connector": "sap-s4hana-cloud",
                             "description": "Only goods receipts against a purchase order are returned; other inbound and outbound\ngoods movements recorded in the same document series are excluded from the list. Fetching\nby id is not restricted this way — see the get-one endpoint.\n\n`id` is a composite of the document number and its fiscal year in the form\n`<document>:<year>`, for example `5000000123:2026`. Pass it back unchanged to\n`GET /accounting/goods-receipts/{id}`. `receipt_number`, `display_id` and `downstream_id`\ncarry the bare document number.\n\nNo filters are supported: the accounting system records no last-changed timestamp on a\ngoods receipt, so `filter[updated_since]` cannot be honoured, and `filter[supplier_id]` and\n`filter[purchase_order_id]` are not available either. Any filter is rejected with a 400\n`UnsupportedFiltersError`. Only `sort[by]=created_at` is supported, and `updated_at` is\nnull. `created_at` carries the creation date at midnight UTC — the accounting system\nrecords the creation time in a separate field this release does not read, so the time\ncomponent is always `00:00:00Z` and receipts created on the same day have no guaranteed\norder under `sort[by]=created_at`.\n\nSupplier, purchase order and location are recorded per line. The header `supplier`,\n`purchase_order_id`, `po_number` and `location_id` are populated only when every line\nagrees; when a receipt spans several purchase orders or suppliers they are null and\n`line_items[].purchase_order` carries the link. `location_id` is the plant and storage\nlocation joined as `<plant>/<storage location>`. `quantity_ordered`, `unit_price` and\n`line_items[].purchase_order.line_id` are not available; `line_items[].purchase_order.line_number`\nis populated instead. `line_items[].total_amount` is populated only when an amount was\nentered on the goods movement; the value of a receipt priced from its purchase order is not\nexposed.\n\nGoods receipts are immutable. A cancellation is posted as a separate reversal document: the\nreversal is returned as its own receipt with `status: cancelled`, and the original document\nis also reported as `cancelled`. `meta.total_count` is populated.\n",
+                        },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "`filter[purchase_order_id]` is required: Oracle Fusion lists goods receipts one purchase order\nat a time. `filter[updated_since]` is not supported. `GET /accounting/goods-receipts/{id}`\nneeds no filter.\n",
                         },
                     ],
                 },
@@ -270,7 +274,7 @@ class GoodsReceipts(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -374,6 +378,10 @@ class GoodsReceipts(BaseSDK):
                         {
                             "connector": "sap-s4hana-cloud",
                             "description": "Only goods receipts against a purchase order are returned; other inbound and outbound\ngoods movements recorded in the same document series are excluded from the list. Fetching\nby id is not restricted this way — see the get-one endpoint.\n\n`id` is a composite of the document number and its fiscal year in the form\n`<document>:<year>`, for example `5000000123:2026`. Pass it back unchanged to\n`GET /accounting/goods-receipts/{id}`. `receipt_number`, `display_id` and `downstream_id`\ncarry the bare document number.\n\nNo filters are supported: the accounting system records no last-changed timestamp on a\ngoods receipt, so `filter[updated_since]` cannot be honoured, and `filter[supplier_id]` and\n`filter[purchase_order_id]` are not available either. Any filter is rejected with a 400\n`UnsupportedFiltersError`. Only `sort[by]=created_at` is supported, and `updated_at` is\nnull. `created_at` carries the creation date at midnight UTC — the accounting system\nrecords the creation time in a separate field this release does not read, so the time\ncomponent is always `00:00:00Z` and receipts created on the same day have no guaranteed\norder under `sort[by]=created_at`.\n\nSupplier, purchase order and location are recorded per line. The header `supplier`,\n`purchase_order_id`, `po_number` and `location_id` are populated only when every line\nagrees; when a receipt spans several purchase orders or suppliers they are null and\n`line_items[].purchase_order` carries the link. `location_id` is the plant and storage\nlocation joined as `<plant>/<storage location>`. `quantity_ordered`, `unit_price` and\n`line_items[].purchase_order.line_id` are not available; `line_items[].purchase_order.line_number`\nis populated instead. `line_items[].total_amount` is populated only when an amount was\nentered on the goods movement; the value of a receipt priced from its purchase order is not\nexposed.\n\nGoods receipts are immutable. A cancellation is posted as a separate reversal document: the\nreversal is returned as its own receipt with `status: cancelled`, and the original document\nis also reported as `cancelled`. `meta.total_count` is populated.\n",
+                        },
+                        {
+                            "connector": "oracle-fusion",
+                            "description": "`filter[purchase_order_id]` is required: Oracle Fusion lists goods receipts one purchase order\nat a time. `filter[updated_since]` is not supported. `GET /accounting/goods-receipts/{id}`\nneeds no filter.\n",
                         },
                     ],
                 },
@@ -506,7 +514,7 @@ class GoodsReceipts(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param received_date: Date the goods were received - YYYY-MM-DD.
         :param posted_date: Accounting posting date of the receipt - YYYY-MM-DD, for accounting systems that distinguish it from the received date.
@@ -722,7 +730,7 @@ class GoodsReceipts(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param received_date: Date the goods were received - YYYY-MM-DD.
         :param posted_date: Accounting posting date of the receipt - YYYY-MM-DD, for accounting systems that distinguish it from the received date.
@@ -922,7 +930,7 @@ class GoodsReceipts(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1101,7 +1109,7 @@ class GoodsReceipts(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
