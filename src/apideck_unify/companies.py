@@ -35,7 +35,7 @@ class Companies(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -114,6 +114,10 @@ class Companies(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "netsuite",
+                            "description": "NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records.\n",
+                        },
                         {
                             "connector": "tripletex",
                             "description": "The list depends on the kind of token on the connection:\n\n- A regular employee token: the first company is the company of the token owner. A login of an accountant or\n  auditor also lists the client companies that it has login access to.\n- An accountant token: the list holds only the client companies that the token can access. It does not hold\n  the accounting office, because an accountant token has no access to the office's own data.\n\nTo work in a client company, send its `id` in the `x-apideck-company-id` header, or set **Client company\nID** on the connection; the header wins. This list itself is not filtered by the header.\n\n- A regular employee token without either uses the company of the token owner.\n- An accountant token must name a client company. Without one, the request fails with `400`. Only this\n  list and the company of the connection work without a client company. If Tripletex does not answer\n  when the connection is first used, the request is sent and Tripletex itself refuses it. Naming the\n  accounting office fails with `403`.\n\nThe id must be a positive whole number (else `400`). A company that the connection cannot access is\nrejected with `403`: Tripletex itself would silently answer for the token owner's company. Access to a\nclient is checked again before every write. A read can still reach a client up to 60 seconds after its\naccess was removed in Tripletex.\n\nWebhook events cover one company per connection: the **Client company ID** of the connection, or the\ncompany of the token owner when it is empty. A company named only in the `x-apideck-company-id` header\ngets no webhook events. After a change to **Client company ID**, events can still arrive for the earlier\ncompany until the webhook subscriptions of the connection are created again.\n",
@@ -257,7 +261,7 @@ class Companies(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -336,6 +340,10 @@ class Companies(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "netsuite",
+                            "description": "NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records.\n",
+                        },
                         {
                             "connector": "tripletex",
                             "description": "The list depends on the kind of token on the connection:\n\n- A regular employee token: the first company is the company of the token owner. A login of an accountant or\n  auditor also lists the client companies that it has login access to.\n- An accountant token: the list holds only the client companies that the token can access. It does not hold\n  the accounting office, because an accountant token has no access to the office's own data.\n\nTo work in a client company, send its `id` in the `x-apideck-company-id` header, or set **Client company\nID** on the connection; the header wins. This list itself is not filtered by the header.\n\n- A regular employee token without either uses the company of the token owner.\n- An accountant token must name a client company. Without one, the request fails with `400`. Only this\n  list and the company of the connection work without a client company. If Tripletex does not answer\n  when the connection is first used, the request is sent and Tripletex itself refuses it. Naming the\n  accounting office fails with `403`.\n\nThe id must be a positive whole number (else `400`). A company that the connection cannot access is\nrejected with `403`: Tripletex itself would silently answer for the token owner's company. Access to a\nclient is checked again before every write. A read can still reach a client up to 60 seconds after its\naccess was removed in Tripletex.\n\nWebhook events cover one company per connection: the **Client company ID** of the connection, or the\ncompany of the token owner when it is empty. A company named only in the `x-apideck-company-id` header\ngets no webhook events. After a change to **Client company ID**, events can still arrive for the earlier\ncompany until the webhook subscriptions of the connection are created again.\n",
