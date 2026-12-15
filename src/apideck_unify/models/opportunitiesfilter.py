@@ -9,6 +9,7 @@ from apideck_unify.types import (
 )
 from apideck_unify.types.basemodel import current_filtered_dump
 from apideck_unify.utils import FieldMetadata
+from datetime import datetime
 from pydantic import model_serializer
 from typing import Optional
 from typing_extensions import Annotated, NotRequired, TypedDict
@@ -31,6 +32,7 @@ class OpportunitiesFilterTypedDict(TypedDict):
     r"""Owner ID to filter on"""
     primary_contact_id: NotRequired[str]
     r"""Primary contact ID to filter on"""
+    updated_since: NotRequired[datetime]
 
 
 class OpportunitiesFilter(BaseModel):
@@ -58,6 +60,8 @@ class OpportunitiesFilter(BaseModel):
     primary_contact_id: Annotated[Optional[str], FieldMetadata(query=True)] = None
     r"""Primary contact ID to filter on"""
 
+    updated_since: Annotated[Optional[datetime], FieldMetadata(query=True)] = None
+
     @model_serializer(mode="wrap")
     def _serialize_model_with_info(self, handler, info):
         return serialize_with_info(self.serialize_model, handler, info)
@@ -73,6 +77,7 @@ class OpportunitiesFilter(BaseModel):
                 "company_id",
                 "owner_id",
                 "primary_contact_id",
+                "updated_since",
             ]
         )
         exclude_none = current_exclude_none()

@@ -39,7 +39,7 @@ class Refunds(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
         :param filter_: Apply filters
@@ -126,7 +126,7 @@ class Refunds(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": '`total_amount` is not writable. NetSuite derives a refund\'s amount from the credits it is\napplied to, so set the amount per entry in `allocations[].amount`. A `total_amount` sent\non its own is ignored and the refund is created for 0.\n\nA refund must apply to an **open** credit. Allocations pointing at a draft credit note,\nor at one already fully applied, are rejected with "Unable to find a matching line for\nsublist apply" — NetSuite only offers open credits in the apply sublist.\n\n`number` is assigned by NetSuite and cannot be set on create; sending one fails with\n"You do not have permissions to set a value for element tranid".\n\nCustomer-**deposit** allocations cannot be expressed on the write side (the unified\n`allocations[].type` enum has no `deposit` member). They still read back correctly,\nsurfacing as `type: other`.\n\nA refund that has been applied to a credit cannot be deleted. NetSuite rejects it with\n"This transaction cannot be deleted because it is linked to by one or more transactions",\nand since a refund\'s amount comes from the credits it is applied to, this is true of\nevery refund with a non-zero amount. Unapply it in NetSuite first, or void it instead of\ndeleting.\n',
+                            "description": 'On a request without `filter`, `sort` or `pass_through`, NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records.\n\n`total_amount` is not writable. NetSuite derives a refund\'s amount from the credits it is\napplied to, so set the amount per entry in `allocations[].amount`. A `total_amount` sent\non its own is ignored and the refund is created for 0.\n\nA refund must apply to an **open** credit. Allocations pointing at a draft credit note,\nor at one already fully applied, are rejected with "Unable to find a matching line for\nsublist apply" — NetSuite only offers open credits in the apply sublist.\n\n`number` is assigned by NetSuite and cannot be set on create; sending one fails with\n"You do not have permissions to set a value for element tranid".\n\nCustomer-**deposit** allocations cannot be expressed on the write side (the unified\n`allocations[].type` enum has no `deposit` member). They still read back correctly,\nsurfacing as `type: other`.\n\nA refund that has been applied to a credit cannot be deleted. NetSuite rejects it with\n"This transaction cannot be deleted because it is linked to by one or more transactions",\nand since a refund\'s amount comes from the credits it is applied to, this is true of\nevery refund with a non-zero amount. Unapply it in NetSuite first, or void it instead of\ndeleting.\n',
                         },
                         {
                             "connector": "sage-intacct-rest",
@@ -267,7 +267,7 @@ class Refunds(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
         :param filter_: Apply filters
@@ -354,7 +354,7 @@ class Refunds(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": '`total_amount` is not writable. NetSuite derives a refund\'s amount from the credits it is\napplied to, so set the amount per entry in `allocations[].amount`. A `total_amount` sent\non its own is ignored and the refund is created for 0.\n\nA refund must apply to an **open** credit. Allocations pointing at a draft credit note,\nor at one already fully applied, are rejected with "Unable to find a matching line for\nsublist apply" — NetSuite only offers open credits in the apply sublist.\n\n`number` is assigned by NetSuite and cannot be set on create; sending one fails with\n"You do not have permissions to set a value for element tranid".\n\nCustomer-**deposit** allocations cannot be expressed on the write side (the unified\n`allocations[].type` enum has no `deposit` member). They still read back correctly,\nsurfacing as `type: other`.\n\nA refund that has been applied to a credit cannot be deleted. NetSuite rejects it with\n"This transaction cannot be deleted because it is linked to by one or more transactions",\nand since a refund\'s amount comes from the credits it is applied to, this is true of\nevery refund with a non-zero amount. Unapply it in NetSuite first, or void it instead of\ndeleting.\n',
+                            "description": 'On a request without `filter`, `sort` or `pass_through`, NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records.\n\n`total_amount` is not writable. NetSuite derives a refund\'s amount from the credits it is\napplied to, so set the amount per entry in `allocations[].amount`. A `total_amount` sent\non its own is ignored and the refund is created for 0.\n\nA refund must apply to an **open** credit. Allocations pointing at a draft credit note,\nor at one already fully applied, are rejected with "Unable to find a matching line for\nsublist apply" — NetSuite only offers open credits in the apply sublist.\n\n`number` is assigned by NetSuite and cannot be set on create; sending one fails with\n"You do not have permissions to set a value for element tranid".\n\nCustomer-**deposit** allocations cannot be expressed on the write side (the unified\n`allocations[].type` enum has no `deposit` member). They still read back correctly,\nsurfacing as `type: other`.\n\nA refund that has been applied to a credit cannot be deleted. NetSuite rejects it with\n"This transaction cannot be deleted because it is linked to by one or more transactions",\nand since a refund\'s amount comes from the credits it is applied to, this is true of\nevery refund with a non-zero amount. Unapply it in NetSuite first, or void it instead of\ndeleting.\n',
                         },
                         {
                             "connector": "sage-intacct-rest",
@@ -554,7 +554,7 @@ class Refunds(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param number: Reference number for the refund.
         :param customer: The customer this entity is linked to.
         :param company_id: The company ID the transaction belongs to
@@ -878,7 +878,7 @@ class Refunds(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param number: Reference number for the refund.
         :param customer: The customer this entity is linked to.
         :param company_id: The company ID the transaction belongs to
@@ -1137,7 +1137,7 @@ class Refunds(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
         :param retries: Override the default retry configuration for this method
@@ -1309,7 +1309,7 @@ class Refunds(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
         :param retries: Override the default retry configuration for this method
@@ -1546,7 +1546,7 @@ class Refunds(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param number: Reference number for the refund.
         :param customer: The customer this entity is linked to.
@@ -1877,7 +1877,7 @@ class Refunds(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param number: Reference number for the refund.
         :param customer: The customer this entity is linked to.
@@ -2142,7 +2142,7 @@ class Refunds(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -2299,7 +2299,7 @@ class Refunds(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method

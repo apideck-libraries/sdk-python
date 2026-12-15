@@ -42,7 +42,7 @@ class BillCreditNotes(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -177,7 +177,7 @@ class BillCreditNotes(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": "The minimum page size accepted by NetSuite is 5 on an unfiltered, unsorted request; `limit` values below that on that path fail with `INVALID_SEARCH_PAGE_SIZE`. Passing any `filter[]`, `sort[]` or `pass_through[q]` routes the request to a different transport with no such minimum, so e.g. `?limit=1&sort[by]=id` succeeds. The cursor expires if not used within 15 minutes of creation.\n`filter[subsidiary_id]` is only meaningful on NetSuite OneWorld accounts. On a standard (single-entity) account the underlying `subsidiary` column is unpopulated on every record, so the filter is not ignored — it matches nothing, and the request returns an empty list rather than the unfiltered result.\nPassing any `filter[]`, `sort[]` or `pass_through[q]` also switches which downstream API call serves the list, and that path returns a narrower record: `allocations`, `line_items`, `custom_fields`, `tracking_categories`, `department` and `location` are only populated on the plain unfiltered/unsorted list. This is a limitation of the summary-level query NetSuite's SuiteQL endpoint supports for this transaction type, not something this connector currently works around — the same gap exists on the AR-side `credit-notes` resource.\nVendor Credits have no draft/posted lifecycle in NetSuite (a credit posts on save), so `status` is derived from how much of the credit has been applied: `posted` (nothing applied), `partially_paid`, or `paid` (fully applied) — the same on every list and get path. `voided` is never reported; a voided credit has a zero total and reads as `paid`. `balance` and `remaining_credit` are the unapplied amount.\nHeader-level `location` is returned on read, but cannot be set on write (see the create gotcha below) — a value read back here can never be round-tripped through an update.\n",
+                            "description": "On an unfiltered, unsorted request, NetSuite does not accept a page size below 5, so a `limit` below 5 on that path returns up to 5 records. Passing any `filter[]`, `sort[]` or `pass_through[q]` routes the request to a different transport with no such minimum, so e.g. `?limit=1&sort[by]=id` succeeds. The cursor expires if not used within 15 minutes of creation.\n`filter[subsidiary_id]` is only meaningful on NetSuite OneWorld accounts. On a standard (single-entity) account the underlying `subsidiary` column is unpopulated on every record, so the filter is not ignored — it matches nothing, and the request returns an empty list rather than the unfiltered result.\nPassing any `filter[]`, `sort[]` or `pass_through[q]` also switches which downstream API call serves the list, and that path returns a narrower record: `allocations`, `line_items`, `custom_fields`, `tracking_categories`, `department` and `location` are only populated on the plain unfiltered/unsorted list. This is a limitation of the summary-level query NetSuite's SuiteQL endpoint supports for this transaction type, not something this connector currently works around — the same gap exists on the AR-side `credit-notes` resource.\nVendor Credits have no draft/posted lifecycle in NetSuite (a credit posts on save), so `status` is derived from how much of the credit has been applied: `posted` (nothing applied), `partially_paid`, or `paid` (fully applied) — the same on every list and get path. `voided` is never reported; a voided credit has a zero total and reads as `paid`. `balance` and `remaining_credit` are the unapplied amount.\nHeader-level `location` is returned on read, but cannot be set on write (see the create gotcha below) — a value read back here can never be round-tripped through an update.\n",
                         },
                         {
                             "connector": "sage-business-cloud-accounting",
@@ -316,7 +316,7 @@ class BillCreditNotes(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -451,7 +451,7 @@ class BillCreditNotes(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": "The minimum page size accepted by NetSuite is 5 on an unfiltered, unsorted request; `limit` values below that on that path fail with `INVALID_SEARCH_PAGE_SIZE`. Passing any `filter[]`, `sort[]` or `pass_through[q]` routes the request to a different transport with no such minimum, so e.g. `?limit=1&sort[by]=id` succeeds. The cursor expires if not used within 15 minutes of creation.\n`filter[subsidiary_id]` is only meaningful on NetSuite OneWorld accounts. On a standard (single-entity) account the underlying `subsidiary` column is unpopulated on every record, so the filter is not ignored — it matches nothing, and the request returns an empty list rather than the unfiltered result.\nPassing any `filter[]`, `sort[]` or `pass_through[q]` also switches which downstream API call serves the list, and that path returns a narrower record: `allocations`, `line_items`, `custom_fields`, `tracking_categories`, `department` and `location` are only populated on the plain unfiltered/unsorted list. This is a limitation of the summary-level query NetSuite's SuiteQL endpoint supports for this transaction type, not something this connector currently works around — the same gap exists on the AR-side `credit-notes` resource.\nVendor Credits have no draft/posted lifecycle in NetSuite (a credit posts on save), so `status` is derived from how much of the credit has been applied: `posted` (nothing applied), `partially_paid`, or `paid` (fully applied) — the same on every list and get path. `voided` is never reported; a voided credit has a zero total and reads as `paid`. `balance` and `remaining_credit` are the unapplied amount.\nHeader-level `location` is returned on read, but cannot be set on write (see the create gotcha below) — a value read back here can never be round-tripped through an update.\n",
+                            "description": "On an unfiltered, unsorted request, NetSuite does not accept a page size below 5, so a `limit` below 5 on that path returns up to 5 records. Passing any `filter[]`, `sort[]` or `pass_through[q]` routes the request to a different transport with no such minimum, so e.g. `?limit=1&sort[by]=id` succeeds. The cursor expires if not used within 15 minutes of creation.\n`filter[subsidiary_id]` is only meaningful on NetSuite OneWorld accounts. On a standard (single-entity) account the underlying `subsidiary` column is unpopulated on every record, so the filter is not ignored — it matches nothing, and the request returns an empty list rather than the unfiltered result.\nPassing any `filter[]`, `sort[]` or `pass_through[q]` also switches which downstream API call serves the list, and that path returns a narrower record: `allocations`, `line_items`, `custom_fields`, `tracking_categories`, `department` and `location` are only populated on the plain unfiltered/unsorted list. This is a limitation of the summary-level query NetSuite's SuiteQL endpoint supports for this transaction type, not something this connector currently works around — the same gap exists on the AR-side `credit-notes` resource.\nVendor Credits have no draft/posted lifecycle in NetSuite (a credit posts on save), so `status` is derived from how much of the credit has been applied: `posted` (nothing applied), `partially_paid`, or `paid` (fully applied) — the same on every list and get path. `voided` is never reported; a voided credit has a zero total and reads as `paid`. `balance` and `remaining_credit` are the unapplied amount.\nHeader-level `location` is returned on read, but cannot be set on write (see the create gotcha below) — a value read back here can never be round-tripped through an update.\n",
                         },
                         {
                             "connector": "sage-business-cloud-accounting",
@@ -640,7 +640,7 @@ class BillCreditNotes(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param number: Bill credit note number.
         :param supplier: The supplier this entity is linked to.
@@ -1037,7 +1037,7 @@ class BillCreditNotes(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param number: Bill credit note number.
         :param supplier: The supplier this entity is linked to.
@@ -1376,7 +1376,7 @@ class BillCreditNotes(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1547,7 +1547,7 @@ class BillCreditNotes(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1776,7 +1776,7 @@ class BillCreditNotes(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param number: Bill credit note number.
         :param supplier: The supplier this entity is linked to.
@@ -2109,7 +2109,7 @@ class BillCreditNotes(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param number: Bill credit note number.
         :param supplier: The supplier this entity is linked to.
@@ -2382,7 +2382,7 @@ class BillCreditNotes(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -2553,7 +2553,7 @@ class BillCreditNotes(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -2729,7 +2729,7 @@ class BillCreditNotes(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -2917,7 +2917,7 @@ class BillCreditNotes(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method

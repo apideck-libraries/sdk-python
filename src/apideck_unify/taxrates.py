@@ -39,7 +39,7 @@ class TaxRates(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -130,7 +130,7 @@ class TaxRates(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": 'The minimum page size accepted for NetSuite is 5. The cursor expires if it has not been used within 15 minutes of creation.\n\nListing tax rates requires NetSuite\'s legacy "Not SuiteTax" feature. On an account with\nSuiteTax enabled, every tax-rates request fails outright rather than returning an empty or\npartial result — this is a NetSuite platform restriction on the underlying search, not a\nconnector limitation, and there is no workaround available. This is specific to the\ntax-rates resource: bills and expenses already support per-line tax on SuiteTax accounts\nthrough a separate mechanism.\n\nNetSuite supports compound taxes through the `components` array, allowing multi-tier tax structures (e.g. state + county).\n\n**A `null` `effective_tax_rate` does not mean 0%.** It means the tax code carries no single stored rate, and that happens in two cases which must not be conflated:\n- **Exempt / zero-rated / not-liable** codes — effectively `0%`.\n- **US sales-tax jurisdiction codes** (State / County / City / District) — these are **taxable**, but NetSuite assembles the rate from the jurisdiction at transaction time rather than storing it on the code. Treating them as `0%` understates tax.\n\nKey on `effective_tax_rate`. `total_tax_rate` is a secondary non-compounded sum of components: it may be `null` or `0` on a code with no stored rate, and on accounts without SuiteTax it is never populated.\n',
+                            "description": 'NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. The cursor expires if it has not been used within 15 minutes of creation.\n\nListing tax rates requires NetSuite\'s legacy "Not SuiteTax" feature. On an account with\nSuiteTax enabled, every tax-rates request fails outright rather than returning an empty or\npartial result — this is a NetSuite platform restriction on the underlying search, not a\nconnector limitation, and there is no workaround available. This is specific to the\ntax-rates resource: bills and expenses already support per-line tax on SuiteTax accounts\nthrough a separate mechanism.\n\nNetSuite supports compound taxes through the `components` array, allowing multi-tier tax structures (e.g. state + county).\n\n**A `null` `effective_tax_rate` does not mean 0%.** It means the tax code carries no single stored rate, and that happens in two cases which must not be conflated:\n- **Exempt / zero-rated / not-liable** codes — effectively `0%`.\n- **US sales-tax jurisdiction codes** (State / County / City / District) — these are **taxable**, but NetSuite assembles the rate from the jurisdiction at transaction time rather than storing it on the code. Treating them as `0%` understates tax.\n\nKey on `effective_tax_rate`. `total_tax_rate` is a secondary non-compounded sum of components: it may be `null` or `0` on a code with no stored rate, and on accounts without SuiteTax it is never populated.\n',
                         },
                         {
                             "connector": "quickbooks",
@@ -360,7 +360,7 @@ class TaxRates(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param cursor: Cursor to start from. You can find cursors for next/previous pages in the meta.cursors property of the response.
         :param limit: Number of results to return. Minimum 1, Maximum 200, Default 20
@@ -451,7 +451,7 @@ class TaxRates(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": 'The minimum page size accepted for NetSuite is 5. The cursor expires if it has not been used within 15 minutes of creation.\n\nListing tax rates requires NetSuite\'s legacy "Not SuiteTax" feature. On an account with\nSuiteTax enabled, every tax-rates request fails outright rather than returning an empty or\npartial result — this is a NetSuite platform restriction on the underlying search, not a\nconnector limitation, and there is no workaround available. This is specific to the\ntax-rates resource: bills and expenses already support per-line tax on SuiteTax accounts\nthrough a separate mechanism.\n\nNetSuite supports compound taxes through the `components` array, allowing multi-tier tax structures (e.g. state + county).\n\n**A `null` `effective_tax_rate` does not mean 0%.** It means the tax code carries no single stored rate, and that happens in two cases which must not be conflated:\n- **Exempt / zero-rated / not-liable** codes — effectively `0%`.\n- **US sales-tax jurisdiction codes** (State / County / City / District) — these are **taxable**, but NetSuite assembles the rate from the jurisdiction at transaction time rather than storing it on the code. Treating them as `0%` understates tax.\n\nKey on `effective_tax_rate`. `total_tax_rate` is a secondary non-compounded sum of components: it may be `null` or `0` on a code with no stored rate, and on accounts without SuiteTax it is never populated.\n',
+                            "description": 'NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. The cursor expires if it has not been used within 15 minutes of creation.\n\nListing tax rates requires NetSuite\'s legacy "Not SuiteTax" feature. On an account with\nSuiteTax enabled, every tax-rates request fails outright rather than returning an empty or\npartial result — this is a NetSuite platform restriction on the underlying search, not a\nconnector limitation, and there is no workaround available. This is specific to the\ntax-rates resource: bills and expenses already support per-line tax on SuiteTax accounts\nthrough a separate mechanism.\n\nNetSuite supports compound taxes through the `components` array, allowing multi-tier tax structures (e.g. state + county).\n\n**A `null` `effective_tax_rate` does not mean 0%.** It means the tax code carries no single stored rate, and that happens in two cases which must not be conflated:\n- **Exempt / zero-rated / not-liable** codes — effectively `0%`.\n- **US sales-tax jurisdiction codes** (State / County / City / District) — these are **taxable**, but NetSuite assembles the rate from the jurisdiction at transaction time rather than storing it on the code. Treating them as `0%` understates tax.\n\nKey on `effective_tax_rate`. `total_tax_rate` is a secondary non-compounded sum of components: it may be `null` or `0` on a code with no stored rate, and on accounts without SuiteTax it is never populated.\n',
                         },
                         {
                             "connector": "quickbooks",
@@ -706,7 +706,7 @@ class TaxRates(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param id: ID assigned to identify this tax rate.
         :param display_id: Display ID of the tax rate
@@ -955,7 +955,7 @@ class TaxRates(BaseSDK):
         :param raw: Include raw response. Mostly used for debugging purposes
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param id: ID assigned to identify this tax rate.
         :param display_id: Display ID of the tax rate
@@ -1174,7 +1174,7 @@ class TaxRates(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1342,7 +1342,7 @@ class TaxRates(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param fields: The 'fields' parameter allows API users to specify the fields they want to include in the API response. If this parameter is not present, the API will return all available fields. If this parameter is present, only the fields specified in the comma-separated string will be included in the response. Nested properties can also be requested by using a dot notation. <br /><br />Example: `fields=name,email,addresses.city`<br /><br />In the example above, the response will only include the fields \"name\", \"email\" and \"addresses.city\". If any other fields are available, they will be excluded.
@@ -1541,7 +1541,7 @@ class TaxRates(BaseSDK):
         :param id_param: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param id: ID assigned to identify this tax rate.
@@ -1777,7 +1777,7 @@ class TaxRates(BaseSDK):
         :param id_param: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param id: ID assigned to identify this tax rate.
@@ -1980,7 +1980,7 @@ class TaxRates(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
@@ -2132,7 +2132,7 @@ class TaxRates(BaseSDK):
         :param id: ID of the record you are acting upon.
         :param consumer_id: ID of the consumer which you want to get or push data from
         :param app_id: The ID of your Unify application
-        :param service_id: Provide the service id you want to call (e.g., pipedrive). Only needed when a consumer has activated multiple integrations for a Unified API.
+        :param service_id: Provide the service id you want to call (e.g., pipedrive). Required when the consumer has more than one usable connection for this Unified API; without it the request is rejected with a 400 listing the service ids of those connections.
         :param company_id: The ID of the company to scope requests to. For connectors that support multi-company, this overrides the default company configured in connection settings.
         :param raw: Include raw response. Mostly used for debugging purposes
         :param retries: Override the default retry configuration for this method
