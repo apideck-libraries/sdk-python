@@ -236,6 +236,14 @@ class Invoices(BaseSDK):
                             "description": "`quotes` lists the estimates linked to the invoice with their `id` only; `quotes[].number`\nis not returned on the list. Read it from `GET /accounting/invoices/{id}` or\n`GET /accounting/quotes/{id}`.\n",
                         },
                         {
+                            "connector": "quickbooks",
+                            "description": 'QuickBooks has no status field on an invoice. `status` is derived from the open balance:\n`paid` when `balance` is zero or below, `partially_paid` when `balance` is below `total`,\nand `posted` otherwise. No status is returned when `balance` or `total` is missing.\nA voided invoice returns `void`. Any other invoice with a zero `total` returns no status.\nQuickBooks marks a voided invoice only in its memo, which is `reference`: the memo becomes "Voided",\nor "Voided - " followed by the old memo. So a zero-`total` invoice whose `reference` has one\nof these two forms also returns `void`.\n`draft` is never returned. There is no overdue status; an invoice is past due when its\n`balance` is above zero and its `due_date` is before today.\n',
+                        },
+                        {
+                            "connector": "intuit-enterprise-suite",
+                            "description": 'Intuit Enterprise Suite has no status field on an invoice. `status` is derived from the open balance:\n`paid` when `balance` is zero or below, `partially_paid` when `balance` is below `total`,\nand `posted` otherwise. No status is returned when `balance` or `total` is missing.\nA voided invoice returns `void`. Any other invoice with a zero `total` returns no status.\nIntuit Enterprise Suite marks a voided invoice only in its memo, which is `reference`: the memo becomes "Voided",\nor "Voided - " followed by the old memo. So a zero-`total` invoice whose `reference` has one\nof these two forms also returns `void`.\n`draft` is never returned. There is no overdue status; an invoice is past due when its\n`balance` is above zero and its `due_date` is before today.\n',
+                        },
+                        {
                             "connector": "netsuite",
                             "description": "`quotes` lists the estimate the invoice was created from. An invoice created from a sales\norder has no `quotes`, even when that sales order was created from an estimate. On a list\nwithout filters, sorting or `pass_through`, NetSuite does not say which kind of transaction\nan invoice was created from, so the page's invoices are checked with one extra request.\nWhen that request fails, `quotes` is omitted and `meta.warnings` has an entry with\n`operation: quotesAll`.\n",
                         },
@@ -610,6 +618,14 @@ class Invoices(BaseSDK):
                         {
                             "connector": "intuit-enterprise-suite",
                             "description": "`quotes` lists the estimates linked to the invoice with their `id` only; `quotes[].number`\nis not returned on the list. Read it from `GET /accounting/invoices/{id}` or\n`GET /accounting/quotes/{id}`.\n",
+                        },
+                        {
+                            "connector": "quickbooks",
+                            "description": 'QuickBooks has no status field on an invoice. `status` is derived from the open balance:\n`paid` when `balance` is zero or below, `partially_paid` when `balance` is below `total`,\nand `posted` otherwise. No status is returned when `balance` or `total` is missing.\nA voided invoice returns `void`. Any other invoice with a zero `total` returns no status.\nQuickBooks marks a voided invoice only in its memo, which is `reference`: the memo becomes "Voided",\nor "Voided - " followed by the old memo. So a zero-`total` invoice whose `reference` has one\nof these two forms also returns `void`.\n`draft` is never returned. There is no overdue status; an invoice is past due when its\n`balance` is above zero and its `due_date` is before today.\n',
+                        },
+                        {
+                            "connector": "intuit-enterprise-suite",
+                            "description": 'Intuit Enterprise Suite has no status field on an invoice. `status` is derived from the open balance:\n`paid` when `balance` is zero or below, `partially_paid` when `balance` is below `total`,\nand `posted` otherwise. No status is returned when `balance` or `total` is missing.\nA voided invoice returns `void`. Any other invoice with a zero `total` returns no status.\nIntuit Enterprise Suite marks a voided invoice only in its memo, which is `reference`: the memo becomes "Voided",\nor "Voided - " followed by the old memo. So a zero-`total` invoice whose `reference` has one\nof these two forms also returns `void`.\n`draft` is never returned. There is no overdue status; an invoice is past due when its\n`balance` is above zero and its `due_date` is before today.\n',
                         },
                         {
                             "connector": "netsuite",

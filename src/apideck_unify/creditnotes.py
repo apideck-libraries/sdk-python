@@ -188,6 +188,14 @@ class CreditNotes(BaseSDK):
                             "description": "Intuit Enterprise Suite uses the same underlying QuickBooks API. The `QueryResponse.totalCount` field in list responses reflects the per-page count only. `meta.total_count` will not appear. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.\n\n`filter[updated_since]` and `filter[created_since]` are exclusive (`>`) and `Metadata.LastUpdatedTime` / `Metadata.CreateTime` have second granularity, so a record whose timestamp equals the cursor to the exact second is skipped. For incremental sync, set the cursor one second behind the highest `updated_at` seen in the previous run and de-duplicate by `id`.\n",
                         },
                         {
+                            "connector": "quickbooks",
+                            "description": "QuickBooks has no status field on a credit note. `status` is derived from the open balance:\n`paid` when the whole credit is applied (`balance` is zero or below), `partially_paid`\nwhen part of it is applied, and `posted` when none of it is applied. No status is\nreturned when `balance` or `total_amount` is missing, or when `total_amount` is zero.\nIf a voided credit note has a zero total, it returns no status. `draft` and `voided`\nare never returned.\n",
+                        },
+                        {
+                            "connector": "intuit-enterprise-suite",
+                            "description": "Intuit Enterprise Suite has no status field on a credit note. `status` is derived from the open balance:\n`paid` when the whole credit is applied (`balance` is zero or below), `partially_paid`\nwhen part of it is applied, and `posted` when none of it is applied. No status is\nreturned when `balance` or `total_amount` is missing, or when `total_amount` is zero.\nIf a voided credit note has a zero total, it returns no status. `draft` and `voided`\nare never returned.\n",
+                        },
+                        {
                             "connector": "odoo",
                             "description": "Odoo does not include a total record count in list responses. `meta.total_count` will not appear. Surfacing the true total requires a separate `search_count` call to the Odoo XML-RPC API — an extra API call that is not currently implemented.\n\nLine-level tax is written from `line_items[].tax_rate.id` (an Odoo tax id) and read back on `line_items[].tax_rate`/`tax_amount`. `tax_rate` is present only on a line with exactly one tax; it is absent on both untaxed lines and lines with multiple taxes (which still report the aggregate `tax_amount`), so its absence does not by itself mean a line is untaxed.\n",
                         },
@@ -506,6 +514,14 @@ class CreditNotes(BaseSDK):
                         {
                             "connector": "intuit-enterprise-suite",
                             "description": "Intuit Enterprise Suite uses the same underlying QuickBooks API. The `QueryResponse.totalCount` field in list responses reflects the per-page count only. `meta.total_count` will not appear. Surfacing the true total requires a separate `SELECT COUNT(*) FROM {Entity}` query — an extra API call that is not currently implemented.\n\n`filter[updated_since]` and `filter[created_since]` are exclusive (`>`) and `Metadata.LastUpdatedTime` / `Metadata.CreateTime` have second granularity, so a record whose timestamp equals the cursor to the exact second is skipped. For incremental sync, set the cursor one second behind the highest `updated_at` seen in the previous run and de-duplicate by `id`.\n",
+                        },
+                        {
+                            "connector": "quickbooks",
+                            "description": "QuickBooks has no status field on a credit note. `status` is derived from the open balance:\n`paid` when the whole credit is applied (`balance` is zero or below), `partially_paid`\nwhen part of it is applied, and `posted` when none of it is applied. No status is\nreturned when `balance` or `total_amount` is missing, or when `total_amount` is zero.\nIf a voided credit note has a zero total, it returns no status. `draft` and `voided`\nare never returned.\n",
+                        },
+                        {
+                            "connector": "intuit-enterprise-suite",
+                            "description": "Intuit Enterprise Suite has no status field on a credit note. `status` is derived from the open balance:\n`paid` when the whole credit is applied (`balance` is zero or below), `partially_paid`\nwhen part of it is applied, and `posted` when none of it is applied. No status is\nreturned when `balance` or `total_amount` is missing, or when `total_amount` is zero.\nIf a voided credit note has a zero total, it returns no status. `draft` and `voided`\nare never returned.\n",
                         },
                         {
                             "connector": "odoo",
