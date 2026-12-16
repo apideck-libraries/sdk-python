@@ -1,19 +1,19 @@
 lockVersion: 2.0.0
 id: fca0ac3a-5f4e-452c-bbc7-2311afa8da40
 management:
-  docChecksum: 7046181dad21b265a47dac203dea538a
-  docVersion: 10.109.2
+  docChecksum: 865d9a4e0ddb398de3cd08bddd08517a
+  docVersion: 10.111.1
   speakeasyVersion: 1.814.4
   generationVersion: 2.973.3
-  releaseVersion: 0.72.0
-  configChecksum: 51c002873b82286cae3f0bf89825a8bf
+  releaseVersion: 0.73.0
+  configChecksum: ad33a97abba7391b754877099d215c9d
   repoURL: https://github.com/apideck-libraries/sdk-python.git
   installationURL: https://github.com/apideck-libraries/sdk-python.git
   published: true
 persistentEdits:
-  generation_id: dfb8be9c-8c70-4913-8af4-1c757d23f5e6
-  pristine_commit_hash: dc9e5829959a86603af41f07e94322cb9188dd5b
-  pristine_tree_hash: 4bd22a122317c6e9e5ea17400b6bd6bbc7dcf2bb
+  generation_id: 1f1406e8-6a76-4737-8ec8-d53491f748ae
+  pristine_commit_hash: 2773f525b9e4fc5eb217bf58fa93f55f17dffda6
+  pristine_tree_hash: 84a9d76a0709f077214f4d9475ed4f7c3fa8e60c
 features:
   python:
     acceptHeaders: 3.0.0
@@ -7793,8 +7793,8 @@ trackedFiles:
     pristine_git_object: ec8447a38085e8d99cf20f39590e6543dab5d393
   docs/models/log.md:
     id: c836090f177b
-    last_write_checksum: sha1:923c2442945f7141d870ee51d4a4ba1e918d44cd
-    pristine_git_object: 81313dfc6a6dcc0dce14b3a60f7e14a503b909ba
+    last_write_checksum: sha1:085ee438e23c2856509748b4bb3dc0de5e064ff0
+    pristine_git_object: 0cc91529e71a9445037431322eb51c1d74a4090b
   docs/models/logsfilter.md:
     id: 3851b3c341e5
     last_write_checksum: sha1:be4abcf7b603a1e8928d9e3deb5363211b5728bf
@@ -10209,8 +10209,8 @@ trackedFiles:
     pristine_git_object: 9436b5a21f972729fb3f96e807af2bbe7f74b2cf
   pyproject.toml:
     id: 5d07e7d72637
-    last_write_checksum: sha1:3bf7c4136a886caf60b1d157259b7b9f2bb165d1
-    pristine_git_object: 3da44b029514595f44bf1a3085833f65830d6e37
+    last_write_checksum: sha1:2308d34d49ccbda07e40800fc18d67b049313861
+    pristine_git_object: eb56a8d32b3e27d48a841ed622049a3c29736287
   scripts/prepare_readme.py:
     id: e0c5957a6035
     last_write_checksum: sha1:798a05bafe4fbbfff5b67037866fa25efc52f11a
@@ -10237,8 +10237,8 @@ trackedFiles:
     pristine_git_object: a5d17fde274bd5659de1c7f62a2b381a1d2b47ee
   src/apideck_unify/_version.py:
     id: a63391feed94
-    last_write_checksum: sha1:07b02b0558f0c97de4e5688248c158476920c70b
-    pristine_git_object: a142d421d177ef755faf91b9ffd36c766dfb2151
+    last_write_checksum: sha1:1c8b0b2b7eb222dd69d050e27e8a1b6d438db4f2
+    pristine_git_object: 1809010972e4ba1faead8d538db69e97ccd1a142
   src/apideck_unify/accounting.py:
     id: 8c052190e8ac
     last_write_checksum: sha1:9c59e8fdf2ad7d9702b9bd39b6578e49aeee566f
@@ -10333,8 +10333,8 @@ trackedFiles:
     pristine_git_object: 827782e29d7cb0883183cb2fff9d2467f218e895
   src/apideck_unify/bills.py:
     id: 6c4fcdca8726
-    last_write_checksum: sha1:3b60a3f5bc881ba3e96f8faf1c82bbd8c60154f2
-    pristine_git_object: 472b5fac9784b782741c65d9cc7d8e3f7b914489
+    last_write_checksum: sha1:3571598e4d8ce4148b88a119062593cac8957a93
+    pristine_git_object: 8cbd565e216f379006c6e31d04a2a7e08d1c0317
   src/apideck_unify/categories.py:
     id: 6265bbcab9a6
     last_write_checksum: sha1:2a15b025940a7bc26cf500289b17cd3e915c2da5
@@ -10421,8 +10421,8 @@ trackedFiles:
     pristine_git_object: ac45e01141bd6494896a520739117b1132e0006c
   src/apideck_unify/creditnotes.py:
     id: 46c9953fa114
-    last_write_checksum: sha1:19598d6d36da986e7f0b797169dc95a90eb1d51f
-    pristine_git_object: 3774ac974a3fd783aef6c928dcc788f958e1e1af
+    last_write_checksum: sha1:e12ec0b262875465603f91da7101506a63cf9c83
+    pristine_git_object: 473a0404e78485967bec53dc59c200f2415bc2a7
   src/apideck_unify/crm.py:
     id: 1373dbf80b1d
     last_write_checksum: sha1:0a3f32ca2265dd9bf40c9b5c0373685dab9e5da6
@@ -10529,8 +10529,8 @@ trackedFiles:
     pristine_git_object: fd8b43a6d0daef738d340aabb5030dd2d8786147
   src/apideck_unify/invoices.py:
     id: db1b7c716937
-    last_write_checksum: sha1:7d2d8c4315ec9ae3f082708cd2609244bfdd748e
-    pristine_git_object: dea66cd8d0a566d13e6e10417a883b096f5def29
+    last_write_checksum: sha1:796c2fff631ecafa50f041ab9ea1bca0e77b0e21
+    pristine_git_object: cbb1e4b414260ab356a4a62adfe1caac06afe9ed
   src/apideck_unify/issuetracking.py:
     id: 56bdb16581b7
     last_write_checksum: sha1:a18420473c9ae884dcdc562042a52205924643c5
@@ -10541,8 +10541,8 @@ trackedFiles:
     pristine_git_object: de3bd86612f2b793e6e7daa2da8cf5a2364b471c
   src/apideck_unify/journalentries.py:
     id: 2df9b169d33e
-    last_write_checksum: sha1:1a655cdd8c64d62aa4aecfc3a7f11ac313a0d491
-    pristine_git_object: a8b156071bc5a886ace94e73fd29d8020e40e5f3
+    last_write_checksum: sha1:df46333ff9426c79fdff6ccd899d9afa41545f6e
+    pristine_git_object: ab7127abbf212ff7043b47e8412189eb6682de6d
   src/apideck_unify/journals.py:
     id: 0347336748ee
     last_write_checksum: sha1:4b1067ad3cabe9a0f0a799a4320d243d3610f341
@@ -14329,8 +14329,8 @@ trackedFiles:
     pristine_git_object: a75de2251ba875363c6d9ede020126e624e0b47f
   src/apideck_unify/models/log.py:
     id: 257d8122a701
-    last_write_checksum: sha1:593022075de23adfda55dd2a52aa0f21d860c7a2
-    pristine_git_object: 277875918cf1e65eaf403920e2c218c00b820ada
+    last_write_checksum: sha1:7c6ad70d5dde9856b4825ee42b643060e6182036
+    pristine_git_object: 0f3a3ff376a8f9c14381a6b405cd556be852d86f
   src/apideck_unify/models/logsfilter.py:
     id: 0f2cd64bb0af
     last_write_checksum: sha1:569f55e91001f6c92a824d6c3791ee029fe6bae7
@@ -34230,8 +34230,7 @@ examplesVersion: 1.0.2
 generatedTests: {}
 releaseNotes: |
   ## Python SDK Changes:
-  * `apideck.crm.opportunities.list()`:  `request.filter` **Changed**
-  * `apideck.crm.leads.list()`:  `request.filter` **Changed**
+  * `apideck.vault.logs.list()`:  `response.data[].billed_count` **Added**
 generatedFiles:
   - .devcontainer/README.md
   - .devcontainer/devcontainer.json

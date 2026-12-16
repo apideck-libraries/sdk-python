@@ -111,6 +111,8 @@ class LogTypedDict(TypedDict):
     r"""ISO Date and time when the request was made."""
     unified_api: LogUnifiedAPI
     r"""Which Unified Api request was made to."""
+    billed_count: NotRequired[Nullable[int]]
+    r"""Number of calls this request was billed: 1 for the request itself, plus 1 for each additional billed call made on its behalf, such as workflow steps, lookups and pages fetched after the first. Set on Unify and Proxy parent requests only. Null on child requests, on other requests and on requests logged before this field was added."""
     error_message: NotRequired[Nullable[str]]
     r"""If error occurred, this is brief explanation"""
     source_ip: NotRequired[Nullable[str]]
@@ -175,6 +177,9 @@ class Log(BaseModel):
     unified_api: LogUnifiedAPI
     r"""Which Unified Api request was made to."""
 
+    billed_count: OptionalNullable[int] = UNSET
+    r"""Number of calls this request was billed: 1 for the request itself, plus 1 for each additional billed call made on its behalf, such as workflow steps, lookups and pages fetched after the first. Set on Unify and Proxy parent requests only. Null on child requests, on other requests and on requests logged before this field was added."""
+
     error_message: OptionalNullable[str] = UNSET
     r"""If error occurred, this is brief explanation"""
 
@@ -195,8 +200,10 @@ class Log(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["error_message", "source_ip"])
-        nullable_fields = set(["error_message", "parent_id", "source_ip"])
+        optional_fields = set(["billed_count", "error_message", "source_ip"])
+        nullable_fields = set(
+            ["billed_count", "error_message", "parent_id", "source_ip"]
+        )
         exclude_none = current_exclude_none()
         skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
