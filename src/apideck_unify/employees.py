@@ -132,7 +132,7 @@ class Employees(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": "NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records.\n`filter[subsidiary_id]` is rejected on this resource, so the `x-apideck-company-id` header is the only per-request override of the connection's Default Subsidiary. The connector rejects every other filter here too, including the `updated_since` and `status` the schema declares.\n",
+                            "description": "NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. Send each `cursor` with the same `limit` as the first request (a `limit` below 5 counts as 5). A different `limit` returns `400`.\n`filter[subsidiary_id]` is rejected on this resource, so the `x-apideck-company-id` header is the only per-request override of the connection's Default Subsidiary. The connector rejects every other filter here too, including the `updated_since` and `status` the schema declares.\n",
                         },
                         {
                             "connector": "microsoft-dynamics-365-business-central",
@@ -355,7 +355,7 @@ class Employees(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": "NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records.\n`filter[subsidiary_id]` is rejected on this resource, so the `x-apideck-company-id` header is the only per-request override of the connection's Default Subsidiary. The connector rejects every other filter here too, including the `updated_since` and `status` the schema declares.\n",
+                            "description": "NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. Send each `cursor` with the same `limit` as the first request (a `limit` below 5 counts as 5). A different `limit` returns `400`.\n`filter[subsidiary_id]` is rejected on this resource, so the `x-apideck-company-id` header is the only per-request override of the connection's Default Subsidiary. The connector rejects every other filter here too, including the `updated_since` and `status` the schema declares.\n",
                         },
                         {
                             "connector": "microsoft-dynamics-365-business-central",

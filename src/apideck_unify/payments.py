@@ -141,7 +141,7 @@ class Payments(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": "On a request without `filter`, `sort` or `pass_through`, NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. The cursor for Netsuite expires if they have not been used within 15 minutes after its creation.\n`filter[subsidiary_id]` scopes results to a single subsidiary and is only supported on NetSuite OneWorld accounts; on standard (single-entity) accounts it is ignored.\n",
+                            "description": "On a request without `filter`, `sort` or `pass_through`, NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. On those requests, send each `cursor` with the same `limit` as the first request (a `limit` below 5 counts as 5). A different `limit` returns `400`. The cursor for Netsuite expires if they have not been used within 15 minutes after its creation.\n`filter[subsidiary_id]` scopes results to a single subsidiary and is only supported on NetSuite OneWorld accounts; on standard (single-entity) accounts it is ignored.\n",
                         },
                         {
                             "connector": "kashflow",
@@ -465,7 +465,7 @@ class Payments(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": "On a request without `filter`, `sort` or `pass_through`, NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. The cursor for Netsuite expires if they have not been used within 15 minutes after its creation.\n`filter[subsidiary_id]` scopes results to a single subsidiary and is only supported on NetSuite OneWorld accounts; on standard (single-entity) accounts it is ignored.\n",
+                            "description": "On a request without `filter`, `sort` or `pass_through`, NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. On those requests, send each `cursor` with the same `limit` as the first request (a `limit` below 5 counts as 5). A different `limit` returns `400`. The cursor for Netsuite expires if they have not been used within 15 minutes after its creation.\n`filter[subsidiary_id]` scopes results to a single subsidiary and is only supported on NetSuite OneWorld accounts; on standard (single-entity) accounts it is ignored.\n",
                         },
                         {
                             "connector": "kashflow",

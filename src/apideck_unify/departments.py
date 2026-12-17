@@ -130,7 +130,7 @@ class Departments(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": 'NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. The cursor for Netsuite expires if they have not been used within 15 minutes after its creation.\nA **Default Subsidiary** on the connection scopes this list, and this list does not follow the same rule transactions do: a record marked "include children" in NetSuite **is** returned for every descendant subsidiary, whereas filtering transactions by a parent subsidiary is **not**.\n',
+                            "description": 'NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. Send each `cursor` with the same `limit` as the first request (a `limit` below 5 counts as 5). A different `limit` returns `400`. The cursor for Netsuite expires if they have not been used within 15 minutes after its creation.\nA **Default Subsidiary** on the connection scopes this list, and this list does not follow the same rule transactions do: a record marked "include children" in NetSuite **is** returned for every descendant subsidiary, whereas filtering transactions by a parent subsidiary is **not**.\n',
                         },
                         {
                             "connector": "workday",
@@ -361,7 +361,7 @@ class Departments(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": 'NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. The cursor for Netsuite expires if they have not been used within 15 minutes after its creation.\nA **Default Subsidiary** on the connection scopes this list, and this list does not follow the same rule transactions do: a record marked "include children" in NetSuite **is** returned for every descendant subsidiary, whereas filtering transactions by a parent subsidiary is **not**.\n',
+                            "description": 'NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. Send each `cursor` with the same `limit` as the first request (a `limit` below 5 counts as 5). A different `limit` returns `400`. The cursor for Netsuite expires if they have not been used within 15 minutes after its creation.\nA **Default Subsidiary** on the connection scopes this list, and this list does not follow the same rule transactions do: a record marked "include children" in NetSuite **is** returned for every descendant subsidiary, whereas filtering transactions by a parent subsidiary is **not**.\n',
                         },
                         {
                             "connector": "workday",
