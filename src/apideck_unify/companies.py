@@ -116,7 +116,7 @@ class Companies(BaseSDK):
                     "x-apideck-gotchas": [
                         {
                             "connector": "netsuite",
-                            "description": "NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records.\n",
+                            "description": "NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. Send each `cursor` with the same `limit` as the first request (a `limit` below 5 counts as 5). A different `limit` returns `400`.\n",
                         },
                         {
                             "connector": "tripletex",
@@ -342,7 +342,7 @@ class Companies(BaseSDK):
                     "x-apideck-gotchas": [
                         {
                             "connector": "netsuite",
-                            "description": "NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records.\n",
+                            "description": "NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. Send each `cursor` with the same `limit` as the first request (a `limit` below 5 counts as 5). A different `limit` returns `400`.\n",
                         },
                         {
                             "connector": "tripletex",

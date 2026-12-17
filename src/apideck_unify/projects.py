@@ -149,7 +149,7 @@ class Projects(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": "On a request without `filter`, `sort` or `pass_through`, NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records.\n`filter[subsidiary_id]` scopes results to a single subsidiary and is only supported on NetSuite OneWorld accounts; on standard (single-entity) accounts it is ignored.\nWhen a filter or sort triggers the SuiteQL path, `actual_amount`, `is_billable` and `completion_percentage` are not available (those are SOAP-only fields, absent from the SuiteQL `job` table) — use the unfiltered list or the GET one endpoint for those fields.\n",
+                            "description": "On a request without `filter`, `sort` or `pass_through`, NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. On those requests, send each `cursor` with the same `limit` as the first request (a `limit` below 5 counts as 5). A different `limit` returns `400`.\n`filter[subsidiary_id]` scopes results to a single subsidiary and is only supported on NetSuite OneWorld accounts; on standard (single-entity) accounts it is ignored.\nWhen a filter or sort triggers the SuiteQL path, `actual_amount`, `is_billable` and `completion_percentage` are not available (those are SOAP-only fields, absent from the SuiteQL `job` table) — use the unfiltered list or the GET one endpoint for those fields.\n",
                         },
                         {
                             "connector": "zoho-books",
@@ -393,7 +393,7 @@ class Projects(BaseSDK):
                         },
                         {
                             "connector": "netsuite",
-                            "description": "On a request without `filter`, `sort` or `pass_through`, NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records.\n`filter[subsidiary_id]` scopes results to a single subsidiary and is only supported on NetSuite OneWorld accounts; on standard (single-entity) accounts it is ignored.\nWhen a filter or sort triggers the SuiteQL path, `actual_amount`, `is_billable` and `completion_percentage` are not available (those are SOAP-only fields, absent from the SuiteQL `job` table) — use the unfiltered list or the GET one endpoint for those fields.\n",
+                            "description": "On a request without `filter`, `sort` or `pass_through`, NetSuite does not accept a page size below 5, so a `limit` below 5 returns up to 5 records. On those requests, send each `cursor` with the same `limit` as the first request (a `limit` below 5 counts as 5). A different `limit` returns `400`.\n`filter[subsidiary_id]` scopes results to a single subsidiary and is only supported on NetSuite OneWorld accounts; on standard (single-entity) accounts it is ignored.\nWhen a filter or sort triggers the SuiteQL path, `actual_amount`, `is_billable` and `completion_percentage` are not available (those are SOAP-only fields, absent from the SuiteQL `job` table) — use the unfiltered list or the GET one endpoint for those fields.\n",
                         },
                         {
                             "connector": "zoho-books",
