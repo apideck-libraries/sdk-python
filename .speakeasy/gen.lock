@@ -1,19 +1,19 @@
 lockVersion: 2.0.0
 id: fca0ac3a-5f4e-452c-bbc7-2311afa8da40
 management:
-  docChecksum: dc277324e6568132704efb67986fde99
-  docVersion: 10.111.8
+  docChecksum: 3f2a67a7bd1cb87e7003802c2b674bf1
+  docVersion: 10.111.9
   speakeasyVersion: 1.814.6
   generationVersion: 2.973.6
-  releaseVersion: 0.73.2
-  configChecksum: 2da91300721ff87a5282d5838869aa81
+  releaseVersion: 0.73.3
+  configChecksum: 59c20b3c562ec369f78e0de73e82ad30
   repoURL: https://github.com/apideck-libraries/sdk-python.git
   installationURL: https://github.com/apideck-libraries/sdk-python.git
   published: true
 persistentEdits:
-  generation_id: ab913219-ee1f-4190-8ce4-9cecb0829f23
-  pristine_commit_hash: f204452028c24c92522636ae91abe51a068d6849
-  pristine_tree_hash: 915820ac7d0d16d25601b0ddeb452b0132bb74b1
+  generation_id: 7fa610db-43d7-4ca3-b87f-14bc25d4d332
+  pristine_commit_hash: 375f08839784b2b1e50d9645a52c28e0a3e60813
+  pristine_tree_hash: bc55c065b4b198b400ac9ea5f1f40a3befe07a92
 features:
   python:
     acceptHeaders: 3.0.0
@@ -10209,8 +10209,8 @@ trackedFiles:
     pristine_git_object: 9436b5a21f972729fb3f96e807af2bbe7f74b2cf
   pyproject.toml:
     id: 5d07e7d72637
-    last_write_checksum: sha1:be661c5e2dc7a7e0f01778bd544ee73b469f940c
-    pristine_git_object: a6e06a6e421f7b5d055155b31bdf6c350c467ac1
+    last_write_checksum: sha1:ee538037fdac4571161bf1ed08885b398adfdbc1
+    pristine_git_object: a44d1c9846af99921853431af7d37b21ed26d9fc
   scripts/prepare_readme.py:
     id: e0c5957a6035
     last_write_checksum: sha1:798a05bafe4fbbfff5b67037866fa25efc52f11a
@@ -10237,8 +10237,8 @@ trackedFiles:
     pristine_git_object: a5d17fde274bd5659de1c7f62a2b381a1d2b47ee
   src/apideck_unify/_version.py:
     id: a63391feed94
-    last_write_checksum: sha1:44ecd419ef164afdb13bc8ef799944c41ecd5cb8
-    pristine_git_object: 54093dbf844941311e16bafebba01e76c99e519f
+    last_write_checksum: sha1:b020ba08e23071f718b87701faf9926e5151091e
+    pristine_git_object: f8d469c5c94d08bf22f804f1b9e1b7a40b621ebc
   src/apideck_unify/accounting.py:
     id: 8c052190e8ac
     last_write_checksum: sha1:9c59e8fdf2ad7d9702b9bd39b6578e49aeee566f
