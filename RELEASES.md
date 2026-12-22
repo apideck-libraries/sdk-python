@@ -1999,3 +1999,13 @@ Based on:
 - [python v0.73.4] .
 ### Releases
 - [PyPI v0.73.4] https://pypi.org/project/apideck-unify/0.73.4 - .
+
+## 2026-12-22 14:00:09
+### Changes
+Based on:
+- OpenAPI Doc  
+- Speakeasy CLI 1.814.8 (2.973.9) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [python v0.74.0] .
+### Releases
+- [PyPI v0.74.0] https://pypi.org/project/apideck-unify/0.74.0 - .
