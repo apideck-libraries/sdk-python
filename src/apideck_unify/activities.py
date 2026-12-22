@@ -1701,7 +1701,7 @@ class Activities(BaseSDK):
                         },
                         {
                             "connector": "microsoft-dynamics",
-                            "description": "To move an activity, send `end_datetime` or `duration_seconds` with `start_datetime`. When an update sends only `start_datetime`, Microsoft Dynamics moves the end to the new start. `end_datetime: null` removes the end date, and Dynamics then also removes the start date. A meeting must keep its start and end. Dynamics does not accept a change to a completed activity: send `done: false` with the change to reopen it.",
+                            "description": "To move an activity, send `end_datetime` or `duration_seconds` with `start_datetime`. When an update sends only `start_datetime`, Microsoft Dynamics moves the end to the new start. `end_datetime: null` removes the end date, and Dynamics then also removes the start date. A meeting must keep its start and end. Dynamics does not accept a change to a completed activity: send `done: false` with the change to reopen it.\n\nAn activity that reads as `type: other` (for example a fax) cannot be updated. Update supports activities of type `meeting`, `email`, `send-letter`, `call` and `task`. To update another activity, use the Proxy API to send a `PATCH` to the Microsoft Dynamics entity set of its activity type with the `downstream_id` of the activity, for example `faxes(<downstream_id>)`. To find the activity type, read the activity with `raw=true`: the `activitytypecode` value of the raw response is the activity type, for example `fax`.",
                         },
                     ],
                 },
@@ -2029,7 +2029,7 @@ class Activities(BaseSDK):
                         },
                         {
                             "connector": "microsoft-dynamics",
-                            "description": "To move an activity, send `end_datetime` or `duration_seconds` with `start_datetime`. When an update sends only `start_datetime`, Microsoft Dynamics moves the end to the new start. `end_datetime: null` removes the end date, and Dynamics then also removes the start date. A meeting must keep its start and end. Dynamics does not accept a change to a completed activity: send `done: false` with the change to reopen it.",
+                            "description": "To move an activity, send `end_datetime` or `duration_seconds` with `start_datetime`. When an update sends only `start_datetime`, Microsoft Dynamics moves the end to the new start. `end_datetime: null` removes the end date, and Dynamics then also removes the start date. A meeting must keep its start and end. Dynamics does not accept a change to a completed activity: send `done: false` with the change to reopen it.\n\nAn activity that reads as `type: other` (for example a fax) cannot be updated. Update supports activities of type `meeting`, `email`, `send-letter`, `call` and `task`. To update another activity, use the Proxy API to send a `PATCH` to the Microsoft Dynamics entity set of its activity type with the `downstream_id` of the activity, for example `faxes(<downstream_id>)`. To find the activity type, read the activity with `raw=true`: the `activitytypecode` value of the raw response is the activity type, for example `fax`.",
                         },
                     ],
                 },
@@ -2187,7 +2187,11 @@ class Activities(BaseSDK):
                         {
                             "connector": "salesforce",
                             "description": "This endpoint is mapped to Salesforce Events; tasks are not included. As a workaround we recommended using the Proxy API.",
-                        }
+                        },
+                        {
+                            "connector": "microsoft-dynamics",
+                            "description": "An activity that reads as `type: other` (for example a fax) cannot be deleted. Delete supports activities of type `meeting`, `email`, `send-letter`, `call` and `task`. To delete another activity, use the Proxy API to send a `DELETE` to the Microsoft Dynamics entity set of its activity type with the `downstream_id` of the activity, for example `faxes(<downstream_id>)`. To find the activity type, read the activity with `raw=true`: the `activitytypecode` value of the raw response is the activity type, for example `fax`.",
+                        },
                     ],
                 },
             ),
@@ -2344,7 +2348,11 @@ class Activities(BaseSDK):
                         {
                             "connector": "salesforce",
                             "description": "This endpoint is mapped to Salesforce Events; tasks are not included. As a workaround we recommended using the Proxy API.",
-                        }
+                        },
+                        {
+                            "connector": "microsoft-dynamics",
+                            "description": "An activity that reads as `type: other` (for example a fax) cannot be deleted. Delete supports activities of type `meeting`, `email`, `send-letter`, `call` and `task`. To delete another activity, use the Proxy API to send a `DELETE` to the Microsoft Dynamics entity set of its activity type with the `downstream_id` of the activity, for example `faxes(<downstream_id>)`. To find the activity type, read the activity with `raw=true`: the `activitytypecode` value of the raw response is the activity type, for example `fax`.",
+                        },
                     ],
                 },
             ),

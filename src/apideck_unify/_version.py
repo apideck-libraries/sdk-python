@@ -3,10 +3,10 @@
 import importlib.metadata
 
 __title__: str = "apideck-unify"
-__version__: str = "0.73.4"
-__openapi_doc_version__: str = "10.111.10"
-__gen_version__: str = "2.973.8"
-__user_agent__: str = "speakeasy-sdk/python 0.73.4 2.973.8 10.111.10 apideck-unify"
+__version__: str = "0.74.0"
+__openapi_doc_version__: str = "10.112.0"
+__gen_version__: str = "2.973.9"
+__user_agent__: str = "speakeasy-sdk/python 0.74.0 2.973.9 10.112.0 apideck-unify"
 
 try:
     if __package__ is not None:
