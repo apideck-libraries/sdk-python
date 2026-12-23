@@ -26,6 +26,8 @@ class BillsFilterStatus(str, Enum, metaclass=utils.OpenEnumMeta):
 
 
 class BillsFilterTypedDict(TypedDict):
+    ids: NotRequired[str]
+    r"""Comma-separated list of bill IDs to filter by (e.g. `12345,67890`). An ID that does not match a bill is left out of the response, without an error. Combines with the other filters: a bill must match all of them."""
     id_since: NotRequired[str]
     r"""Return records with a row ID greater than or equal to the given value"""
     updated_since: NotRequired[datetime]
@@ -44,6 +46,9 @@ class BillsFilterTypedDict(TypedDict):
 
 
 class BillsFilter(BaseModel):
+    ids: Annotated[Optional[str], FieldMetadata(query=True)] = None
+    r"""Comma-separated list of bill IDs to filter by (e.g. `12345,67890`). An ID that does not match a bill is left out of the response, without an error. Combines with the other filters: a bill must match all of them."""
+
     id_since: Annotated[Optional[str], FieldMetadata(query=True)] = None
     r"""Return records with a row ID greater than or equal to the given value"""
 
@@ -83,6 +88,7 @@ class BillsFilter(BaseModel):
     def serialize_model(self, handler):
         optional_fields = set(
             [
+                "ids",
                 "id_since",
                 "updated_since",
                 "bill_number",
