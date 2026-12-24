@@ -287,6 +287,13 @@ with Apideck(
 * [delete](docs/sdks/billcreditnotes/README.md#delete) - Delete Bill Credit Note
 * [create_batch](docs/sdks/billcreditnotes/README.md#create_batch) - Create Bill Credit Notes in batch
 
+### [Accounting.BillPaymentRuns](docs/sdks/billpaymentruns/README.md)
+
+* [list](docs/sdks/billpaymentruns/README.md#list) - List Bill Payment Runs
+* [create](docs/sdks/billpaymentruns/README.md#create) - Create Bill Payment Run
+* [get](docs/sdks/billpaymentruns/README.md#get) - Get Bill Payment Run
+* [delete](docs/sdks/billpaymentruns/README.md#delete) - Delete Bill Payment Run
+
 ### [Accounting.BillPayments](docs/sdks/billpayments/README.md)
 
 * [list](docs/sdks/billpayments/README.md#list) - List Bill Payments
@@ -1165,8 +1172,8 @@ with Apideck(
 
 
 **Inherit from [`ApideckError`](./src/apideck_unify/models/apideckerror.py)**:
-* [`Unauthorized`](./src/apideck_unify/models/unauthorized.py): Unauthorized. Status code `401`. Applicable to 6 of 393 methods.*
-* [`ConflictResponse`](./src/apideck_unify/models/conflictresponse.py): Conflict — a connection already exists for the target connector. Status code `409`. Applicable to 3 of 393 methods.*
+* [`Unauthorized`](./src/apideck_unify/models/unauthorized.py): Unauthorized. Status code `401`. Applicable to 6 of 397 methods.*
+* [`ConflictResponse`](./src/apideck_unify/models/conflictresponse.py): Conflict — a connection already exists for the target connector. Status code `409`. Applicable to 3 of 397 methods.*
 * [`ResponseValidationError`](./src/apideck_unify/models/responsevalidationerror.py): Type mismatch between the response data and the expected Pydantic model. Provides access to the Pydantic validation error via the `cause` attribute.
 
 </details>

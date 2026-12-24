@@ -264,6 +264,10 @@ class Customers(BaseSDK):
                             "connector": "fiken",
                             "description": "Countries are returned as ISO 3166-1 alpha-2 codes. Fiken stores a country as free text, normally its Norwegian name; a stored value that is not a recognised country name is returned as stored.\n",
                         },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the customer. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.\n",
+                        },
                     ],
                 },
             ),
@@ -609,6 +613,10 @@ class Customers(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Countries are returned as ISO 3166-1 alpha-2 codes. Fiken stores a country as free text, normally its Norwegian name; a stored value that is not a recognised country name is returned as stored.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the customer. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.\n",
                         },
                     ],
                 },
@@ -1024,6 +1032,10 @@ class Customers(BaseSDK):
                             "connector": "wave",
                             "description": "Wave keeps one name per customer. `display_name` is written to it. When `display_name` is missing, null or\nempty, `company_name` is used, and without either, `first_name` and `last_name`. When both `display_name` and\n`company_name` are set, `company_name` is dropped. Reads return that name in both `display_name` and\n`company_name`.\n",
                         },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[0].country` is written as the Odoo country of the customer. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written: the customer is written without it, `meta.warnings` has an `address_country_not_written` entry, and a `state` of the same address is not written. Odoo can refuse a country for a customer: it checks the tax number against the country. When Odoo refuses the create, the connector sends it again without the country and the state. If Odoo accepts that request, the customer is written without the country and the state, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.\n\n`addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the customer is written without the state and `meta.warnings` has an `address_state_not_written` entry.\n\nAn empty or absent `country` or `state` is not written. Only the first address is written. The country and the state take one extra Odoo request each.\n",
+                        },
                     ],
                 },
             ),
@@ -1407,6 +1419,10 @@ class Customers(BaseSDK):
                             "connector": "wave",
                             "description": "Wave keeps one name per customer. `display_name` is written to it. When `display_name` is missing, null or\nempty, `company_name` is used, and without either, `first_name` and `last_name`. When both `display_name` and\n`company_name` are set, `company_name` is dropped. Reads return that name in both `display_name` and\n`company_name`.\n",
                         },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[0].country` is written as the Odoo country of the customer. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written: the customer is written without it, `meta.warnings` has an `address_country_not_written` entry, and a `state` of the same address is not written. Odoo can refuse a country for a customer: it checks the tax number against the country. When Odoo refuses the create, the connector sends it again without the country and the state. If Odoo accepts that request, the customer is written without the country and the state, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.\n\n`addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the customer is written without the state and `meta.warnings` has an `address_state_not_written` entry.\n\nAn empty or absent `country` or `state` is not written. Only the first address is written. The country and the state take one extra Odoo request each.\n",
+                        },
                     ],
                 },
             ),
@@ -1582,6 +1598,10 @@ class Customers(BaseSDK):
                             "connector": "fiken",
                             "description": "Customers and suppliers are both Fiken contacts. A contact that is a supplier but not a customer returns `404` here. Countries are returned as ISO 3166-1 alpha-2 codes. Fiken stores a country as free text, normally its Norwegian name; a stored value that is not a recognised country name is returned as stored.\n",
                         },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the customer. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.\n",
+                        },
                     ],
                 },
             ),
@@ -1756,6 +1776,10 @@ class Customers(BaseSDK):
                         {
                             "connector": "fiken",
                             "description": "Customers and suppliers are both Fiken contacts. A contact that is a supplier but not a customer returns `404` here. Countries are returned as ISO 3166-1 alpha-2 codes. Fiken stores a country as free text, normally its Norwegian name; a stored value that is not a recognised country name is returned as stored.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the customer. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.\n",
                         },
                     ],
                 },
@@ -2121,6 +2145,10 @@ class Customers(BaseSDK):
                             "connector": "wave",
                             "description": "Wave keeps one name per customer. `display_name` is written to it. `company_name` is used only when\n`display_name` is missing, null or empty; when both are set, `company_name` is dropped. Reads return that\nname in both `display_name` and `company_name`.\n",
                         },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[0].country` is written as the Odoo country of the customer. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written, and a `state` of the same address is not written: the customer keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry. Odoo can refuse a country for a customer: it checks the tax number against the country. When `tax_number` and the country change together, send them in one request. When Odoo refuses the update, the connector sends it again without the country and the state. If Odoo accepts that request, the other values are written, the customer keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.\n\n`addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address: an update that sends a state and no country uses the country that the customer has in Odoo. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the state is not written, the customer keeps the state that it has in Odoo and `meta.warnings` has an `address_state_not_written` entry. An update that writes a country and no state (no state was sent, or Odoo does not have it) removes a state of another country from the customer, and `meta.warnings` has an `address_state_removed` entry.\n\nAn empty or absent `country` or `state` leaves the value in Odoo as it is, but an update of the country removes a state of another country. Only the first address is written. The country and the state take one extra Odoo request each, and an update that does not write both takes one more to read the customer.\n",
+                        },
                     ],
                 },
             ),
@@ -2484,6 +2512,10 @@ class Customers(BaseSDK):
                         {
                             "connector": "wave",
                             "description": "Wave keeps one name per customer. `display_name` is written to it. `company_name` is used only when\n`display_name` is missing, null or empty; when both are set, `company_name` is dropped. Reads return that\nname in both `display_name` and `company_name`.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[0].country` is written as the Odoo country of the customer. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written, and a `state` of the same address is not written: the customer keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry. Odoo can refuse a country for a customer: it checks the tax number against the country. When `tax_number` and the country change together, send them in one request. When Odoo refuses the update, the connector sends it again without the country and the state. If Odoo accepts that request, the other values are written, the customer keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.\n\n`addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address: an update that sends a state and no country uses the country that the customer has in Odoo. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the state is not written, the customer keeps the state that it has in Odoo and `meta.warnings` has an `address_state_not_written` entry. An update that writes a country and no state (no state was sent, or Odoo does not have it) removes a state of another country from the customer, and `meta.warnings` has an `address_state_removed` entry.\n\nAn empty or absent `country` or `state` leaves the value in Odoo as it is, but an update of the country removes a state of another country. Only the first address is written. The country and the state take one extra Odoo request each, and an update that does not write both takes one more to read the customer.\n",
                         },
                     ],
                 },
