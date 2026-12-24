@@ -882,6 +882,10 @@ class JournalEntries(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "campfire",
+                            "description": "The entry is made in the entity of `company_id`, else `x-apideck-company-id`, else the entity in the\nconnection settings. `tracking_categories` are not sent to Campfire.\n",
+                        },
+                        {
                             "connector": "tripletex",
                             "description": "Tripletex keeps one description for each journal entry, and it reads back as `memo` only. When `title` and\n`memo` are both sent and are different, they are saved together as `<title> - <memo>`; when one of them is\nsent, it is saved as the description. A line without `description` gets `memo`, or `title` without `memo`.\n\n`journal_symbol` is the name of a Tripletex voucher type: the `code` of a journal at `/accounting/journals`.\nA name that the company does not have returns `422`, and Tripletex refuses with a `422` the types it keeps\nfor its own documents, such as `Utgående faktura`. A `Leverandørfaktura` or `Betaling` entry with a supplier\nline returns `422`: create it as a bill, bill credit note or bill payment. Without `journal_symbol`, the\nentry has no voucher type.\n\nFor a journal entry in another currency than NOK, `currency_rate` (NOK for one unit of `currency`) is\nrequired; without it the request returns `422`. The line amounts are in `currency`. The NOK amounts are\nrounded for each line, and a rounding difference goes to the largest line, so the entry balances in NOK.\n\nA line takes at most one tracking category for each dimension; two return `422`. A `parent_id` of `1`, `2`\nor `3` that is not the dimension of the tracking category returns `422`. Tracking categories on read lines\ncarry no `parent_id`. Tracking categories sent on the journal\nentry apply to the lines that have none of their own.\n",
                         },
@@ -1262,6 +1266,10 @@ class JournalEntries(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "campfire",
+                            "description": "The entry is made in the entity of `company_id`, else `x-apideck-company-id`, else the entity in the\nconnection settings. `tracking_categories` are not sent to Campfire.\n",
+                        },
                         {
                             "connector": "tripletex",
                             "description": "Tripletex keeps one description for each journal entry, and it reads back as `memo` only. When `title` and\n`memo` are both sent and are different, they are saved together as `<title> - <memo>`; when one of them is\nsent, it is saved as the description. A line without `description` gets `memo`, or `title` without `memo`.\n\n`journal_symbol` is the name of a Tripletex voucher type: the `code` of a journal at `/accounting/journals`.\nA name that the company does not have returns `422`, and Tripletex refuses with a `422` the types it keeps\nfor its own documents, such as `Utgående faktura`. A `Leverandørfaktura` or `Betaling` entry with a supplier\nline returns `422`: create it as a bill, bill credit note or bill payment. Without `journal_symbol`, the\nentry has no voucher type.\n\nFor a journal entry in another currency than NOK, `currency_rate` (NOK for one unit of `currency`) is\nrequired; without it the request returns `422`. The line amounts are in `currency`. The NOK amounts are\nrounded for each line, and a rounding difference goes to the largest line, so the entry balances in NOK.\n\nA line takes at most one tracking category for each dimension; two return `422`. A `parent_id` of `1`, `2`\nor `3` that is not the dimension of the tracking category returns `422`. Tracking categories on read lines\ncarry no `parent_id`. Tracking categories sent on the journal\nentry apply to the lines that have none of their own.\n",

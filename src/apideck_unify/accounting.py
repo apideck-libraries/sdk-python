@@ -10,6 +10,7 @@ from apideck_unify.bankaccounts import BankAccounts
 from apideck_unify.bankfeedaccounts import BankFeedAccounts
 from apideck_unify.bankfeedstatements import BankFeedStatements
 from apideck_unify.billcreditnotes import BillCreditNotes
+from apideck_unify.billpaymentruns import BillPaymentRuns
 from apideck_unify.billpayments import BillPayments
 from apideck_unify.bills import Bills
 from apideck_unify.categories import Categories
@@ -80,6 +81,7 @@ class Accounting(BaseSDK):
     trial_balance: TrialBalanceSDK
     tracking_categories: TrackingCategories
     bill_payments: BillPayments
+    bill_payment_runs: BillPaymentRuns
     expenses: Expenses
     aged_creditors: AgedCreditorsSDK
     aged_debtors: AgedDebtorsSDK
@@ -171,6 +173,9 @@ class Accounting(BaseSDK):
             self.sdk_configuration, parent_ref=self.parent_ref
         )
         self.bill_payments = BillPayments(
+            self.sdk_configuration, parent_ref=self.parent_ref
+        )
+        self.bill_payment_runs = BillPaymentRuns(
             self.sdk_configuration, parent_ref=self.parent_ref
         )
         self.expenses = Expenses(self.sdk_configuration, parent_ref=self.parent_ref)

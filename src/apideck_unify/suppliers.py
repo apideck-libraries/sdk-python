@@ -125,6 +125,10 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "campfire",
+                            "description": "The list includes inactive suppliers: check `status`.\n",
+                        },
+                        {
                             "connector": "tripletex",
                             "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\nThe list returns active and inactive suppliers: the active ones first, then the inactive ones. Tripletex lists\nthem separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests.\n\n`accounting.supplier.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time\nafter the change. They are polled because Tripletex sends no update event when only an address changes.\n",
                         },
@@ -251,6 +255,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "wave",
                             "description": "Wave compares `filter[updated_since]` with the supplier's creation time, not its last change. A supplier\nedited after it was created is left out once `filter[updated_since]` is later than its creation, even when its\n`updated_at` is later than the filter. To pick up supplier changes, list suppliers without\n`filter[updated_since]` and compare `updated_at` with your copy.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the supplier. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.\n",
                         },
                     ],
                 },
@@ -459,6 +467,10 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "campfire",
+                            "description": "The list includes inactive suppliers: check `status`.\n",
+                        },
+                        {
                             "connector": "tripletex",
                             "description": "Tripletex can ignore `filter[updated_since]` and return every record: its test environment always does. Treat\nthe result as a set of records to upsert: compare each record with your copy, and do not read a returned\nrecord as a change.\n\nThe list returns active and inactive suppliers: the active ones first, then the inactive ones. Tripletex lists\nthem separately, so without `filter[status]` a page that reaches the inactive ones takes two Tripletex requests.\n\n`accounting.supplier.deleted` webhooks are native. `created` and `updated` come from polling and arrive some time\nafter the change. They are polled because Tripletex sends no update event when only an address changes.\n",
                         },
@@ -585,6 +597,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "wave",
                             "description": "Wave compares `filter[updated_since]` with the supplier's creation time, not its last change. A supplier\nedited after it was created is left out once `filter[updated_since]` is later than its creation, even when its\n`updated_at` is later than the filter. To pick up supplier changes, list suppliers without\n`filter[updated_since]` and compare `updated_at` with your copy.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the supplier. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.\n",
                         },
                     ],
                 },
@@ -946,6 +962,10 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "campfire",
+                            "description": "Campfire keeps one email address, two phone numbers and two addresses for each supplier. Set `type` to\n`primary` on the email address. Set it to `primary` or `mobile` on a phone number, and to `primary` or\n`billing` on an address. Entries with another `type` are not sent to Campfire.\n\nSet the payment term with `terms_id`, the id of a Campfire payment term. `terms` accepts only Campfire's codes,\nsuch as `net_30` or `due_on_receipt`, and is ignored when you send `terms_id`.\nIt does not replace a payment term that the supplier already has: use `terms_id` for that. The response can\nthen show the new `terms` with the old `terms_id`: `terms_id` is the term that applies. `terms` can also be\n`null` when `terms_id` is set.\n",
+                        },
+                        {
                             "connector": "tripletex",
                             "description": "`emails` are written by type: the `primary` email (or else the first email that is not `billing` or `other`) is\nthe main email, `billing` is the invoice email and `other` is the overdue notice email. Phone numbers work the\nsame way: `mobile` is the mobile number and `primary` (or else the first other number) is the main number.\n\n`bank_accounts` take a Norwegian account number in `account_number`, or an `iban` (with `bic` for an account\noutside Norway). `currency` must be a currency code that Tripletex has; an unknown code is refused with a `422`.\n\nTripletex has three addresses. The first `addresses` entry of type `primary`, `office` or `work` is the main\naddress, the first `billing` entry the postal address and the first `shipping` entry the delivery address;\nother entries are not saved. An address `country` must be an ISO 3166-1 alpha-2 code that Tripletex has; an\nunknown code is refused with a `422`. Only the first entry of `websites` is saved.\n",
                         },
@@ -1032,6 +1052,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "sage-50-us",
                             "description": "`terms` is stored only when Sage 50 US can read it as payment terms: `COD`, `Net 30`, or an early-payment\ndiscount such as `2% 10, Net 30`. Sage stores it in its own wording, so the next read returns, for example,\n`\"Net 15 Days\"` for `Net 15`. Any other text is ignored and the supplier keeps the company's default terms\n(for example `\"2% 10, Net 30 Days\"`).\n\nFields that are not sent on create get the company's defaults in Sage 50 US: the default expense account for\n`account`, `\"Check\"` for `payment_method`, and the company's default terms. `null` has the same effect as a\nfield that is not sent. To clear these fields, edit the supplier in Sage 50.\n\nA Sage 50 supplier contact keeps either `company_name` or a person's name. When a create sends `company_name`\nand `first_name` or `last_name`, Sage keeps the person's name and `company_name` reads back empty.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[0].country` is written as the Odoo country of the supplier. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written: the supplier is written without it, `meta.warnings` has an `address_country_not_written` entry, and a `state` of the same address is not written. Odoo can refuse a country for a supplier: it checks the tax number against the country. When Odoo refuses the create, the connector sends it again without the country and the state. If Odoo accepts that request, the supplier is written without the country and the state, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.\n\n`addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the supplier is written without the state and `meta.warnings` has an `address_state_not_written` entry.\n\nAn empty or absent `country` or `state` is not written. Only the first address is written. The country and the state take one extra Odoo request each.\n",
                         },
                     ],
                 },
@@ -1362,6 +1386,10 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "campfire",
+                            "description": "Campfire keeps one email address, two phone numbers and two addresses for each supplier. Set `type` to\n`primary` on the email address. Set it to `primary` or `mobile` on a phone number, and to `primary` or\n`billing` on an address. Entries with another `type` are not sent to Campfire.\n\nSet the payment term with `terms_id`, the id of a Campfire payment term. `terms` accepts only Campfire's codes,\nsuch as `net_30` or `due_on_receipt`, and is ignored when you send `terms_id`.\nIt does not replace a payment term that the supplier already has: use `terms_id` for that. The response can\nthen show the new `terms` with the old `terms_id`: `terms_id` is the term that applies. `terms` can also be\n`null` when `terms_id` is set.\n",
+                        },
+                        {
                             "connector": "tripletex",
                             "description": "`emails` are written by type: the `primary` email (or else the first email that is not `billing` or `other`) is\nthe main email, `billing` is the invoice email and `other` is the overdue notice email. Phone numbers work the\nsame way: `mobile` is the mobile number and `primary` (or else the first other number) is the main number.\n\n`bank_accounts` take a Norwegian account number in `account_number`, or an `iban` (with `bic` for an account\noutside Norway). `currency` must be a currency code that Tripletex has; an unknown code is refused with a `422`.\n\nTripletex has three addresses. The first `addresses` entry of type `primary`, `office` or `work` is the main\naddress, the first `billing` entry the postal address and the first `shipping` entry the delivery address;\nother entries are not saved. An address `country` must be an ISO 3166-1 alpha-2 code that Tripletex has; an\nunknown code is refused with a `422`. Only the first entry of `websites` is saved.\n",
                         },
@@ -1448,6 +1476,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "sage-50-us",
                             "description": "`terms` is stored only when Sage 50 US can read it as payment terms: `COD`, `Net 30`, or an early-payment\ndiscount such as `2% 10, Net 30`. Sage stores it in its own wording, so the next read returns, for example,\n`\"Net 15 Days\"` for `Net 15`. Any other text is ignored and the supplier keeps the company's default terms\n(for example `\"2% 10, Net 30 Days\"`).\n\nFields that are not sent on create get the company's defaults in Sage 50 US: the default expense account for\n`account`, `\"Check\"` for `payment_method`, and the company's default terms. `null` has the same effect as a\nfield that is not sent. To clear these fields, edit the supplier in Sage 50.\n\nA Sage 50 supplier contact keeps either `company_name` or a person's name. When a create sends `company_name`\nand `first_name` or `last_name`, Sage keeps the person's name and `company_name` reads back empty.\n\nA write runs in Sage 50 on the customer's Windows PC. It usually takes a few seconds, and can take 20 seconds\nor more while the agent refreshes its copy of the company. A `408` means that the write was not confirmed in\ntime. The write can still complete later. Sage 50 has no idempotency, so a retry can create a duplicate.\nBefore you send the write again, confirm the result in Sage 50. Reads come from a copy of the company that is\nrefreshed every few minutes, so a record that is not in a list is not proof that the create failed.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[0].country` is written as the Odoo country of the supplier. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written: the supplier is written without it, `meta.warnings` has an `address_country_not_written` entry, and a `state` of the same address is not written. Odoo can refuse a country for a supplier: it checks the tax number against the country. When Odoo refuses the create, the connector sends it again without the country and the state. If Odoo accepts that request, the supplier is written without the country and the state, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.\n\n`addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the supplier is written without the state and `meta.warnings` has an `address_state_not_written` entry.\n\nAn empty or absent `country` or `state` is not written. Only the first address is written. The country and the state take one extra Odoo request each.\n",
                         },
                     ],
                 },
@@ -1624,6 +1656,10 @@ class Suppliers(BaseSDK):
                             "connector": "workday",
                             "description": "Address lines on supplier reads: when Workday's address format for the country splits the street into components, `addresses[].line1` is built from them in this order: the street type when there is one (for example Spanish `Calle` or `Carrer`), then the street name, then the house number; so a Spanish address reads `Calle Montesa 16` and the house number is also returned as `street_number`. `line1` always places the house number after the street name, even where Workday's own formatted address in `string` puts it first, as for France and South Africa (`Rue Juliette Lamber 13`). When the format has a house number but no labelled street name, the lowest-numbered other component is used as the street name. The remaining typed components (building, unit, floor and similar) fill `line2` to `line5` in Workday's line order. For formats without a street-type or street-name component and without a house-number component (for example the US), `line1` is the lowest-numbered address line as Workday returns it, the others follow in `line2` to `line5`, and `street_number` is omitted.\n",
                         },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the supplier. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.\n",
+                        },
                     ],
                 },
             ),
@@ -1798,6 +1834,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "workday",
                             "description": "Address lines on supplier reads: when Workday's address format for the country splits the street into components, `addresses[].line1` is built from them in this order: the street type when there is one (for example Spanish `Calle` or `Carrer`), then the street name, then the house number; so a Spanish address reads `Calle Montesa 16` and the house number is also returned as `street_number`. `line1` always places the house number after the street name, even where Workday's own formatted address in `string` puts it first, as for France and South Africa (`Rue Juliette Lamber 13`). When the format has a house number but no labelled street name, the lowest-numbered other component is used as the street name. The remaining typed components (building, unit, floor and similar) fill `line2` to `line5` in Workday's line order. For formats without a street-type or street-name component and without a house-number component (for example the US), `line1` is the lowest-numbered address line as Workday returns it, the others follow in `line2` to `line5`, and `street_number` is omitted.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[].country` is the ISO 3166-1 alpha-2 code of the Odoo country of the supplier. An Odoo database that does not have the country code on its partners (the `country_code` field) returns the country name. `addresses[].state` is the name of the Odoo state, without the country code that Odoo adds to it (`Madrid`, not `Madrid (ES)`). The check for the `country_code` field is one extra Odoo request, whose answer is reused for ten minutes.\n",
                         },
                     ],
                 },
@@ -2128,6 +2168,10 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "campfire",
+                            "description": "Campfire keeps one email address, two phone numbers and two addresses for each supplier. Set `type` to\n`primary` on the email address. Set it to `primary` or `mobile` on a phone number, and to `primary` or\n`billing` on an address. Entries with another `type` are not sent to Campfire.\n\nSet the payment term with `terms_id`, the id of a Campfire payment term. `terms` accepts only Campfire's codes,\nsuch as `net_30` or `due_on_receipt`, and is ignored when you send `terms_id`.\nIt does not replace a payment term that the supplier already has: use `terms_id` for that. The response can\nthen show the new `terms` with the old `terms_id`: `terms_id` is the term that applies. `terms` can also be\n`null` when `terms_id` is set.\n",
+                        },
+                        {
                             "connector": "tripletex",
                             "description": "An update changes only the email and phone number types that you send. For example, an update with only a\n`billing` email changes the invoice email and keeps the main email.\n\n`bank_accounts` sent in an update are added to the bank accounts that the record already has. Tripletex does\nnot remove a bank account through the API, so an account that you leave out of the list is kept.\n\nEvery field of an update takes the same values as on create, with the same limits: see the create gotcha for\nemails, phone numbers, bank account numbers, currency codes and addresses.\n",
                         },
@@ -2188,6 +2232,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "oracle-fusion",
                             "description": "An update can change `company_name` (or `display_name`), `tax_number` and `status` (`active` or\n`inactive`). `addresses`, `first_name`, `middle_name`, `last_name` and `individual` return a `400`,\nand so does an update that contains none of the supported fields.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[0].country` is written as the Odoo country of the supplier. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written, and a `state` of the same address is not written: the supplier keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry. Odoo can refuse a country for a supplier: it checks the tax number against the country. When `tax_number` and the country change together, send them in one request. When Odoo refuses the update, the connector sends it again without the country and the state. If Odoo accepts that request, the other values are written, the supplier keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.\n\n`addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address: an update that sends a state and no country uses the country that the supplier has in Odoo. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the state is not written, the supplier keeps the state that it has in Odoo and `meta.warnings` has an `address_state_not_written` entry. An update that writes a country and no state (no state was sent, or Odoo does not have it) removes a state of another country from the supplier, and `meta.warnings` has an `address_state_removed` entry.\n\nAn empty or absent `country` or `state` leaves the value in Odoo as it is, but an update of the country removes a state of another country. Only the first address is written. The country and the state take one extra Odoo request each, and an update that does not write both takes one more to read the supplier.\n",
                         },
                     ],
                 },
@@ -2518,6 +2566,10 @@ class Suppliers(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "campfire",
+                            "description": "Campfire keeps one email address, two phone numbers and two addresses for each supplier. Set `type` to\n`primary` on the email address. Set it to `primary` or `mobile` on a phone number, and to `primary` or\n`billing` on an address. Entries with another `type` are not sent to Campfire.\n\nSet the payment term with `terms_id`, the id of a Campfire payment term. `terms` accepts only Campfire's codes,\nsuch as `net_30` or `due_on_receipt`, and is ignored when you send `terms_id`.\nIt does not replace a payment term that the supplier already has: use `terms_id` for that. The response can\nthen show the new `terms` with the old `terms_id`: `terms_id` is the term that applies. `terms` can also be\n`null` when `terms_id` is set.\n",
+                        },
+                        {
                             "connector": "tripletex",
                             "description": "An update changes only the email and phone number types that you send. For example, an update with only a\n`billing` email changes the invoice email and keeps the main email.\n\n`bank_accounts` sent in an update are added to the bank accounts that the record already has. Tripletex does\nnot remove a bank account through the API, so an account that you leave out of the list is kept.\n\nEvery field of an update takes the same values as on create, with the same limits: see the create gotcha for\nemails, phone numbers, bank account numbers, currency codes and addresses.\n",
                         },
@@ -2578,6 +2630,10 @@ class Suppliers(BaseSDK):
                         {
                             "connector": "oracle-fusion",
                             "description": "An update can change `company_name` (or `display_name`), `tax_number` and `status` (`active` or\n`inactive`). `addresses`, `first_name`, `middle_name`, `last_name` and `individual` return a `400`,\nand so does an update that contains none of the supported fields.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`addresses[0].country` is written as the Odoo country of the supplier. Send the ISO 3166-1 alpha-2 code; the country name as Odoo has it is accepted too. A country that Odoo does not have is not written, and a `state` of the same address is not written: the supplier keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry. Odoo can refuse a country for a supplier: it checks the tax number against the country. When `tax_number` and the country change together, send them in one request. When Odoo refuses the update, the connector sends it again without the country and the state. If Odoo accepts that request, the other values are written, the supplier keeps the country and the state that it has in Odoo, and `meta.warnings` has an `address_country_not_written` entry with the reason of Odoo.\n\n`addresses[0].state` is written as the Odoo state. Send the state code (`M`), the ISO 3166-2 code (`ES-M`) or the state name as Odoo has it (`Madrid`). The state is looked up in the country of the address: an update that sends a state and no country uses the country that the supplier has in Odoo. Odoo has the states of some countries only. When Odoo does not have the state, or the address has no country, the state is not written, the supplier keeps the state that it has in Odoo and `meta.warnings` has an `address_state_not_written` entry. An update that writes a country and no state (no state was sent, or Odoo does not have it) removes a state of another country from the supplier, and `meta.warnings` has an `address_state_removed` entry.\n\nAn empty or absent `country` or `state` leaves the value in Odoo as it is, but an update of the country removes a state of another country. Only the first address is written. The country and the state take one extra Odoo request each, and an update that does not write both takes one more to read the supplier.\n",
                         },
                     ],
                 },

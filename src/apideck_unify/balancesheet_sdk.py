@@ -112,6 +112,10 @@ class BalanceSheetSDK(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "campfire",
+                            "description": "The balances are as of `filter[end_date]` (today in UTC by default). `filter[start_date]` is accepted and\nhas no effect. Only accrual reporting is supported: `filter[accounting_method]=cash` returns a `400`.\n\nThe report covers the entity in `x-apideck-company-id`, else the entity in the connection settings. Without\nan entity it covers all entities that the API key can read.\n\nThe `value` of an account includes its sub-accounts, which are in `items`. Net income and retained\nearnings are lines in `equity` without an `account_id`. Entries on accounts without a category are in\n`uncategorized_items`, with a debit balance as positive, so assets plus `uncategorized_items` equal\nliabilities plus equity.\n",
+                        },
+                        {
                             "connector": "microsoft-dynamics-365-business-central",
                             "description": "Business Central's balance sheet lists every posting account with a nonzero balance in the Assets,\nLiabilities and Equity account categories, with its balance as of `filter[end_date]` (default: today in UTC), one period per\nrequest; `filter[start_date]` is accepted and ignored. Income statement results that have not yet been closed to equity appear as a single equity\nline, \"Net income not yet closed to equity\". Accounts without an account category are listed under\n`uncategorized_items`, with a debit balance as positive, so assets plus `uncategorized_items` equal\nliabilities plus equity. The report follows the account categories rather than the company's own\nfinancial report layout, so groupings can differ from the balance sheet shown in Business Central.\n\nAmounts are in the company's local currency. Only accrual reporting is supported:\n`filter[accounting_method]=cash` returns a 400.\n",
                         },
@@ -334,6 +338,10 @@ class BalanceSheetSDK(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "campfire",
+                            "description": "The balances are as of `filter[end_date]` (today in UTC by default). `filter[start_date]` is accepted and\nhas no effect. Only accrual reporting is supported: `filter[accounting_method]=cash` returns a `400`.\n\nThe report covers the entity in `x-apideck-company-id`, else the entity in the connection settings. Without\nan entity it covers all entities that the API key can read.\n\nThe `value` of an account includes its sub-accounts, which are in `items`. Net income and retained\nearnings are lines in `equity` without an `account_id`. Entries on accounts without a category are in\n`uncategorized_items`, with a debit balance as positive, so assets plus `uncategorized_items` equal\nliabilities plus equity.\n",
+                        },
                         {
                             "connector": "microsoft-dynamics-365-business-central",
                             "description": "Business Central's balance sheet lists every posting account with a nonzero balance in the Assets,\nLiabilities and Equity account categories, with its balance as of `filter[end_date]` (default: today in UTC), one period per\nrequest; `filter[start_date]` is accepted and ignored. Income statement results that have not yet been closed to equity appear as a single equity\nline, \"Net income not yet closed to equity\". Accounts without an account category are listed under\n`uncategorized_items`, with a debit balance as positive, so assets plus `uncategorized_items` equal\nliabilities plus equity. The report follows the account categories rather than the company's own\nfinancial report layout, so groupings can differ from the balance sheet shown in Business Central.\n\nAmounts are in the company's local currency. Only accrual reporting is supported:\n`filter[accounting_method]=cash` returns a 400.\n",

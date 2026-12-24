@@ -115,6 +115,10 @@ class ProfitAndLossSDK(BaseSDK):
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
                         {
+                            "connector": "campfire",
+                            "description": "Send both `filter[start_date]` and `filter[end_date]`. Without them, Campfire uses about the last six months,\nto the end of the current month. `start_date` and `end_date` in the response show the range of the report.\nOnly accrual reporting is supported: `filter[accounting_method]=cash` returns a `400`.\n\nThe report covers the entity in `x-apideck-company-id`, else the entity in the connection settings. Without\nan entity it covers all entities that the API key can read.\n\nThe `total` of an account includes its sub-accounts, which are in `records`.\n",
+                        },
+                        {
                             "connector": "microsoft-dynamics-365-business-central",
                             "description": "Business Central's profit and loss is built from the general ledger: every posting account with a\nnonzero net change for the period in the Income, Cost of Goods Sold and Expense account categories\nis listed, grouped into `income`, `cost_of_goods_sold` and `expenses`. It follows the account\ncategories rather than the company's own financial report layout, so groupings and subtotals can\ndiffer from the profit and loss shown in Business Central. Accounts without an account category are\nnot included, and `other_income` and `other_expenses` are always empty.\n\nWhen `filter[start_date]` is omitted, the report starts at the beginning of the fiscal year that\ncontains `filter[end_date]` (default: today in UTC). A `filter[end_date]` after the last fiscal year set\nup in Business Central returns a 400; without one, the report stops at the end of that year. Amounts are in the company's local currency. Only\naccrual reporting is supported: `filter[accounting_method]=cash` returns a 400.\n",
                         },
@@ -324,6 +328,10 @@ class ProfitAndLossSDK(BaseSDK):
                 extensions={
                     "x-apideck-api": "accounting",
                     "x-apideck-gotchas": [
+                        {
+                            "connector": "campfire",
+                            "description": "Send both `filter[start_date]` and `filter[end_date]`. Without them, Campfire uses about the last six months,\nto the end of the current month. `start_date` and `end_date` in the response show the range of the report.\nOnly accrual reporting is supported: `filter[accounting_method]=cash` returns a `400`.\n\nThe report covers the entity in `x-apideck-company-id`, else the entity in the connection settings. Without\nan entity it covers all entities that the API key can read.\n\nThe `total` of an account includes its sub-accounts, which are in `records`.\n",
+                        },
                         {
                             "connector": "microsoft-dynamics-365-business-central",
                             "description": "Business Central's profit and loss is built from the general ledger: every posting account with a\nnonzero net change for the period in the Income, Cost of Goods Sold and Expense account categories\nis listed, grouped into `income`, `cost_of_goods_sold` and `expenses`. It follows the account\ncategories rather than the company's own financial report layout, so groupings and subtotals can\ndiffer from the profit and loss shown in Business Central. Accounts without an account category are\nnot included, and `other_income` and `other_expenses` are always empty.\n\nWhen `filter[start_date]` is omitted, the report starts at the beginning of the fiscal year that\ncontains `filter[end_date]` (default: today in UTC). A `filter[end_date]` after the last fiscal year set\nup in Business Central returns a 400; without one, the report stops at the end of that year. Amounts are in the company's local currency. Only\naccrual reporting is supported: `filter[accounting_method]=cash` returns a 400.\n",
