@@ -134,7 +134,7 @@ class PurchaseOrders(BaseSDK):
                         },
                         {
                             "connector": "odoo",
-                            "description": "Odoo does not include a total record count in list responses. `meta.total_count` will not appear. Surfacing the true total requires a separate `search_count` call to the Odoo XML-RPC API — an extra API call that is not currently implemented.\n",
+                            "description": "Odoo does not include a total record count in list responses. `meta.total_count` will not appear. Surfacing the true total requires a separate `search_count` call to the Odoo XML-RPC API — an extra API call that is not currently implemented.\n\n`line_items` returns the lines of the order with `item` (the Odoo product, for a line that has a product), `tax_rate` (when the line has one tax), `tax_amount` and `discount_percentage`. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line with more than one tax has no `tax_rate`; `tax_amount` is the total of its taxes. `discount_percentage` needs Odoo 17 or later. The connector reads which of these fields the Odoo version has, with one request that it keeps for 10 minutes.\n",
                         },
                         {
                             "connector": "netsuite",
@@ -414,7 +414,7 @@ class PurchaseOrders(BaseSDK):
                         },
                         {
                             "connector": "odoo",
-                            "description": "Odoo does not include a total record count in list responses. `meta.total_count` will not appear. Surfacing the true total requires a separate `search_count` call to the Odoo XML-RPC API — an extra API call that is not currently implemented.\n",
+                            "description": "Odoo does not include a total record count in list responses. `meta.total_count` will not appear. Surfacing the true total requires a separate `search_count` call to the Odoo XML-RPC API — an extra API call that is not currently implemented.\n\n`line_items` returns the lines of the order with `item` (the Odoo product, for a line that has a product), `tax_rate` (when the line has one tax), `tax_amount` and `discount_percentage`. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line with more than one tax has no `tax_rate`; `tax_amount` is the total of its taxes. `discount_percentage` needs Odoo 17 or later. The connector reads which of these fields the Odoo version has, with one request that it keeps for 10 minutes.\n",
                         },
                         {
                             "connector": "netsuite",
@@ -1457,7 +1457,11 @@ class PurchaseOrders(BaseSDK):
                         {
                             "connector": "sage-50-us",
                             "description": "`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
-                        }
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`line_items` returns the lines of the order with `item` (the Odoo product, for a line that has a product), `tax_rate` (when the line has one tax), `tax_amount` and `discount_percentage`. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line with more than one tax has no `tax_rate`; `tax_amount` is the total of its taxes. `discount_percentage` needs Odoo 17 or later. The connector reads which of these fields the Odoo version has, with one request that it keeps for 10 minutes.\n",
+                        },
                     ],
                 },
             ),
@@ -1617,7 +1621,11 @@ class PurchaseOrders(BaseSDK):
                         {
                             "connector": "sage-50-us",
                             "description": "`tax_code` and `line_items[].item.id` are Sage 50 ids. Tax rates and items are not available for Sage 50 US in\nUnify yet, so the tax rates and items that these ids point to cannot be read through Unify.\n",
-                        }
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "`line_items` returns the lines of the order with `item` (the Odoo product, for a line that has a product), `tax_rate` (when the line has one tax), `tax_amount` and `discount_percentage`. `item.name` is the product name without its internal reference, and `item.code` is not returned. A line with more than one tax has no `tax_rate`; `tax_amount` is the total of its taxes. `discount_percentage` needs Odoo 17 or later. The connector reads which of these fields the Odoo version has, with one request that it keeps for 10 minutes.\n",
+                        },
                     ],
                 },
             ),
