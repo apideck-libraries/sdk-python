@@ -1929,6 +1929,10 @@ class Attachments(BaseSDK):
                             "connector": "sap-business-one",
                             "description": "The `id` (`{entry}-{line}`) must belong to the document named by\n`reference_type`/`reference_id`. An id from another document's attachments returns `404`.\n",
                         },
+                        {
+                            "connector": "odoo",
+                            "description": "Returns the stored file with its content type. An attachment that is a link, or that has no\nstored content, returns a `400`. The `id` must belong to the record named by\n`reference_type`/`reference_id`; otherwise the request returns `404`.\n",
+                        },
                     ],
                 },
             ),
@@ -2129,6 +2133,10 @@ class Attachments(BaseSDK):
                         {
                             "connector": "sap-business-one",
                             "description": "The `id` (`{entry}-{line}`) must belong to the document named by\n`reference_type`/`reference_id`. An id from another document's attachments returns `404`.\n",
+                        },
+                        {
+                            "connector": "odoo",
+                            "description": "Returns the stored file with its content type. An attachment that is a link, or that has no\nstored content, returns a `400`. The `id` must belong to the record named by\n`reference_type`/`reference_id`; otherwise the request returns `404`.\n",
                         },
                     ],
                 },
