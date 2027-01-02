@@ -32,6 +32,8 @@ class ProfitAndLossFilterTypedDict(TypedDict):
     r"""Filter by end date. If end date is given, start date is required."""
     location_id: NotRequired[str]
     r"""Filter by location id"""
+    department_id: NotRequired[str]
+    r"""Filter by department id"""
     accounting_method: NotRequired[ProfitAndLossFilterAccountingMethod]
     r"""The accounting method used for the report: cash or accrual."""
 
@@ -48,6 +50,9 @@ class ProfitAndLossFilter(BaseModel):
 
     location_id: Annotated[Optional[str], FieldMetadata(query=True)] = None
     r"""Filter by location id"""
+
+    department_id: Annotated[Optional[str], FieldMetadata(query=True)] = None
+    r"""Filter by department id"""
 
     accounting_method: Annotated[
         Optional[ProfitAndLossFilterAccountingMethod], FieldMetadata(query=True)
@@ -74,6 +79,7 @@ class ProfitAndLossFilter(BaseModel):
                 "start_date",
                 "end_date",
                 "location_id",
+                "department_id",
                 "accounting_method",
             ]
         )

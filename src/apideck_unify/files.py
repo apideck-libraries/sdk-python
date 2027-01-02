@@ -132,7 +132,7 @@ class Files(BaseSDK):
                     "x-apideck-gotchas": [
                         {
                             "connector": "google-drive",
-                            "description": "Google drive does not provide `previous` cursor information, so the cursors for the previous pages will be empty.",
+                            "description": "Google drive does not provide `previous` cursor information, so the cursors for the previous pages will be empty.\n\n`pass_through[q]` sends a Google Drive search query. It replaces the whole query that Apideck builds, so\n`filter[folder_id]` and `filter[shared]` have no effect and files in the trash can be returned. Put the\nfolder, shared and trash conditions in `q`. `filter[drive_id]` is not part of `q` and still applies.\nFor example, to list the files (not folders) in one folder, use\n`pass_through[q]='FOLDER_ID' in parents and mimeType != 'application/vnd.google-apps.folder' and trashed = false`.\nURL-encode the value.\n",
                         },
                         {
                             "connector": "sharepoint",
@@ -348,7 +348,7 @@ class Files(BaseSDK):
                     "x-apideck-gotchas": [
                         {
                             "connector": "google-drive",
-                            "description": "Google drive does not provide `previous` cursor information, so the cursors for the previous pages will be empty.",
+                            "description": "Google drive does not provide `previous` cursor information, so the cursors for the previous pages will be empty.\n\n`pass_through[q]` sends a Google Drive search query. It replaces the whole query that Apideck builds, so\n`filter[folder_id]` and `filter[shared]` have no effect and files in the trash can be returned. Put the\nfolder, shared and trash conditions in `q`. `filter[drive_id]` is not part of `q` and still applies.\nFor example, to list the files (not folders) in one folder, use\n`pass_through[q]='FOLDER_ID' in parents and mimeType != 'application/vnd.google-apps.folder' and trashed = false`.\nURL-encode the value.\n",
                         },
                         {
                             "connector": "sharepoint",

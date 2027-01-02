@@ -175,7 +175,7 @@ class Orders(BaseSDK):
                         },
                         {
                             "connector": "magento",
-                            "description": "`line_items[].total_amount` is computed as `items[].row_total_incl_tax − items[].discount_amount`. Magento does not expose a single post-discount, tax-inclusive line total in its REST API; the unified field is derived from these two fields (both are positive values at the item level per Adobe Commerce REST API).\n",
+                            "description": "`line_items[].total_amount` is computed as `items[].row_total_incl_tax − items[].discount_amount`. Magento does not expose a single post-discount, tax-inclusive line total in its REST API; the unified field is derived from these two fields (both are positive values at the item level per Adobe Commerce REST API).\n\n`tracking` is not returned in the list of orders. To get the carrier and the tracking number, retrieve the order by `id`.\n",
                         },
                         {
                             "connector": "clover",
@@ -439,7 +439,7 @@ class Orders(BaseSDK):
                         },
                         {
                             "connector": "magento",
-                            "description": "`line_items[].total_amount` is computed as `items[].row_total_incl_tax − items[].discount_amount`. Magento does not expose a single post-discount, tax-inclusive line total in its REST API; the unified field is derived from these two fields (both are positive values at the item level per Adobe Commerce REST API).\n",
+                            "description": "`line_items[].total_amount` is computed as `items[].row_total_incl_tax − items[].discount_amount`. Magento does not expose a single post-discount, tax-inclusive line total in its REST API; the unified field is derived from these two fields (both are positive values at the item level per Adobe Commerce REST API).\n\n`tracking` is not returned in the list of orders. To get the carrier and the tracking number, retrieve the order by `id`.\n",
                         },
                         {
                             "connector": "clover",
@@ -651,7 +651,7 @@ class Orders(BaseSDK):
                         },
                         {
                             "connector": "magento",
-                            "description": "`line_items[].total_amount` is computed as `items[].row_total_incl_tax − items[].discount_amount`. Magento does not expose a single post-discount, tax-inclusive line total in its REST API; the unified field is derived from these two fields (both are positive values at the item level per Adobe Commerce REST API).\n",
+                            "description": "`line_items[].total_amount` is computed as `items[].row_total_incl_tax − items[].discount_amount`. Magento does not expose a single post-discount, tax-inclusive line total in its REST API; the unified field is derived from these two fields (both are positive values at the item level per Adobe Commerce REST API).\n\n`tracking` contains the carrier (`provider`), the tracking `number` and `updated_at` for each tracking number in the first 20 shipments of the order. Magento does not provide a tracking link, so `url` is not returned.\n",
                         },
                         {
                             "connector": "clover",
@@ -843,7 +843,7 @@ class Orders(BaseSDK):
                         },
                         {
                             "connector": "magento",
-                            "description": "`line_items[].total_amount` is computed as `items[].row_total_incl_tax − items[].discount_amount`. Magento does not expose a single post-discount, tax-inclusive line total in its REST API; the unified field is derived from these two fields (both are positive values at the item level per Adobe Commerce REST API).\n",
+                            "description": "`line_items[].total_amount` is computed as `items[].row_total_incl_tax − items[].discount_amount`. Magento does not expose a single post-discount, tax-inclusive line total in its REST API; the unified field is derived from these two fields (both are positive values at the item level per Adobe Commerce REST API).\n\n`tracking` contains the carrier (`provider`), the tracking `number` and `updated_at` for each tracking number in the first 20 shipments of the order. Magento does not provide a tracking link, so `url` is not returned.\n",
                         },
                         {
                             "connector": "clover",
