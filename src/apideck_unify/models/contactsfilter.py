@@ -16,6 +16,8 @@ from typing_extensions import Annotated, NotRequired, TypedDict
 
 
 class ContactsFilterTypedDict(TypedDict):
+    ids: NotRequired[str]
+    r"""Comma-separated list of contact IDs to filter by (e.g. `12345,67890`)."""
     name: NotRequired[str]
     r"""Name of the contact to filter on"""
     first_name: NotRequired[str]
@@ -35,6 +37,9 @@ class ContactsFilterTypedDict(TypedDict):
 
 
 class ContactsFilter(BaseModel):
+    ids: Annotated[Optional[str], FieldMetadata(query=True)] = None
+    r"""Comma-separated list of contact IDs to filter by (e.g. `12345,67890`)."""
+
     name: Annotated[Optional[str], FieldMetadata(query=True)] = None
     r"""Name of the contact to filter on"""
 
@@ -67,6 +72,7 @@ class ContactsFilter(BaseModel):
     def serialize_model(self, handler):
         optional_fields = set(
             [
+                "ids",
                 "name",
                 "first_name",
                 "last_name",

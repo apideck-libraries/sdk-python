@@ -43,6 +43,8 @@ class BalanceSheetFilterTypedDict(TypedDict):
     r"""The type of period to include in the resource: month, quarter, year."""
     location_id: NotRequired[str]
     r"""The ID of the location to include in the resource."""
+    department_id: NotRequired[str]
+    r"""The ID of the department to include in the resource."""
     accounting_method: NotRequired[BalanceSheetFilterAccountingMethod]
     r"""The accounting method used for the report: cash or accrual."""
 
@@ -68,6 +70,9 @@ class BalanceSheetFilter(BaseModel):
 
     location_id: Annotated[Optional[str], FieldMetadata(query=True)] = None
     r"""The ID of the location to include in the resource."""
+
+    department_id: Annotated[Optional[str], FieldMetadata(query=True)] = None
+    r"""The ID of the department to include in the resource."""
 
     accounting_method: Annotated[
         Optional[BalanceSheetFilterAccountingMethod], FieldMetadata(query=True)
@@ -104,6 +109,7 @@ class BalanceSheetFilter(BaseModel):
                 "period_count",
                 "period_type",
                 "location_id",
+                "department_id",
                 "accounting_method",
             ]
         )

@@ -173,7 +173,7 @@ class BalanceSheetSDK(BaseSDK):
                         },
                         {
                             "connector": "sage-intacct",
-                            "description": "`filter[start_date]` adds a second report. With it, the response holds two balance sheets: the first as at `filter[start_date]` (the opening balances), the second as at `filter[end_date]`. Without it, only the report as at `filter[end_date]` is returned. When `filter[end_date]` is omitted, it is today.\n",
+                            "description": "The balance sheet is returned as at `filter[end_date]`, or today when it is omitted. `filter[start_date]` is accepted and ignored, because a balance sheet has no start date. Equity includes the income up to `filter[end_date]` in Retained Earnings, not on a separate net income line. Accounts outside the Assets, Liabilities and Equity account groups in Sage Intacct are not in the report, as in the Sage Intacct report. `filter[department_id]` takes the `id` of a department, and includes its child departments: do not add a parent and its children, or the children count twice. Entries without a department are not in any department report, so for one department the assets can differ from the liabilities plus the equity.\n",
                         },
                     ],
                 },
@@ -400,7 +400,7 @@ class BalanceSheetSDK(BaseSDK):
                         },
                         {
                             "connector": "sage-intacct",
-                            "description": "`filter[start_date]` adds a second report. With it, the response holds two balance sheets: the first as at `filter[start_date]` (the opening balances), the second as at `filter[end_date]`. Without it, only the report as at `filter[end_date]` is returned. When `filter[end_date]` is omitted, it is today.\n",
+                            "description": "The balance sheet is returned as at `filter[end_date]`, or today when it is omitted. `filter[start_date]` is accepted and ignored, because a balance sheet has no start date. Equity includes the income up to `filter[end_date]` in Retained Earnings, not on a separate net income line. Accounts outside the Assets, Liabilities and Equity account groups in Sage Intacct are not in the report, as in the Sage Intacct report. `filter[department_id]` takes the `id` of a department, and includes its child departments: do not add a parent and its children, or the children count twice. Entries without a department are not in any department report, so for one department the assets can differ from the liabilities plus the equity.\n",
                         },
                     ],
                 },

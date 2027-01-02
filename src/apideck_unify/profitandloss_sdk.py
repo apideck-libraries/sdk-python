@@ -140,7 +140,7 @@ class ProfitAndLossSDK(BaseSDK):
                         },
                         {
                             "connector": "sage-intacct",
-                            "description": "Sage Intacct's Profit and Loss report is structured around account groups.  To retrieve accurate data, all income statement accounts must be mapped to one  of the following categories: Revenue, Cost of Revenue, Operating Expense, or Other Expenses.  Any income statement accounts that are not mapped to one of these categories  will appear under the `uncategorized_accounts` property.\n",
+                            "description": "Sage Intacct's Profit and Loss report is structured around account groups.  To retrieve accurate data, all income statement accounts must be mapped to one  of the following categories: Revenue, Cost of Revenue, Operating Expense, or Other Expenses.  Any income statement accounts that are not mapped to one of these categories  will appear under the `uncategorized_accounts` property. `filter[department_id]` takes the `id` of a department, and includes its child departments: do not add a parent and its children, or the children count twice. Entries without a department are not in any department report, so the sum of the departments can differ from the company total.\n",
                         },
                         {
                             "connector": "freeagent",
@@ -354,7 +354,7 @@ class ProfitAndLossSDK(BaseSDK):
                         },
                         {
                             "connector": "sage-intacct",
-                            "description": "Sage Intacct's Profit and Loss report is structured around account groups.  To retrieve accurate data, all income statement accounts must be mapped to one  of the following categories: Revenue, Cost of Revenue, Operating Expense, or Other Expenses.  Any income statement accounts that are not mapped to one of these categories  will appear under the `uncategorized_accounts` property.\n",
+                            "description": "Sage Intacct's Profit and Loss report is structured around account groups.  To retrieve accurate data, all income statement accounts must be mapped to one  of the following categories: Revenue, Cost of Revenue, Operating Expense, or Other Expenses.  Any income statement accounts that are not mapped to one of these categories  will appear under the `uncategorized_accounts` property. `filter[department_id]` takes the `id` of a department, and includes its child departments: do not add a parent and its children, or the children count twice. Entries without a department are not in any department report, so the sum of the departments can differ from the company total.\n",
                         },
                         {
                             "connector": "freeagent",

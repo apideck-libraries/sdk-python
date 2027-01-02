@@ -16,6 +16,8 @@ from typing_extensions import Annotated, NotRequired, TypedDict
 
 
 class OpportunitiesFilterTypedDict(TypedDict):
+    ids: NotRequired[str]
+    r"""Comma-separated list of opportunity IDs to filter by (e.g. `12345,67890`)."""
     title: NotRequired[str]
     r"""Title of the opportunity to filter on"""
     status: NotRequired[str]
@@ -36,6 +38,9 @@ class OpportunitiesFilterTypedDict(TypedDict):
 
 
 class OpportunitiesFilter(BaseModel):
+    ids: Annotated[Optional[str], FieldMetadata(query=True)] = None
+    r"""Comma-separated list of opportunity IDs to filter by (e.g. `12345,67890`)."""
+
     title: Annotated[Optional[str], FieldMetadata(query=True)] = None
     r"""Title of the opportunity to filter on"""
 
@@ -69,6 +74,7 @@ class OpportunitiesFilter(BaseModel):
     def serialize_model(self, handler):
         optional_fields = set(
             [
+                "ids",
                 "title",
                 "status",
                 "status_id",

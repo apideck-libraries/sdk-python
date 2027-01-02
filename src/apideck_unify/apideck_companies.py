@@ -124,7 +124,7 @@ class ApideckCompanies(BaseSDK):
                     "x-apideck-gotchas": [
                         {
                             "connector": "hubspot",
-                            "description": "When using a filter or sorting for companies, Hubspot will only return a maximum of 10.000 companies.",
+                            "description": "When using a filter or sorting for companies, Hubspot will only return a maximum of 10.000 companies.\n\n`filter[ids]` reads up to 100 companies in one request. Spaces around the ids and repeated ids\nare removed. A list with more than 100 unique ids, or an empty list, is rejected with a `400`.\n\nAll matches come back on one page with no cursor, whatever `limit` is, and a `cursor` sent with\n`filter[ids]` is ignored. The order is not guaranteed, so match records by `id`. A company that does\nnot exist, is archived or is not accessible is left out, without an error.\n\n`filter[ids]` cannot be combined with another filter or a sort: such a request is rejected with a\n`400`. The response gives the current state of each company. One request makes at most 2 HubSpot\nAPI calls, for 1 id as for 100.\n",
                         },
                         {
                             "connector": "salesforce",
@@ -366,7 +366,7 @@ class ApideckCompanies(BaseSDK):
                     "x-apideck-gotchas": [
                         {
                             "connector": "hubspot",
-                            "description": "When using a filter or sorting for companies, Hubspot will only return a maximum of 10.000 companies.",
+                            "description": "When using a filter or sorting for companies, Hubspot will only return a maximum of 10.000 companies.\n\n`filter[ids]` reads up to 100 companies in one request. Spaces around the ids and repeated ids\nare removed. A list with more than 100 unique ids, or an empty list, is rejected with a `400`.\n\nAll matches come back on one page with no cursor, whatever `limit` is, and a `cursor` sent with\n`filter[ids]` is ignored. The order is not guaranteed, so match records by `id`. A company that does\nnot exist, is archived or is not accessible is left out, without an error.\n\n`filter[ids]` cannot be combined with another filter or a sort: such a request is rejected with a\n`400`. The response gives the current state of each company. One request makes at most 2 HubSpot\nAPI calls, for 1 id as for 100.\n",
                         },
                         {
                             "connector": "salesforce",

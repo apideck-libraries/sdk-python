@@ -16,6 +16,8 @@ from typing_extensions import Annotated, NotRequired, TypedDict
 
 
 class CompaniesFilterTypedDict(TypedDict):
+    ids: NotRequired[str]
+    r"""Comma-separated list of company IDs to filter by (e.g. `12345,67890`)."""
     name: NotRequired[str]
     r"""Name of the company to filter on"""
     updated_since: NotRequired[datetime]
@@ -23,6 +25,9 @@ class CompaniesFilterTypedDict(TypedDict):
 
 
 class CompaniesFilter(BaseModel):
+    ids: Annotated[Optional[str], FieldMetadata(query=True)] = None
+    r"""Comma-separated list of company IDs to filter by (e.g. `12345,67890`)."""
+
     name: Annotated[Optional[str], FieldMetadata(query=True)] = None
     r"""Name of the company to filter on"""
 
@@ -35,7 +40,7 @@ class CompaniesFilter(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["name", "updated_since", "created_since"])
+        optional_fields = set(["ids", "name", "updated_since", "created_since"])
         exclude_none = current_exclude_none()
         skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)

@@ -124,10 +124,6 @@ class CollectionTickets(BaseSDK):
                     "x-apideck-api": "issueTracking",
                     "x-apideck-gotchas": [
                         {
-                            "connector": "monday",
-                            "description": "Monday.com does not include a total record count in default list responses. `meta.total_count` will not appear. Surfacing the total requires a separate GraphQL query for the total item count — not currently implemented.\n",
-                        },
-                        {
                             "connector": "jira",
                             "description": "Jira does not expose a total record count in list responses. `meta.total_count` will not appear.\n",
                         },
@@ -347,10 +343,6 @@ class CollectionTickets(BaseSDK):
                 extensions={
                     "x-apideck-api": "issueTracking",
                     "x-apideck-gotchas": [
-                        {
-                            "connector": "monday",
-                            "description": "Monday.com does not include a total record count in default list responses. `meta.total_count` will not appear. Surfacing the total requires a separate GraphQL query for the total item count — not currently implemented.\n",
-                        },
                         {
                             "connector": "jira",
                             "description": "Jira does not expose a total record count in list responses. `meta.total_count` will not appear.\n",
